@@ -1,0 +1,164 @@
+{
+  "baseline_created_at": 1798556029.4730566,
+  "total_rows": 206146,
+  "datasets": [
+    {
+      "dataset": "IBM Telco (Kaggle)",
+      "rows": 7043,
+      "churn_rate": 0.2654,
+      "target": "Churn",
+      "semantic_mapping": {
+        "monetary": "MonthlyCharges",
+        "tenure": "tenure",
+        "churn": "Churn",
+        "customer_id": "customerID"
+      },
+      "sha256": "88be4b93fbe0cc83421af1c503794c97c342eca914c1576db7c276e61d61358a"
+    },
+    {
+      "dataset": "Bank credit-card (HF)",
+      "rows": 10127,
+      "churn_rate": 0.1607,
+      "target": "Attrition_Flag",
+      "semantic_mapping": {},
+      "sha256": "c91b525a2a6755a1b0b80dad1d0d008ca97ec4df34552c8f47ffa12b6184b779"
+    },
+    {
+      "dataset": "European bank (HF)",
+      "rows": 10000,
+      "churn_rate": 0.2037,
+      "target": "Exited",
+      "semantic_mapping": {
+        "tenure": "Tenure",
+        "customer_id": "CustomerId"
+      },
+      "sha256": "dde90893021b249f9f6b3fa191060b38cff35b4fb112f7349c09ce6c530c4f5e"
+    },
+    {
+      "dataset": "Synthetic telecom (HF)",
+      "rows": 112552,
+      "churn_rate": 0.2468,
+      "target": "HasChurned",
+      "semantic_mapping": {
+        "customer_id": "CustomerID"
+      },
+      "sha256": "b1cf55ae76149b912fb24b2950d9b2bd9214eae20bd6c5e4897095f9df6bf1f2"
+    },
+    {
+      "dataset": "B2B SaaS (HF)",
+      "rows": 50000,
+      "churn_rate": 0.0183,
+      "target": "Is_Churned",
+      "semantic_mapping": {
+        "engagement": "Feature_Adoption_Rate",
+        "churn": "Is_Churned",
+        "customer_id": "Customer_ID"
+      },
+      "sha256": "659a184584e935b18dd588cbca7a877c5e1502e80cfde5ceb1dc264ff1bbba92"
+    },
+    {
+      "dataset": "E-commerce retail (HF)",
+      "rows": 12000,
+      "churn_rate": 0.6116,
+      "target": "churn_flag",
+      "semantic_mapping": {
+        "recency": "recency_days",
+        "frequency": "total_orders",
+        "monetary": "total_spend",
+        "churn": "churn_flag",
+        "customer_id": "customer_id"
+      },
+      "sha256": "b92b0e257a6f27bb30d12d4e3ecd76ea339c21fe0f7513a2815bd651d2048e32"
+    },
+    {
+      "dataset": "Edtech dropout (HF)",
+      "rows": 4424,
+      "churn_rate": 0.3212,
+      "target": "Target",
+      "semantic_mapping": {
+        "churn": "Target"
+      },
+      "sha256": "ff327a7ed348140d42dd682df49e36331e2ca91ca41b8fb9ad911a4f5fba0f4e"
+    }
+  ],
+  "churn_model": {
+    "metrics": {
+      "roc_auc": 0.8419,
+      "precision": 0.6632,
+      "recall": 0.5053,
+      "brier": 0.1362,
+      "ece": 0.0091,
+      "test_rows": 1409
+    },
+    "shap_top_drivers": [
+      "contract",
+      "tenure",
+      "internet_service",
+      "monthly_charges",
+      "online_security"
+    ],
+    "calibration": "sigmoid (Platt) via CalibratedClassifierCV"
+  },
+  "uplift_model": {
+    "type": "T-Learner",
+    "mean_uplift_sample": -0.1955
+  },
+  "anomaly_detector": {
+    "type": "median/MAD robust z-score",
+    "spike_check": {
+      "anomaly": true,
+      "z_score": 11.506,
+      "median": 69.7,
+      "reason": "adverse_spike",
+      "trigger_rescore": true
+    }
+  },
+  "feedback_clusterer": {
+    "clusters": [
+      {
+        "cluster": 0,
+        "size": 7,
+        "theme": "service_quality",
+        "examples": [
+          "bill too expensive every month",
+          "network speed slow and outages",
+          "delivery delayed again"
+        ]
+      },
+      {
+        "cluster": 1,
+        "size": 1,
+        "theme": "service_quality",
+        "examples": [
+          "dropped calls daily"
+        ]
+      },
+      {
+        "cluster": 2,
+        "size": 1,
+        "theme": "billing_price",
+        "examples": [
+          "payment charges unclear"
+        ]
+      },
+      {
+        "cluster": 3,
+        "size": 1,
+        "theme": "product_fit",
+        "examples": [
+          "course content not useful"
+        ]
+      }
+    ],
+    "method": "tfidf_kmeans"
+  },
+  "policy": {
+    "per_event_update": "PROHIBITED \u2014 catastrophic forgetting risk; baseline locked",
+    "retrain_triggers": {
+      "volume_rows": 10000,
+      "max_age_days": 30
+    },
+    "promotion": "champion-challenger on fresh holdout; SHA-256 manifest only on measurable AUC gain + calibration improvement"
+  },
+  "baseline_sha256": "c1b6f55a035ec02db2dff4d51933a76a9ece4bd6533c4506b89538abe9899c20"
+}
