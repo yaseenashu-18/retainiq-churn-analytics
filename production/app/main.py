@@ -409,6 +409,42 @@ def create_app(database_url=None, validator=None, webhook_secret=None, redis_cli
         except RuntimeError as exc:
             raise HTTPException(status_code=503, detail=str(exc))
 
+    @app.post("/onboarding/mapping")
+    def onboarding_mapping(body: dict, ctx: AuthContext = Depends(auth)):
+        require(ctx, "read")
+        from .data_quality import mapping_wizard, quality_report
+        headers = body.get("headers", [])
+        rows = body.get("rows", [])
+        return {"wizard": mapping_wizard(headers, rows),
+                "quality": quality_report(headers, rows)}
+
+    @app.get("/report/monthly")
+    def report_monthly(month: str = "current",
+                       ctx: AuthContext = Depends(auth)):
+        require(ctx, "read")
+        from .reporting_export import monthly_report
+        return monthly_report(db, ctx.org_id, month)
+
+    @app.get("/export")
+    def export_data(format: str = "json",
+                    ctx: AuthContext = Depends(auth)):
+        require(ctx, "read")
+        from .reporting_export import export_workspace
+        db.audit(ctx.org_id, ctx.user_id, "data_exported",
+                 {"format": format})
+        return export_workspace(db, ctx.org_id, format)
+
+    @app.post("/workspace/delete")
+    def workspace_delete(body: dict, ctx: AuthContext = Depends(auth)):
+        require(ctx, "manage_org")
+        from .reporting_export import delete_workspace
+        try:
+            return delete_workspace(db, ctx.org_id,
+                                    body.get("confirmation", ""),
+                                    ctx.user_id)
+        except PermissionError as exc:
+            raise HTTPException(status_code=403, detail=str(exc))
+
     @app.post("/webhook/crm/{org_id}")
     async def crm_webhook(org_id: str, request: Request):
         body = await request.body()

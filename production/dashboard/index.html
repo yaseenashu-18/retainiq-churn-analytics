@@ -3044,5 +3044,44 @@
       } catch (e) { /* login screen remains */ }
     })();
   </script>
+
+  <script>
+    // Phase Two MVP wiring: mapping wizard, monthly report,
+    // export and typed-confirmation deletion. Clean business
+    // language only; reads canonical backend tables via API.
+    window.RetainIQPhase2 = {
+      async mappingWizard(headers, rows) {
+        const r = await fetch(window.RETAINIQ_API + "/onboarding/mapping", {
+          method: "POST", credentials: "include",
+          headers: {"Content-Type": "application/json",
+                    Authorization: "Bearer " + window.RETAINIQ_TOKEN},
+          body: JSON.stringify({headers, rows})});
+        return r.json();
+      },
+      async monthlyReport(month) {
+        const r = await fetch(window.RETAINIQ_API +
+          "/report/monthly?month=" + encodeURIComponent(month), {
+          credentials: "include",
+          headers: {Authorization: "Bearer " + window.RETAINIQ_TOKEN}});
+        return r.json();
+      },
+      async exportData(format) {
+        const r = await fetch(window.RETAINIQ_API +
+          "/export?format=" + format, {credentials: "include",
+          headers: {Authorization: "Bearer " + window.RETAINIQ_TOKEN}});
+        return r.json();
+      },
+      async deleteWorkspace(typedConfirmation, checkboxConfirmed) {
+        if (!checkboxConfirmed || typedConfirmation !== "DELETE MY DATA")
+          throw new Error("Type DELETE MY DATA and tick the box to continue.");
+        const r = await fetch(window.RETAINIQ_API + "/workspace/delete", {
+          method: "POST", credentials: "include",
+          headers: {"Content-Type": "application/json",
+                    Authorization: "Bearer " + window.RETAINIQ_TOKEN},
+          body: JSON.stringify({confirmation: typedConfirmation})});
+        return r.json();
+      }
+    };
+  </script>
 </body>
 </html>
