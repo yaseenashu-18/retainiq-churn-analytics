@@ -1,0 +1,74 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RetainIQ</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,Segoe UI,Roboto,sans-serif;background:#f4f6f9;color:#16202e}
+.top{background:#0f1c2e;color:#fff;padding:14px 16px}.logo{font-weight:800;font-size:20px}.logo span{color:#38bdf8}
+.org{font-size:13px;color:#cbd5e1;margin-top:3px}
+nav{display:flex;gap:8px;overflow-x:auto;padding:12px;background:#fff;border-bottom:1px solid #e2e8f0;-webkit-overflow-scrolling:touch}
+nav button{flex:0 0 auto;border:1px solid #cbd5e1;background:#fff;border-radius:999px;padding:9px 16px;font-size:14px}
+nav button.on{background:#0284c7;color:#fff;border-color:#0284c7;font-weight:700}
+main{padding:16px;max-width:900px;margin:auto}h1{font-size:23px;margin:4px 0 14px}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:12px}.card{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:16px;margin-bottom:12px}
+.kpi b{font-size:25px;display:block}.kpi span{color:#64748b;font-size:13px}
+.row{display:flex;justify-content:space-between;font-size:14px}.bar{height:10px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin:6px 0 14px}.bar i{display:block;height:100%;background:#0284c7}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:9px 4px;border-bottom:1px solid #eef2f7;text-align:left}
+.badge{padding:3px 9px;border-radius:999px;font-size:12px;font-weight:700}.high{background:#fee2e2;color:#991b1b}.med{background:#fef3c7;color:#92400e}
+.page{display:none}.page.on{display:block}p{line-height:1.55}
+.upload{border:2px dashed #94a3b8;border-radius:12px;padding:28px;text-align:center;color:#475569;background:#fff}
+</style></head><body>
+<div class="top"><div class="logo">Retain<span>IQ</span></div><div class="org">ShopKart Retail · Admin · admin@shopkart.in</div></div>
+<nav id="nav"></nav><main id="main"></main>
+<script>
+const pages={
+Overview:`<h1>Overview</h1><section class="kpis">
+<div class="card kpi"><span>Customers</span><b>12,000</b></div>
+<div class="card kpi"><span>Repeat-purchase churn</span><b>61.16%</b></div>
+<div class="card kpi"><span>Total customer spend</span><b>₹21.81 Cr</b></div>
+<div class="card kpi"><span>Average order value</span><b>₹600</b></div></section>
+<div class="card"><h3>Churn by last order recency</h3>
+<div class="row"><span>Ordered in last 30 days</span><b>54.8%</b></div><div class="bar"><i style="width:86%"></i></div>
+<div class="row"><span>31–90 days ago</span><b>61.6%</b></div><div class="bar"><i style="width:23%"></i></div>
+<div class="row"><span>91–180 days ago</span><b>66.9%</b></div><div class="bar"><i style="width:6%"></i></div></div>
+<div class="card"><h3>Insights</h3><p>Customers who have not ordered in 90+ days churn the most — win-back offers should start there.</p><p>Delivery delays and stockouts strongly increase churn risk.</p></div>`,
+Segments:`<h1>Segments</h1>
+<div class="card"><h3>By city</h3>
+<div class="row"><span>Chennai</span><b>61.9%</b></div><div class="bar"><i style="width:91%"></i></div>
+<div class="row"><span>Mumbai</span><b>61.9%</b></div><div class="bar"><i style="width:38%"></i></div>
+<div class="row"><span>Delhi NCR</span><b>61.2%</b></div><div class="bar"><i style="width:33%"></i></div>
+<div class="row"><span>Pune</span><b>60.9%</b></div><div class="bar"><i style="width:30%"></i></div></div>
+<div class="card"><h3>By order frequency</h3>
+<div class="row"><span>3 orders</span><b>High risk</b></div><div class="bar"><i style="width:84%"></i></div>
+<div class="row"><span>Regular buyers</span><b>Medium risk</b></div><div class="bar"><i style="width:38%"></i></div>
+<div class="row"><span>Frequent buyers</span><b>Lower risk</b></div><div class="bar"><i style="width:15%"></i></div></div>
+<div class="card"><h3>By delivery experience</h3>
+<div class="row"><span>Repeated delivery delays</span><b>High churn</b></div><div class="bar"><i style="width:100%"></i></div>
+<div class="row"><span>Stockout experienced</span><b>High churn</b></div><div class="bar"><i style="width:68%"></i></div>
+<div class="row"><span>Smooth delivery</span><b>Lower churn</b></div><div class="bar"><i style="width:18%"></i></div></div>`,
+"High-Risk":`<h1>High-Risk Customers</h1><div class="card"><table>
+<tr><th>Customer</th><th>Monthly</th><th>Risk</th></tr>
+<tr><td>CUST-IN-11184<br><small>Delhi NCR · 3 orders · 68 days since order</small></td><td>₹983</td><td><span class="badge high">98%</span></td></tr>
+<tr><td>CUST-IN-08603<br><small>Pune · 3 orders · 97 days since order</small></td><td>₹978</td><td><span class="badge high">98%</span></td></tr>
+<tr><td>CUST-IN-02562<br><small>Delhi NCR · 3 orders · 92 days since order</small></td><td>₹1,071</td><td><span class="badge high">98%</span></td></tr>
+</table></div>`,
+Playbooks:`<h1>Playbooks</h1>
+<div class="card"><h3>High-risk rescue</h3><p>Win-back offer to customers inactive 90+ days before they are lost.</p></div>
+<div class="card"><h3>Delivery experience fix</h3><p>Proactive apology and coupon after delivery delays or stockouts.</p></div>
+<div class="card"><h3>Repeat purchase reminder</h3><p>Personalised reorder reminders based on last purchase.</p></div>
+<div class="card"><h3>Loyalty rewards</h3><p>Points and member pricing for frequent buyers.</p></div>`,
+Data:`<h1>Data &amp; Upload</h1><div class="upload"><b>Upload customer CSV</b><p>Tap to choose a file. Your dashboard updates after processing.</p></div>
+<div class="card"><h3>Latest update</h3><p>Completed · 12,000 customers analysed from uploaded CSV</p></div>`,
+Report:`<h1>Report</h1><div class="card"><h3>Executive summary</h3>
+<p>Repeat-purchase churn is 61.16% across 12,000 customers. Inactive and delivery-affected customers need attention first.</p>
+<p>Win-back and delivery-recovery campaigns are the highest-impact actions.</p></div>`,
+Settings:`<h1>Settings</h1>
+<div class="card"><h3>Organisation</h3><p>ShopKart Retail</p></div>
+<div class="card"><h3>Users &amp; Roles</h3><p>Admin · Analyst · Viewer</p></div>
+<div class="card"><h3>Account</h3><p>admin@shopkart.in</p></div>`
+};
+const nav=document.getElementById('nav'),main=document.getElementById('main');
+Object.keys(pages).forEach((name,i)=>{
+ const b=document.createElement('button');b.textContent=name;
+ b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));b.classList.add('on');main.innerHTML=pages[name];window.scrollTo(0,0)};
+ if(i===0)b.classList.add('on');nav.appendChild(b);
+});
+main.innerHTML=pages.Overview;
+</script></body></html>

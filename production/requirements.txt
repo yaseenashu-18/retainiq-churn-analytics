@@ -1,0 +1,11 @@
+fastapi
+uvicorn
+PyJWT[crypto]
+redis
+psycopg[binary]
+SQLAlchemy
+alembic
+pandas
+scikit-learn
+xgboost
+shap

@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>RetainIQ — Customer Retention Analytics</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Segoe UI,Inter,Arial,sans-serif;background:#eef1f5;color:#1b2a3a;font-size:14px}
+.app{display:flex;min-height:100vh}
+.side{width:218px;background:#0d2b3e;color:#dbe7ef;padding:18px 14px;position:fixed;inset:0 auto 0 0;display:flex;flex-direction:column}
+.logo{font-size:23px;font-weight:700;color:#fff}.logo span{color:#2dd4bf}.tag{font-size:11px;color:#93a9ba;margin:3px 0 22px}
+.nav button{display:flex;width:100%;gap:10px;align-items:center;background:none;border:0;color:#c8d8e4;padding:10px;border-radius:8px;cursor:pointer;text-align:left;font-size:14px}
+.nav button.on,.nav button:hover{background:#16405c;color:#fff}
+.side .foot{margin-top:auto;font-size:11px;color:#8fa8ba;line-height:1.5}
+.main{margin-left:218px;flex:1;min-width:0}
+.top{background:#fff;border-bottom:1px solid #dbe2ea;padding:13px 22px;display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:5}
+.top h1{font-size:19px;margin:0}.top .sub{color:#64788c;font-size:12px}
+.sp{flex:1}.btn{background:#0e7c7b;color:#fff;border:0;border-radius:8px;padding:9px 14px;cursor:pointer;font-weight:600}
+.btn.alt{background:#fff;color:#0d2b3e;border:1px solid #cbd6e2}.btn:hover{filter:brightness(1.07)}
+.wrap{padding:18px 22px;max-width:1440px;margin:auto}
+.slicers{background:#fff;border:1px solid #dbe2ea;border-radius:12px;padding:12px 14px;display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin-bottom:14px}
+.slicers label{font-size:11px;font-weight:700;color:#64788c;text-transform:uppercase;letter-spacing:.04em;display:grid;gap:5px}
+select,input[type=search]{padding:8px 10px;border:1px solid #cbd6e2;border-radius:8px;background:#fff;min-width:150px}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:14px}
+.kpi{background:#fff;border:1px solid #dbe2ea;border-top:4px solid #0e7c7b;border-radius:12px;padding:14px}
+.kpi:nth-child(2){border-top-color:#e4572e}.kpi:nth-child(3){border-top-color:#f2a900}.kpi:nth-child(4){border-top-color:#3867d6}.kpi:nth-child(5){border-top-color:#7b5ea7}
+.kpi .l{font-size:11px;font-weight:700;color:#64788c;text-transform:uppercase}.kpi .v{font-size:27px;font-weight:700;margin:5px 0 2px}.kpi .d{font-size:12px;color:#64788c}
+.grid{display:grid;grid-template-columns:1.25fr 1fr;gap:14px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.card{background:#fff;border:1px solid #dbe2ea;border-radius:12px;padding:16px;margin-bottom:14px}
+.card h3{margin:0 0 4px;font-size:15px}.card p{color:#64788c;margin:0 0 12px;font-size:12.5px;line-height:1.5}
+.bar-row{display:grid;grid-template-columns:150px 1fr 64px;gap:10px;align-items:center;margin:9px 0;font-size:12.5px}
+.track{height:16px;background:#e7edf3;border-radius:5px;overflow:hidden}.fill{height:100%;background:#0e7c7b;border-radius:5px}.fill.hot{background:#e4572e}.fill.warm{background:#f2a900}
+table{width:100%;border-collapse:collapse;font-size:12.5px}th{text-align:left;color:#64788c;font-size:11px;text-transform:uppercase;padding:8px;border-bottom:2px solid #e1e8f0}td{padding:8px;border-bottom:1px solid #edf1f6}
+.pill{display:inline-block;padding:2px 8px;border-radius:20px;font-weight:700;font-size:11px}.High{background:#fde3da;color:#a83a17}.Medium{background:#fff0c9;color:#8a6100}.Low{background:#dcf2ec;color:#0b625e}
+.page{display:none}.page.on{display:block}
+.drop{border:2px dashed #9db4c6;border-radius:14px;padding:34px;text-align:center;background:#f8fbfd;cursor:pointer}.drop.drag{border-color:#0e7c7b;background:#e9f6f5}
+.drop b{font-size:17px}.muted{color:#64788c}.ok{color:#0b7a55;font-weight:700}.warn{color:#b25b00;font-weight:700}.err{color:#b42318;font-weight:700}
+.play{border-left:5px solid #0e7c7b}.play .big{font-size:22px;font-weight:700}
+.toast{position:fixed;right:18px;bottom:18px;background:#0d2b3e;color:#fff;padding:12px 16px;border-radius:10px;display:none;max-width:380px;z-index:9}
+@media(max-width:900px){.side{width:64px;padding:14px 8px}.side .tag,.side .foot,.nav button span{display:none}.logo{font-size:15px}.main{margin-left:64px}.kpis{grid-template-columns:repeat(2,1fr)}.grid,.grid3{grid-template-columns:1fr}.wrap{padding:12px}.top{padding:10px 12px}.bar-row{grid-template-columns:105px 1fr 54px}}
+</style></head><body>
+<div class="app">
+<aside class="side"><div class="logo">Retain<span>IQ</span></div><div class="tag">Customer Retention Analytics</div>
+<nav class="nav" id="nav"></nav>
+<div class="foot">Client data is processed in this browser only.<br>Nothing is uploaded to a server in this demo.</div></aside>
+<div class="main">
+<header class="top"><div><h1 id="title">Overview</h1><div class="sub" id="datasetInfo"></div></div><div class="sp"></div>
+<button class="btn alt" onclick="go('data')">Upload CSV</button>
+<button class="btn" onclick="exportScored()">Export scored CSV</button></header>
+<div class="wrap">
+<section class="slicers" id="slicers"></section>
+<section class="page" id="page-overview"></section>
+<section class="page" id="page-segments"></section>
+<section class="page" id="page-customers"></section>
+<section class="page" id="page-playbooks"></section>
+<section class="page" id="page-data"></section>
+<section class="page" id="page-report"></section>
+</div></div></div><div class="toast" id="toast"></div>
+<script>
+const DEMO=__DEMO_DATA__;
+const PAGES=[['overview','Overview'],['segments','Segments'],['customers','High-Risk Customers'],['playbooks','Playbooks'],['data','Data & Upload'],['report','Report']];
+let rows=[],alignment=null,datasetName='Demo — IBM Telco Customer Churn',mapping={},quality=null,pending=null;
+let filters={Contract:'All',InternetService:'All',tenureBand:'All',risk:'All'};let trainedModel=null,modelInfo=null;let industry='Telecom (auto-detected)';let allHeaders=[];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Math.round(n).toLocaleString('en-IN');
+const pct=n=>isFinite(n)?(100*n).toFixed(2)+'%':'—';
+function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',4200)}
+function go(p){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('on',x.id==='page-'+p));
+document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));
+$('title').textContent=PAGES.find(x=>x[0]===p)[1];window.scrollTo(0,0)}
+$('nav').innerHTML=PAGES.map(p=>`<button data-p="${p[0]}" onclick="go('${p[0]}')">▦ <span>${p[1]}</span></button>`).join('');
+function tenureBand(t){return t<=6?'0–6 mo':t<=12?'7–12 mo':t<=24?'13–24 mo':t<=48?'25–48 mo':'49+ mo'}
+
+function buildFeatures(list){const cats=[],nums=[];
+ const knownCat=['Contract','InternetService','PaymentMethod','TechSupport','OnlineSecurity','PaperlessBilling'];
+ for(const f of knownCat){const vals=[...new Set(list.map(r=>r[f]).filter(v=>v&&v!=='Unknown'))];if(vals.length>=2&&vals.length<=15)cats.push({field:f,label:mapping[f]||f,vals,get:r=>r[f]})}
+ for(const head of allHeaders){if(Object.values(mapping).includes(head))continue;
+  const vals=list.map(r=>r._all?r._all[head]:'').filter(Boolean);const uniq=[...new Set(vals)];
+  const numericRatio=vals.length?vals.filter(v=>isFinite(parseFloat(v))).length/vals.length:0;
+  if(numericRatio>0.9&&uniq.length>10)nums.push({field:head,label:head,get:r=>parseFloat(r._all?r._all[head]:0)||0});
+  else if(uniq.length>=2&&uniq.length<=15)cats.push({field:head,label:head,vals:uniq,get:r=>r._all?r._all[head]:''})}
+ nums.unshift({field:'MonthlyCharges',label:mapping.MonthlyCharges||'MonthlyCharges',get:r=>+r.MonthlyCharges||0});
+ nums.unshift({field:'tenure',label:mapping.tenure||'tenure',get:r=>+r.tenure||0});
+ return{cats,nums}}
+function trainModel(list){const labelled=list.filter(r=>/^(yes|y|true|1|churned|no|n|false|0|retained)$/i.test(String(r.Churn||'').trim()));
+ const pos=labelled.filter(r=>/^(yes|y|true|1|churned)$/i.test(String(r.Churn).trim())).length;
+ if(labelled.length<100||pos<20||labelled.length-pos<20){trainedModel=null;
+  modelInfo={mode:'Pretrained demo model',note:'Not enough labelled churn data in this file to train safely (need 100+ labelled rows with both classes). Using the pretrained demo model.'};return}
+ const{cats,nums}=buildFeatures(labelled);
+ const stats=nums.map(f=>{const v=labelled.map(f.get);const mean=v.reduce((a,b)=>a+b,0)/v.length;
+  const sd=Math.sqrt(v.reduce((a,b)=>a+(b-mean)**2,0)/v.length)||1;return{mean,sd}});
+ const names=['bias'];nums.forEach(f=>names.push(f.label));
+ cats.forEach(f=>f.vals.forEach(v=>names.push(f.label+' = '+v)));
+ const vec=r=>{const x=[1];nums.forEach((f,i)=>x.push((f.get(r)-stats[i].mean)/stats[i].sd));
+  cats.forEach(f=>f.vals.forEach(v=>x.push(f.get(r)===v?1:0)));return x};
+ const X=labelled.map(vec),y=labelled.map(r=>/^(yes|y|true|1|churned)$/i.test(String(r.Churn).trim())?1:0);
+ let seed=42;const rand=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648};
+ const idx=X.map((_,i)=>i).sort(()=>rand()-0.5);const cut=Math.floor(idx.length*0.8);
+ const tr=idx.slice(0,cut),te=idx.slice(cut);const w=new Array(names.length).fill(0);
+ const posW=tr.length/(2*Math.max(1,tr.filter(i=>y[i]).length)),negW=tr.length/(2*Math.max(1,tr.filter(i=>!y[i]).length));
+ for(let iter=0;iter<250;iter++){const g=new Array(w.length).fill(0);
+  for(const i of tr){const z=X[i].reduce((a,x,j)=>a+x*w[j],0);const p=1/(1+Math.exp(-z));
+   const err=(p-y[i])*(y[i]?posW:negW);for(let j=0;j<w.length;j++)g[j]+=err*X[i][j]}
+  for(let j=0;j<w.length;j++)w[j]-=0.08*(g[j]/tr.length+(j?0.001*w[j]:0))}
+ const pred=i=>1/(1+Math.exp(-X[i].reduce((a,x,j)=>a+x*w[j],0)));
+ const pairs=te.map(i=>[pred(i),y[i]]).sort((a,b)=>a[0]-b[0]);
+ let tp=0,fp=0,fn=0;te.forEach(i=>{const p=pred(i)>=0.5;if(p&&y[i])tp++;else if(p)fp++;else if(y[i])fn++});
+ let rank=0,posN=pairs.filter(p=>p[1]).length,negN=pairs.length-posN;
+ pairs.forEach((p,i)=>{if(p[1])rank+=i+1});const auc=posN&&negN?(rank-posN*(posN+1)/2)/(posN*negN):0;
+ trainedModel={cats,nums,stats,names,w,vec};
+ modelInfo={mode:'Auto-trained on uploaded data',rows:labelled.length,features:names.length-1,auc,
+  precision:tp+fp?tp/(tp+fp):0,recall:tp+fn?tp/(tp+fn):0,testRows:te.length,
+  note:'Logistic regression trained in-browser on this dataset (80/20 split, class-balanced). Metrics are from held-out test rows.'}}
+function trainedScore(r){const x=trainedModel.vec(r);const z=x.reduce((a,v,j)=>a+v*trainedModel.w[j],0);
+ const p=1/(1+Math.exp(-z));const contrib=x.map((v,j)=>[v*trainedModel.w[j],trainedModel.names[j]]).filter(c=>c[0]>0&&c[1]!=='bias')
+ .sort((a,b)=>b[0]-a[0]).slice(0,3).map(c=>c[1]);
+ return{p,band:p>=0.6?'High':p>=0.3?'Medium':'Low',reasons:contrib}}
+function score(r){if(trainedModel)return trainedScore(r);let s=-2.6;const why=[];
+ const add=(v,t)=>{s+=v;if(v>0)why.push([v,t])};
+ add({'Month-to-month':1.15,'One year':0,'Two year':-0.85}[r.Contract]||0,'Month-to-month contract');
+ add(r.tenure<=6?0.9:r.tenure<=12?0.45:r.tenure<=24?0.15:r.tenure<=48?-0.25:-0.65,'Early tenure ('+r.tenure+' mo)');
+ add({'Fiber optic':0.55,'DSL':0,'No':-0.55}[r.InternetService]||0,'Fiber optic service');
+ add(r.MonthlyCharges>=76?0.45:r.MonthlyCharges>=56?0.2:r.MonthlyCharges<36?-0.35:0,'High monthly charges');
+ if(r.TechSupport==='No')add(0.35,'No tech support');
+ if(r.OnlineSecurity==='No')add(0.35,'No online security');
+ if(r.PaymentMethod==='Electronic check')add(0.4,'Electronic check payment');
+ else if(String(r.PaymentMethod).includes('automatic'))s-=0.25;
+ if(r.PaperlessBilling==='Yes')add(0.2,'Paperless billing');
+ if(+r.SeniorCitizen===1)add(0.2,'Senior citizen');
+ const p=1/(1+Math.exp(-s));
+ return{p,band:p>=0.6?'High':p>=0.3?'Medium':'Low',reasons:why.sort((a,b)=>b[0]-a[0]).slice(0,3).map(x=>x[1])}}
+function enrich(list){return list.map(r=>{const sc=score(r);return{...r,churned:/^(yes|y|true|1|churned)$/i.test(String(r.Churn||'').trim()),tenureBand:tenureBand(+r.tenure||0),prob:sc.p,risk:sc.band,reasons:sc.reasons}})}
+function filtered(){return rows.filter(r=>(filters.Contract==='All'||r.Contract===filters.Contract)&&(filters.InternetService==='All'||r.InternetService===filters.InternetService)&&(filters.tenureBand==='All'||r.tenureBand===filters.tenureBand)&&(filters.risk==='All'||r.risk===filters.risk))}
+function agg(list){const n=list.length,ch=list.filter(r=>r.churned),rev=list.reduce((a,r)=>a+(+r.MonthlyCharges||0),0),
+riskRev=ch.reduce((a,r)=>a+(+r.MonthlyCharges||0),0),activeHigh=list.filter(r=>!r.churned&&r.risk==='High'),
+exp=list.filter(r=>!r.churned).reduce((a,r)=>a+r.prob*(+r.MonthlyCharges||0),0);
+return{n,churned:ch.length,rate:n?ch.length/n:0,rev,riskRev,activeHigh,exp}}
+function group(list,key){const m={};list.forEach(r=>{const k=r[key]||'Unknown';(m[k]=m[k]||[]).push(r)});
+return Object.entries(m).map(([k,v])=>({k,...agg(v)})).sort((a,b)=>b.rate-a.rate)}
+function bars(data,label){const max=Math.max(...data.map(d=>d.rate),0.01);
+return `<div class="card"><h3>${label}</h3><p>Churn rate by segment. Red above 40%, amber above 25%.</p>`+
+data.map(d=>`<div class="bar-row"><span>${esc(d.k)}</span><div class="track"><div class="fill ${d.rate>0.4?'hot':d.rate>0.25?'warm':''}" style="width:${100*d.rate/max}%"></div></div><b>${pct(d.rate)}</b></div>
+<div class="muted" style="margin:-4px 0 4px 160px;font-size:11px">${fmt(d.n)} customers · revenue at risk ${fmt(d.riskRev)}/mo</div>`).join('')+'</div>'}
+function slicerHTML(){const opts=k=>['All',...new Set(rows.map(r=>r[k]).filter(Boolean))];
+const sel=(k,label)=>`<label>${label}<select onchange="filters.${k}=this.value;render()">${opts(k).map(o=>`<option ${filters[k]===o?'selected':''}>${esc(o)}</option>`).join('')}</select></label>`;
+$('slicers').innerHTML=`<span class="pill Low">Industry: ${esc(industry)}</span>`+sel('Contract',mapping.Contract||'Plan / contract')+sel('InternetService',mapping.InternetService||'Service / product')+sel('tenureBand','Tenure')+sel('risk','Risk band')+
+`<button class="btn alt" onclick="filters={Contract:'All',InternetService:'All',tenureBand:'All',risk:'All'};render()">Clear filters</button>
+<span class="muted">${fmt(filtered().length)} of ${fmt(rows.length)} customers shown</span>`}
+
+function insights(list,a){const out=[];
+ const byC=group(list,'Contract');if(byC.length&&a.riskRev>0){const w=byC[0];out.push(`<b>${esc(w.k)}</b> customers churn at <b>${pct(w.rate)}</b> and hold <b>${fmt(w.riskRev)}/month</b> (${pct(w.riskRev/a.riskRev)} of revenue at risk).`)}
+ const early=list.filter(r=>+r.tenure<=6);if(early.length)out.push(`Early-life risk: <b>${pct(agg(early).rate)}</b> churn within the first 6 months (${fmt(early.length)} customers). Fix onboarding first.`);
+ const fiber=list.filter(r=>r.InternetService==='Fiber optic'&&r.TechSupport==='No'&&r.OnlineSecurity==='No');
+ if(fiber.length>20)out.push(`Service-risk segment: <b>${fmt(fiber.length)}</b> premium-service customers without support/security churn at <b>${pct(agg(fiber).rate)}</b>.`);
+ const ec=list.filter(r=>r.PaymentMethod==='Electronic check');if(ec.length>20)out.push(`Payment risk: manual/electronic-check payers churn at <b>${pct(agg(ec).rate)}</b>. Move them to automatic payment.`);
+ if(a.activeHigh.length)out.push(`<b>${fmt(a.activeHigh.length)} active high-risk customers</b> hold <b>${fmt(a.activeHigh.reduce((x,r)=>x+(+r.MonthlyCharges||0),0))}/month</b> — contact these before anyone else.`);
+ if(!mapping.Churn)out.push('<span class="warn">No churn label column was found, so churn-rate insights need labelled historical data.</span>');
+ return '<ul style="margin:0;padding-left:18px;line-height:1.7">'+out.map(x=>`<li>${x}</li>`).join('')+'</ul>'}
+
+function dynamicSegments(list){const fields=[];
+ for(const f of['PaymentMethod','TechSupport','OnlineSecurity','PaperlessBilling','Contract','InternetService']){
+  const vals=new Set(list.map(r=>r[f]).filter(v=>v&&v!=='Unknown'));if(vals.size>=2&&vals.size<=12)fields.push({key:f,label:mapping[f]||f,get:r=>r[f]})}
+ for(const head of allHeaders){if(Object.values(mapping).includes(head))continue;
+  const vals=new Set(list.map(r=>r._all?r._all[head]:'').filter(Boolean));
+  if(vals.size>=2&&vals.size<=12)fields.push({key:head,label:head,get:r=>r._all?r._all[head]:''})}
+ const charts=fields.slice(0,6).map(f=>{const m={};list.forEach(r=>{const k=f.get(r)||'Unknown';(m[k]=m[k]||[]).push(r)});
+  const data=Object.entries(m).map(([k,v])=>({k,...agg(v)})).sort((a,b)=>b.rate-a.rate);
+  return bars(data,'Churn by '+f.label)});
+ let html='';for(let i=0;i<charts.length;i+=2)html+=`<div class="grid"><div>${charts[i]||''}</div><div>${charts[i+1]||''}</div></div>`;
+ html+=`<div class="card"><h3>Segment table</h3><p>${esc(mapping.Contract||'Plan')} × ${esc(mapping.InternetService||'service')} combinations, worst first.</p><table><tr><th>Segment</th><th>Customers</th><th>Churn</th><th>Revenue/mo</th><th>At risk/mo</th></tr>
+ ${group(list.map(r=>({...r,seg:(r.Contract||'?')+' · '+(r.InternetService||'?')})),'seg').map(d=>`<tr><td>${esc(d.k)}</td><td>${fmt(d.n)}</td><td><b>${pct(d.rate)}</b></td><td>${fmt(d.rev)}</td><td>${fmt(d.riskRev)}</td></tr>`).join('')}</table></div>`;
+ return html||'<div class="card"><h3>Segments</h3><p>No segment columns detected in this dataset.</p></div>'}
+function detectIndustry(headers,list){const text=(headers.join(' ')+' '+list.slice(0,200).map(r=>Object.values(r).join(' ')).join(' ')).toLowerCase();
+ if(/fiber|dsl|broadband|telecom|internetservice/.test(text))return'Telecom (auto-detected)';
+ if(/course|student|batch|class|edtech/.test(text))return'Edtech (auto-detected)';
+ if(/order|product|sku|cart|ecommerce|e-commerce/.test(text))return'E-commerce (auto-detected)';
+ if(/seat|workspace|saas|subscription_plan|trial/.test(text))return'SaaS (auto-detected)';
+ if(/loan|account_type|bank|credit|fintech/.test(text))return'Fintech (auto-detected)';
+ return'Generic subscription (auto-detected)'}
+function render(){slicerHTML();const list=filtered(),a=agg(list);
+$('datasetInfo').textContent=datasetName+' · '+fmt(rows.length)+' customers · updated '+new Date().toLocaleString('en-IN');
+$('page-overview').innerHTML=`<div class="kpis">
+<div class="kpi"><div class="l">Customers</div><div class="v">${fmt(a.n)}</div><div class="d">in current filter</div></div>
+<div class="kpi"><div class="l">Churn rate</div><div class="v">${pct(a.rate)}</div><div class="d">${fmt(a.churned)} churned</div></div>
+<div class="kpi"><div class="l">Monthly revenue</div><div class="v">${fmt(a.rev)}</div><div class="d">all shown customers</div></div>
+<div class="kpi"><div class="l">Revenue at risk</div><div class="v">${fmt(a.riskRev)}</div><div class="d">${a.rev?pct(a.riskRev/a.rev):'—'} of monthly revenue</div></div>
+<div class="kpi"><div class="l">Active high risk</div><div class="v">${fmt(a.activeHigh.length)}</div><div class="d">${fmt(a.activeHigh.reduce((x,r)=>x+(+r.MonthlyCharges||0),0))}/mo to protect</div></div></div>
+<div class="grid"><div>${bars(group(list,'Contract'),'Churn by '+(mapping.Contract||'plan / contract'))}</div><div>${bars(group(list,'tenureBand'),'Churn by tenure')}</div></div>
+<div class="grid"><div>${bars(group(list,'InternetService'),'Churn by '+(mapping.InternetService||'service / product'))}</div>
+<div class="card"><h3>Risk bands</h3><p>Browser risk model scored on the spot. Bands: Low &lt;30%, Medium 30–60%, High ≥60%.</p>
+${['High','Medium','Low'].map(b=>{const v=list.filter(r=>r.risk===b),x=agg(v);return `<div class="bar-row"><span><span class="pill ${b}">${b}</span></span><div class="track"><div class="fill ${b==='High'?'hot':b==='Medium'?'warm':''}" style="width:${list.length?100*v.length/list.length:0}%"></div></div><b>${fmt(v.length)}</b></div><div class="muted" style="font-size:11px;margin-left:160px">actual churn ${pct(x.rate)} · revenue ${fmt(x.rev)}/mo</div>`}).join('')}
+<p style="margin-top:12px">Expected at-risk revenue from active customers: <b>${fmt(a.exp)}/month</b> (probability × monthly charges).</p></div></div>
+<div class="grid"><div class="card"><h3>Auto insights</h3><p>Generated from the current data and filters.</p>${insights(list,a)}</div>
+<div class="card"><h3>Act first — top 5 priority customers</h3><p>Active customers with the highest churn probability.</p>
+<table><tr><th>Customer</th><th>Monthly</th><th>Probability</th><th>Main reason</th></tr>
+${list.filter(r=>!r.churned).sort((x,y)=>y.prob-x.prob).slice(0,5).map(r=>`<tr><td>${esc(r.customerID||'—')}</td><td>${fmt(+r.MonthlyCharges||0)}</td><td><b>${pct(r.prob)}</b></td><td>${esc(r.reasons[0]||'—')}</td></tr>`).join('')||'<tr><td colspan="4">No active customers in this filter.</td></tr>'}</table>
+<p style="margin-top:10px"><button class="btn alt" onclick="go('customers')">Open full priority list</button></p></div></div>`;
+$('page-segments').innerHTML=dynamicSegments(list);
+const high=list.filter(r=>!r.churned).sort((x,y)=>y.prob-x.prob).slice(0,50);
+$('page-customers').innerHTML=`<div class="card"><h3>Priority retention list</h3><p>Top 50 active customers by churn probability in the current filter, with reasons your team can act on.</p>
+<table><tr><th>Customer</th><th>Contract</th><th>Tenure</th><th>Monthly</th><th>Probability</th><th>Band</th><th>Top reasons</th></tr>
+${high.map(r=>`<tr><td>${esc(r.customerID||'—')}</td><td>${esc(r.Contract||'')}</td><td>${esc(r.tenure)} mo</td><td>${fmt(+r.MonthlyCharges||0)}</td><td><b>${pct(r.prob)}</b></td><td><span class="pill ${r.risk}">${r.risk}</span></td><td>${esc(r.reasons.join(', '))}</td></tr>`).join('')||'<tr><td colspan="7">No active customers in this filter.</td></tr>'}</table></div>`;
+const seg=(name,fn,action)=>{const v=rows.filter(r=>!r.churned&&fn(r));return{name,n:v.length,rev:v.reduce((x,r)=>x+(+r.MonthlyCharges||0),0),action}};
+const plays=[seg('High-risk rescue',r=>r.risk==='High','Personal outreach within 7 days, diagnose the issue, targeted offer, 30-day follow-up.'),
+seg('Early-life onboarding',r=>+r.tenure<=6,'Check-ins at day 7/30/60, setup help and first-bill explanation.'),
+seg('Fiber experience fix',r=>r.InternetService==='Fiber optic'&&r.TechSupport==='No'&&r.OnlineSecurity==='No','Free tech-support/security trial plus speed and quality check.'),
+seg('Contract conversion',r=>r.Contract==='Month-to-month','Annual-plan incentive, prioritising high-probability customers first.'),
+seg('Autopay migration',r=>r.PaymentMethod==='Electronic check','Small incentive to move to automatic payment.'),
+seg('Medium-risk nurture',r=>r.risk==='Medium','Value reminders, plan review and service check before risk rises.')];
+const hm=rows.filter(r=>!r.churned&&r.risk!=='Low').reduce((x,r)=>x+r.prob*(+r.MonthlyCharges||0),0);
+$('page-playbooks').innerHTML=`<div class="card"><h3>Revenue scenario</h3><p>Assumption stated clearly: if playbooks retain 20% of expected at-risk revenue in High+Medium bands, estimated saving is <b>${fmt(0.2*hm)}/month</b> (${fmt(2.4*hm)}/year) before offer costs. Measure against a control group in a pilot — this is a scenario, not a guarantee.</p></div>
+<div class="grid3">${plays.map(p=>`<div class="card play"><h3>${p.name}</h3><div class="big">${fmt(p.n)} customers</div><p><b>${fmt(p.rev)}/month</b> revenue<br>${p.action}</p></div>`).join('')}</div>`;
+renderData();renderReport(a)}
+function renderData(){$('page-data').innerHTML=`<div class="card"><h3>Upload client CSV</h3>
+<p>Drop a CSV and every KPI, chart, segment, risk score and playbook updates on the spot. The file is read only inside this browser — it is not sent to any server. Limit: 10 MB / 100,000 rows.</p>
+<div class="drop" id="drop"><b>Drop CSV here or click to choose</b><div class="muted" style="margin-top:6px">Expected columns are auto-detected: customerID, Contract, InternetService, PaymentMethod, TechSupport, OnlineSecurity, tenure, MonthlyCharges, Churn.</div>
+<input type="file" id="file" accept=".csv,text/csv" hidden></div>
+<div id="uploadResult" style="margin-top:14px">${quality?qualityHTML():''}</div>
+<div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn alt" onclick="downloadSample()">Download sample CSV</button>
+<button class="btn alt" onclick="loadDemo()">Reset to demo data</button></div></div>
+${alignment?`<div class="card"><h3>Data alignment report</h3><p>Your file was cleaned and aligned automatically before analysis:</p>
+<ul style="line-height:1.7;margin:0;padding-left:18px">${alignment.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>
+<div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn" onclick="downloadCleaned()">Download cleaned dataset CSV</button></div>
+<h3 style="margin-top:16px">Cleaned data preview (first 10 rows)</h3>
+<table><tr><th>Customer</th><th>Plan</th><th>Service</th><th>Tenure</th><th>Monthly</th><th>Churn</th><th>Risk</th></tr>
+${rows.slice(0,10).map(r=>`<tr><td>${esc(r.customerID||'—')}</td><td>${esc(r.Contract)}</td><td>${esc(r.InternetService)}</td><td>${esc(r.tenure)}</td><td>${fmt(+r.MonthlyCharges||0)}</td><td>${esc(r.Churn||'')}</td><td><span class="pill ${r.risk}">${r.risk}</span></td></tr>`).join('')}</table></div>`:''}
+<div class="card"><h3>Current dataset</h3><p><b>${esc(datasetName)}</b> · ${fmt(rows.length)} customers. Column mapping in use:</p>
+<table><tr><th>RetainIQ field</th><th>Your column</th></tr>${Object.entries(mapping).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${esc(v||'— not found —')}</td></tr>`).join('')}</table></div>`;
+const drop=$('drop'),file=$('file');drop.onclick=()=>file.click();
+drop.ondragover=e=>{e.preventDefault();drop.classList.add('drag')};drop.ondragleave=()=>drop.classList.remove('drag');
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove('drag');handleFile(e.dataTransfer.files[0])};
+file.onchange=()=>handleFile(file.files[0])}
+function qualityHTML(){return `<p class="${quality.errors.length?'err':'ok'}">${quality.errors.length?esc(quality.errors.join(' ')):'File accepted and dashboard updated.'}</p>
+<p class="muted">${fmt(quality.rows)} rows · ${quality.cols} columns · ${quality.missing}% missing cells · ${fmt(quality.dupes)} duplicate customer IDs${quality.warnings.length?' · '+esc(quality.warnings.join(' ')):''}</p>`}
+function parseCSV(text){const out=[];let row=[],cur='',q=false;
+for(let i=0;i<text.length;i++){const c=text[i];
+if(q){if(c==='"'&&text[i+1]==='"'){cur+='"';i++}else if(c==='"')q=false;else cur+=c}
+else if(c==='"')q=true;else if(c===','){row.push(cur);cur=''}
+else if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;row.push(cur);cur='';if(row.some(x=>x.trim()!==''))out.push(row);row=[]}
+else cur+=c}
+row.push(cur);if(row.some(x=>x.trim()!==''))out.push(row);return out}
+const SYN={customerID:['customerid','customer_id','id','account_id'],Contract:['contract','contract_type','plan_type','plan','subscription','subscription_plan','membership'],
+InternetService:['internetservice','internet_service','internet','service','product','category','course','account_type'],PaymentMethod:['paymentmethod','payment_method','payment'],
+TechSupport:['techsupport','tech_support','support'],OnlineSecurity:['onlinesecurity','online_security','security'],
+tenure:['tenure','tenure_months','months','age_months','months_active','subscription_months'],MonthlyCharges:['monthlycharges','monthly_charges','monthly','mrr','revenue','charges','amount','price','spend','monthly_spend'],
+Churn:['churn','churned','status','cancelled','canceled'],SeniorCitizen:['seniorcitizen','senior_citizen','senior'],
+PaperlessBilling:['paperlessbilling','paperless_billing','paperless']};
+
+function cleanData(list){const stats={standardized:0,missingFilled:0,duplicatesRemoved:0,invalidFixed:0,notes:[]};
+ const yesno=v=>{const s=String(v||'').trim().toLowerCase();if(['yes','y','true','1'].includes(s))return'Yes';if(['no','n','false','0'].includes(s))return'No';return v};
+ const maps={Contract:{'monthly':'Month-to-month','month to month':'Month-to-month','mtm':'Month-to-month','annual':'One year','1 year':'One year','one-year':'One year','2 year':'Two year','two-year':'Two year','biennial':'Two year'},
+ InternetService:{'fibre':'Fiber optic','fiber':'Fiber optic','fibre optic':'Fiber optic','dsl':'DSL','none':'No','no internet':'No'},
+ PaymentMethod:{'e-check':'Electronic check','echeck':'Electronic check','electronic cheque':'Electronic check','credit card':'Credit card (automatic)','bank transfer':'Bank transfer (automatic)','mailed cheque':'Mailed check'}};
+ const med=key=>{const v=list.map(r=>+r[key]).filter(x=>x>0).sort((a,b)=>a-b);return v.length?v[Math.floor(v.length/2)]:0};
+ const medTenure=med('tenure'),medCharges=med('MonthlyCharges');const seen=new Set();const out=[];
+ for(const r of list){if(r.customerID&&seen.has(r.customerID)){stats.duplicatesRemoved++;continue}if(r.customerID)seen.add(r.customerID);
+  for(const[field,map]of Object.entries(maps)){const key=String(r[field]||'').trim().toLowerCase();if(map[key]&&map[key]!==r[field]){r[field]=map[key];stats.standardized++}}
+  for(const f of['TechSupport','OnlineSecurity','PaperlessBilling','Churn']){const v=yesno(r[f]);if(v!==r[f]){r[f]=v;stats.standardized++}}
+  for(const f of['Contract','InternetService','PaymentMethod','TechSupport','OnlineSecurity']){if(!String(r[f]||'').trim()){r[f]='Unknown';stats.missingFilled++}}
+  if(!(r.tenure>0)&&r.tenure!==0){r.tenure=medTenure;stats.missingFilled++}
+  if(r.tenure<0){r.tenure=0;stats.invalidFixed++}
+  if(!(r.MonthlyCharges>0)){if(r.MonthlyCharges<0)stats.invalidFixed++;else stats.missingFilled++;r.MonthlyCharges=medCharges}
+  r.tenure=Math.round(r.tenure);out.push(r)}
+ if(stats.standardized)stats.notes.push(stats.standardized+' values standardized (e.g. monthly → Month-to-month, fibre → Fiber optic, Y/N → Yes/No)');
+ if(stats.missingFilled)stats.notes.push(stats.missingFilled+' missing values filled (median for numbers, Unknown for categories)');
+ if(stats.duplicatesRemoved)stats.notes.push(stats.duplicatesRemoved+' duplicate customer rows removed');
+ if(stats.invalidFixed)stats.notes.push(stats.invalidFixed+' invalid values fixed (negative tenure/charges)');
+ if(!stats.notes.length)stats.notes.push('Data was already clean — no alignment changes needed');
+ return{rows:out,stats}}
+function handleFile(f){if(!f)return;
+if(f.size>10*1024*1024){toast('File too large. Limit is 10 MB.');return}
+f.text().then(text=>{const grid=parseCSV(text);
+if(grid.length<2){toast('CSV needs a header row and at least one data row.');return}
+if(grid.length-1>100000){toast('Too many rows. Limit is 100,000.');return}
+const headers=grid[0].map(h=>h.trim()),norm=h=>h.toLowerCase().replace(/[^a-z0-9_]/g,'');
+mapping={};for(const[field,syns]of Object.entries(SYN)){const idx=headers.findIndex(h=>syns.includes(norm(h)));mapping[field]=idx>=0?headers[idx]:null}
+let missing=0,cells=0;const ids=new Set();let dupes=0;
+allHeaders=headers;const list=grid.slice(1).map(cellsArr=>{const r={_all:Object.fromEntries(headers.map((hh,i)=>[hh,(cellsArr[i]??'').trim()]))};for(const[field,col]of Object.entries(mapping)){const v=col?cellsArr[headers.indexOf(col)]:'';r[field]=(v??'').trim()}
+r.tenure=parseFloat(r.tenure)||0;r.MonthlyCharges=parseFloat(String(r.MonthlyCharges).replace(/[^0-9.\-]/g,''))||0;
+cellsArr.forEach(v=>{cells++;if(!String(v).trim())missing++});
+if(r.customerID){if(ids.has(r.customerID))dupes++;ids.add(r.customerID)}return r});
+const warnings=[];if(!mapping.Churn)warnings.push('No Churn column found: churn KPIs will show 0 until labelled data is uploaded.');
+if(!mapping.MonthlyCharges)warnings.push('No MonthlyCharges column found: revenue KPIs will show 0.');
+if(!mapping.Contract)warnings.push('No Contract column found.');
+industry=detectIndustry(headers,list);const cleaned=cleanData(list);alignment=cleaned.stats;quality={rows:cleaned.rows.length,cols:headers.length,missing:cells?(100*missing/cells).toFixed(1):0,dupes,errors:[],warnings};
+trainModel(cleaned.rows);rows=enrich(cleaned.rows);datasetName='Uploaded — '+f.name;filters={Contract:'All',InternetService:'All',tenureBand:'All',risk:'All'};
+render();go('overview');toast('Dashboard updated from '+f.name+' ('+fmt(cleaned.rows.length)+' customers after alignment).')})
+.catch(()=>toast('Could not read that file. Please upload a valid CSV.'))}
+function download(name,text,type='text/csv'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();URL.revokeObjectURL(a.href)}
+function csvCell(v){v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
+function exportScored(){const head=['customerID','Contract','InternetService','PaymentMethod','tenure','MonthlyCharges','Churn','churn_probability','risk_band','top_reasons'];
+const lines=[head.join(',')].concat(filtered().map(r=>[r.customerID,r.Contract,r.InternetService,r.PaymentMethod,r.tenure,r.MonthlyCharges,r.Churn,r.prob.toFixed(4),r.risk,r.reasons.join('; ')].map(csvCell).join(',')));
+download('retainiq-scored-customers.csv',lines.join('\n'));toast('Scored customer CSV downloaded.')}
+function downloadCleaned(){const cols=['customerID','Contract','InternetService','PaymentMethod','TechSupport','OnlineSecurity','tenure','MonthlyCharges','Churn','SeniorCitizen','PaperlessBilling'];
+download('retainiq-cleaned-dataset.csv',[cols.join(',')].concat(rows.map(r=>cols.map(c=>csvCell(r[c])).join(','))).join('\n'));toast('Cleaned dataset downloaded.')}
+function downloadSample(){const head=DEMO.cols.join(',');const lines=DEMO.rows.slice(0,20).map(r=>r.map(csvCell).join(','));
+download('retainiq-sample.csv',[head].concat(lines).join('\n'))}
+function loadDemo(){const list=DEMO.rows.map(r=>Object.fromEntries(DEMO.cols.map((c,i)=>[c,r[i]])));
+alignment=null;allHeaders=DEMO.cols;industry='Telecom (auto-detected)';mapping=Object.fromEntries(Object.keys(SYN).map(k=>[k,DEMO.cols.includes(k)?k:null]));quality=null;
+trainModel(list);rows=enrich(list);datasetName='Demo — IBM Telco Customer Churn';filters={Contract:'All',InternetService:'All',tenureBand:'All',risk:'All'};render();toast('Demo data restored.')}
+function renderReport(a){$('page-report').innerHTML=`<div class="card"><h3>Executive summary</h3>
+<p>Dataset: <b>${esc(datasetName)}</b>. ${fmt(a.n)} customers in current filter, churn <b>${pct(a.rate)}</b>, monthly revenue <b>${fmt(a.rev)}</b>, revenue at risk <b>${fmt(a.riskRev)}/month</b>. ${fmt(a.activeHigh.length)} active high-risk customers need attention first. Expected at-risk revenue from active customers is ${fmt(a.exp)}/month.</p>
+<p>Method: SQL-validated KPIs on the demo dataset, segment analysis, browser risk scoring with per-customer reasons, and retention playbooks. Associations are not proof of causation; measure playbook impact against a control group.</p>
+<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" onclick="window.print()">Print / save PDF</button>
+<button class="btn alt" onclick="exportScored()">Export scored CSV</button></div></div>`}
+loadDemo();go('overview');
+</script></body></html>

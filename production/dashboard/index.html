@@ -1,0 +1,3048 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RetainIQ — Customer Retention Analytics</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* Base reset and design tokens */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg-page: #f4f6f9;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-navy: #0f1c2e;
+      --bg-chip-dark: #1e293b;
+      --border-chip-dark: #334155;
+
+      --accent: #0284c7;
+      --accent-hover: #0369a1;
+      --accent-soft: #f0f9ff;
+      --accent-border: #bae6fd;
+      --accent-on-navy: #38bdf8;
+
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+
+      --green-text: #166534;
+      --green-bg: #dcfce7;
+      --green-surface: #f0fdf4;
+      --green-border: #bbf7d0;
+      --green-bar: #16a34a;
+
+      --red-text: #991b1b;
+      --red-bg: #fee2e2;
+      --red-border: #fecaca;
+      --red-bar: #dc2626;
+
+      --amber-text: #92400e;
+      --amber-bg: #fef3c7;
+      --amber-border: #fde68a;
+      --amber-bar: #d97706;
+
+      --radius: 8px;
+      --radius-sm: 6px;
+      --shadow-flat: 0 1px 2px rgba(15, 28, 46, 0.03);
+      --font-sans: "Lexend", Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    html, body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: 13.5px;
+      color: var(--text-primary);
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    a:hover {
+      color: var(--accent-hover);
+      text-decoration: underline;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Icons */
+    .icon {
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      display: inline-block;
+      vertical-align: middle;
+    }
+
+    .icon-sm {
+      width: 15px;
+      height: 15px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      border: 1px solid transparent;
+      white-space: nowrap;
+      line-height: 1.25;
+      background: var(--bg-card);
+      color: var(--text-primary);
+    }
+
+    .btn-primary {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-outline {
+      background-color: var(--bg-card);
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .btn-outline:hover {
+      background-color: var(--bg-subtle);
+    }
+
+    .btn-success-outline {
+      background-color: var(--green-surface);
+      border-color: var(--green-border);
+      color: var(--green-text);
+    }
+
+    .btn-danger-outline {
+      background-color: var(--bg-card);
+      border-color: var(--red-border);
+      color: var(--red-text);
+    }
+
+    .btn-danger-outline:hover {
+      background-color: var(--red-bg);
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 12px;
+    }
+
+    .btn-full {
+      width: 100%;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      white-space: nowrap;
+      line-height: 1.25;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .badge-green {
+      background-color: var(--green-bg);
+      color: var(--green-text);
+      border-color: var(--green-border);
+    }
+
+    .badge-red {
+      background-color: var(--red-bg);
+      color: var(--red-text);
+      border-color: var(--red-border);
+    }
+
+    .badge-amber {
+      background-color: var(--amber-bg);
+      color: var(--amber-text);
+      border-color: var(--amber-border);
+    }
+
+    .badge-blue {
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent-border);
+    }
+
+    .badge-neutral {
+      background-color: #f1f5f9;
+      color: var(--text-secondary);
+      border-color: var(--border);
+    }
+
+    /* Inputs */
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .form-label {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .input, .select {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-card);
+      color: var(--text-primary);
+      font-size: 13.5px;
+      outline: none;
+    }
+
+    .input:focus, .select:focus {
+      border-color: var(--accent);
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-wrap .input {
+      padding-right: 40px;
+    }
+
+    .password-toggle {
+      position: absolute;
+      right: 8px;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 4px;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .password-toggle:hover {
+      color: var(--text-primary);
+    }
+
+    .inline-error {
+      font-size: 12.5px;
+      color: var(--red-text);
+      background-color: var(--red-bg);
+      border: 1px solid var(--red-border);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      margin-bottom: 14px;
+    }
+
+    .inline-success {
+      font-size: 12.5px;
+      color: var(--green-text);
+      background-color: var(--green-surface);
+      border: 1px solid var(--green-border);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      margin-bottom: 14px;
+    }
+
+    /* Login screen */
+    .login-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      background-color: var(--bg-page);
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 390px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-flat);
+      padding: 32px 28px;
+    }
+
+    .login-brand {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+    }
+
+    .login-brand span {
+      color: var(--accent);
+    }
+
+    .login-subtitle {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      margin-bottom: 24px;
+    }
+
+    .login-footer {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    /* App Shell */
+    .app-shell {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      height: 56px;
+      background-color: var(--bg-navy);
+      color: #ffffff;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      border-bottom: 1px solid #1e293b;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .topbar-logo {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      white-space: nowrap;
+    }
+
+    .topbar-logo span {
+      color: var(--accent-on-navy);
+    }
+
+    .topbar-sep {
+      width: 1px;
+      height: 18px;
+      background-color: #334155;
+      flex-shrink: 0;
+    }
+
+    .org-chip {
+      background-color: var(--bg-chip-dark);
+      border: 1px solid var(--border-chip-dark);
+      color: #e2e8f0;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: var(--radius-sm);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 190px;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .topbar-email {
+      font-size: 12.5px;
+      color: #cbd5e1;
+      white-space: nowrap;
+    }
+
+    .badge-role-admin {
+      background-color: var(--green-bg);
+      color: var(--green-text);
+      border: 1px solid var(--green-border);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* Mobile pill navigation */
+    .mobile-nav {
+      display: none;
+      position: sticky;
+      top: 56px;
+      z-index: 30;
+      background-color: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 12px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+
+    .mobile-nav::-webkit-scrollbar {
+      display: none;
+    }
+
+    .mobile-nav-list {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: max-content;
+    }
+
+    .pill-btn {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background-color: var(--bg-page);
+      color: #334155;
+      font-size: 12.5px;
+      font-weight: 500;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .pill-btn.active {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    /* Main workspace frame */
+    .workspace {
+      display: flex;
+      flex: 1;
+      min-width: 0;
+    }
+
+    /* Left Sidebar (Desktop) */
+    .sidebar {
+      width: 232px;
+      flex-shrink: 0;
+      background-color: var(--bg-card);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: sticky;
+      top: 56px;
+      height: calc(100vh - 56px);
+      overflow-y: auto;
+    }
+
+    .sidebar-inner {
+      padding: 16px 0;
+    }
+
+    .nav-group {
+      margin-bottom: 18px;
+    }
+
+    .nav-group-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      padding: 0 18px 8px;
+    }
+
+    .nav-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 18px;
+      border: none;
+      border-left: 3px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 13.5px;
+      font-weight: 400;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .nav-item:hover {
+      background-color: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+
+    .nav-item.active {
+      background-color: var(--accent-soft);
+      border-left-color: var(--accent);
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    .sidebar-footer {
+      border-top: 1px solid var(--border);
+      padding: 12px 0;
+    }
+
+    /* Content Area */
+    .main-content {
+      flex: 1;
+      min-width: 0;
+      padding: 24px 28px 40px;
+      max-width: 1280px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .page-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .page-title {
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--text-primary);
+      letter-spacing: -0.015em;
+      line-height: 1.25;
+    }
+
+    .page-subtitle {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      margin-top: 3px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Cards */
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-flat);
+      padding: 20px 22px;
+      margin-bottom: 16px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .card-subtitle {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Success Banner */
+    .status-banner {
+      background-color: var(--green-surface);
+      border: 1px solid var(--green-border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      margin-bottom: 18px;
+    }
+
+    .status-banner-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .status-banner-text {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--green-text);
+    }
+
+    .status-banner-time {
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background-color: var(--green-bg);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background-color: var(--green-bar);
+      border-radius: 999px;
+      width: 100%;
+    }
+
+    /* Grids */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .kpi-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-flat);
+      padding: 16px 18px;
+    }
+
+    .kpi-label {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .kpi-value {
+      font-size: 24px;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.2;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.015em;
+    }
+
+    .kpi-caption {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 6px;
+    }
+
+    .kpi-caption-danger {
+      color: var(--red-text);
+      font-weight: 500;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .grid-main-side {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    /* Horizontal flat bars */
+    .hbar-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .hbar-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .hbar-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+    }
+
+    .hbar-label {
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+
+    .hbar-sub {
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 400;
+      margin-left: 6px;
+    }
+
+    .hbar-value {
+      font-weight: 600;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hbar-track {
+      width: 100%;
+      height: 12px;
+      background-color: #f1f5f9;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .hbar-fill {
+      height: 100%;
+      border-radius: 4px;
+    }
+
+    .scale-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 8px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .card-footnote {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      margin-top: 12px;
+      line-height: 1.45;
+    }
+
+    /* Auto-insights list */
+    .insight-item {
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .insight-item:first-child {
+      padding-top: 2px;
+    }
+
+    .insight-item:last-child {
+      border-bottom: none;
+      padding-bottom: 2px;
+    }
+
+    .insight-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 3px;
+    }
+
+    .insight-body {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    /* Vertical column chart (CSS flat) */
+    .vchart-wrap {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      height: 190px;
+      padding: 24px 8px 0;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+
+    .vchart-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 100%;
+      justify-content: flex-end;
+      min-width: 0;
+    }
+
+    .vchart-val {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .vchart-bar {
+      width: 100%;
+      max-width: 44px;
+      border-radius: 4px 4px 0 0;
+    }
+
+    .vchart-labels {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 8px;
+    }
+
+    .vchart-label-item {
+      flex: 1;
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      line-height: 1.3;
+    }
+
+    .vchart-label-sub {
+      display: block;
+      font-size: 10.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 580px;
+    }
+
+    table.compact-table {
+      min-width: 460px;
+    }
+
+    th {
+      text-align: left;
+      font-size: 11.5px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      background-color: var(--bg-subtle);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 11px 12px;
+      font-size: 13.5px;
+      color: var(--text-primary);
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover td {
+      background-color: #f8fafc;
+    }
+
+    .customer-link {
+      font-weight: 500;
+      color: var(--accent);
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 0;
+      font-size: 13.5px;
+      text-align: left;
+    }
+
+    .customer-link:hover {
+      color: var(--accent-hover);
+      text-decoration: underline;
+    }
+
+    .customer-id {
+      display: block;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    /* Filter bar */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .filter-bar .input {
+      flex: 1 1 220px;
+      min-width: 180px;
+    }
+
+    .filter-bar .select {
+      flex: 0 0 auto;
+      width: auto;
+      min-width: 150px;
+    }
+
+    .summary-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 10px 14px;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 14px;
+    }
+
+    .summary-strip strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    /* Upload dropzone */
+    .dropzone {
+      border: 2px dashed var(--border-strong);
+      background-color: var(--bg-subtle);
+      border-radius: var(--radius);
+      padding: 36px 20px;
+      text-align: center;
+      cursor: pointer;
+      margin-bottom: 14px;
+    }
+
+    .dropzone.dragover {
+      border-color: var(--accent);
+      background-color: var(--accent-soft);
+    }
+
+    .dropzone-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+
+    .dropzone-title {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .dropzone-sub {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .kv-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .kv-item {
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-subtle);
+    }
+
+    .kv-label {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+
+    .kv-val {
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--text-primary);
+      word-break: break-word;
+    }
+
+    /* Playbook cards */
+    .playbook-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .playbook-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      padding: 12px;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    .playbook-metric-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .playbook-metric-val {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .playbook-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Report executive boxes */
+    .exec-box {
+      border: 1px solid var(--border);
+      background-color: var(--bg-subtle);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+    }
+
+    .exec-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .exec-val {
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .exec-note {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(15, 28, 46, 0.45);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 500px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .modal-close {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 4px;
+      border-radius: 4px;
+      display: inline-flex;
+    }
+
+    .modal-close:hover {
+      background-color: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 18px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .step-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .step-item {
+      display: flex;
+      gap: 10px;
+      font-size: 13.5px;
+      color: var(--text-primary);
+      align-items: flex-start;
+    }
+
+    .step-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .sample-copy-box {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    /* Responsive breakpoints */
+    @media (max-width: 1120px) {
+      .kpi-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .grid-main-side {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 899px) {
+      .sidebar {
+        display: none;
+      }
+      .mobile-nav {
+        display: block;
+      }
+      .main-content {
+        padding: 18px 16px 32px;
+      }
+      .grid-2, .grid-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 639px) {
+      .topbar {
+        padding: 0 12px;
+      }
+      .topbar-email {
+        display: none;
+      }
+      .org-chip {
+        max-width: 130px;
+      }
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+      .kpi-grid .kpi-card:last-child {
+        grid-column: span 2;
+      }
+      .kpi-value {
+        font-size: 20px;
+      }
+      .card {
+        padding: 16px;
+      }
+      .playbook-metrics {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Print styling for Executive Report */
+    @media print {
+      .topbar, .sidebar, .mobile-nav, .no-print, .modal-backdrop {
+        display: none !important;
+      }
+      body, .app-shell, .workspace, .main-content {
+        background: #ffffff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        max-width: 100% !important;
+      }
+      .card {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- LOGIN SCREEN -->
+  <section id="loginScreen" class="login-screen" aria-label="Sign in">
+    <div class="login-card">
+      <div class="login-brand">Retain<span>IQ</span></div>
+      <p class="login-subtitle">Sign in to your customer retention workspace</p>
+
+      <div id="loginError" class="inline-error hidden" role="alert"></div>
+
+      <form id="loginForm" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="loginEmail">Email</label>
+          <input
+            id="loginEmail"
+            class="input"
+            type="email"
+            value="admin@acmetelecom.in"
+            autocomplete="username"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="loginPassword">Password</label>
+          <div class="input-wrap">
+            <input
+              id="loginPassword"
+              class="input"
+              type="password"
+              value="RetainDemo2026"
+              placeholder="Enter password"
+              autocomplete="current-password"
+              required
+            />
+            <button type="button" id="toggleLoginPw" class="password-toggle" aria-label="Show or hide password">
+              <svg class="icon icon-sm" viewBox="0 0 24 24">
+                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-full" style="padding: 10px 14px; margin-top: 4px;">
+          Sign in
+        </button>
+      </form>
+
+      <div class="login-footer">
+        <span id="loginOrgFooter">Acme Telecom</span> workspace · Secure sign-in
+      </div>
+    </div>
+  </section>
+
+  <!-- APP SHELL -->
+  <div id="appShell" class="app-shell hidden">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="topbar-logo">Retain<span>IQ</span></div>
+        <div class="topbar-sep" aria-hidden="true"></div>
+        <div id="topbarOrgChip" class="org-chip">Acme Telecom</div>
+      </div>
+      <div class="topbar-right">
+        <span class="badge-role-admin">Admin</span>
+        <span id="topbarUserEmail" class="topbar-email">admin@acmetelecom.in</span>
+      </div>
+    </header>
+
+    <!-- Mobile Horizontal Pill Navigation -->
+    <nav class="mobile-nav" aria-label="Mobile navigation">
+      <div id="mobileNavList" class="mobile-nav-list"></div>
+    </nav>
+
+    <!-- Main Workspace -->
+    <div class="workspace">
+      <!-- Desktop Left Sidebar -->
+      <aside class="sidebar" aria-label="Sidebar navigation">
+        <div class="sidebar-inner">
+          <div class="nav-group">
+            <div class="nav-group-label">Workspace</div>
+            <button class="nav-item" data-page="overview"></button>
+            <button class="nav-item" data-page="segments"></button>
+            <button class="nav-item" data-page="high-risk"></button>
+            <button class="nav-item" data-page="playbooks"></button>
+          </div>
+
+          <div class="nav-group">
+            <div class="nav-group-label">Insights</div>
+            <button class="nav-item" data-page="data-upload"></button>
+            <button class="nav-item" data-page="report"></button>
+          </div>
+
+          <div class="nav-group">
+            <div class="nav-group-label">Administration</div>
+            <button class="nav-item" data-page="settings"></button>
+            <button class="nav-item" data-page="users-roles"></button>
+            <button class="nav-item" data-page="model-versions"></button>
+            <button class="nav-item" data-page="audit-log"></button>
+          </div>
+        </div>
+
+        <div class="sidebar-footer">
+          <button class="nav-item" id="sidebarLogoutBtn" data-action="logout"></button>
+        </div>
+      </aside>
+
+      <!-- Active Page Container -->
+      <main id="mainContent" class="main-content" tabindex="-1"></main>
+    </div>
+  </div>
+
+  <!-- MODAL ROOT -->
+  <div id="modalBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div id="modalCard" class="modal-card"></div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* -----------------------------
+         Minimal Outline SVG Icons
+      ----------------------------- */
+      const ICONS = {
+        overview: '<svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect></svg>',
+        segments: '<svg class="icon" viewBox="0 0 24 24"><path d="M18 20V10"></path><path d="M12 20V4"></path><path d="M6 20v-6"></path></svg>',
+        "high-risk": '<svg class="icon" viewBox="0 0 24 24"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>',
+        playbooks: '<svg class="icon" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"></path></svg>',
+        "data-upload": '<svg class="icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>',
+        report: '<svg class="icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="13" y2="17"></line></svg>',
+        settings: '<svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"></path></svg>',
+        "users-roles": '<svg class="icon" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>',
+        "model-versions": '<svg class="icon" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>',
+        "audit-log": '<svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>',
+        logout: '<svg class="icon" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>',
+        check: '<svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><polyline points="9 12 11 14 15 10"></polyline></svg>',
+        download: '<svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>',
+        print: '<svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>',
+        plus: '<svg class="icon icon-sm" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>',
+        close: '<svg class="icon icon-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>',
+        upload: '<svg class="icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>'
+      };
+
+      const NAV_ITEMS = [
+        { id: "overview", label: "Overview" },
+        { id: "segments", label: "Segments" },
+        { id: "high-risk", label: "High-Risk Customers" },
+        { id: "playbooks", label: "Playbooks" },
+        { id: "data-upload", label: "Data & Upload" },
+        { id: "report", label: "Report" },
+        { id: "settings", label: "Settings" },
+        { id: "users-roles", label: "Users & Roles" },
+        { id: "model-versions", label: "Model Versions" },
+        { id: "audit-log", label: "Audit Log" }
+      ];
+
+      /* -----------------------------
+         Application State
+      ----------------------------- */
+      const state = {
+        currentPage: "overview",
+        user: {
+          name: "Priya Nair",
+          email: "admin@acmetelecom.in",
+          role: "Admin"
+        },
+        org: {
+          name: "Acme Telecom",
+          industry: "Telecom & Broadband",
+          currency: "Indian Rupee (INR ₹)",
+          cadence: "Monthly"
+        },
+        latestUpdate: {
+          fileName: "acme_customers_dec2026.csv",
+          customers: 7043,
+          skipped: 0,
+          updatedAt: "29 Dec 2026, 9:15 AM",
+          uploadedBy: "Priya Nair"
+        },
+        pendingUpload: null,
+        filters: {
+          hrSearch: "",
+          hrRisk: "all",
+          hrContract: "all",
+          auditSearch: "",
+          auditCategory: "all"
+        },
+        customers: [
+          { id: "AC-4821", name: "Rajesh Kulkarni", contract: "Month-to-month", tenure: 4, monthly: 104.50, risk: 91, reason: "Month-to-month, electronic check", service: "Fibre optic", payment: "Electronic check", contacted: false },
+          { id: "AC-5104", name: "Sneha Reddy", contract: "Month-to-month", tenure: 3, monthly: 98.20, risk: 88, reason: "Short tenure (3 mo), fibre plan", service: "Fibre optic", payment: "Electronic check", contacted: false },
+          { id: "AC-3912", name: "Vikram Nair", contract: "Month-to-month", tenure: 6, monthly: 89.60, risk: 84, reason: "Manual payment, no add-on support", service: "Fibre optic", payment: "Mailed check", contacted: false },
+          { id: "AC-6208", name: "Meera Deshmukh", contract: "Month-to-month", tenure: 14, monthly: 74.40, risk: 58, reason: "Month-to-month, recent billing query", service: "DSL broadband", payment: "Electronic check", contacted: false },
+          { id: "AC-2745", name: "Arjun Mehta", contract: "Month-to-month", tenure: 8, monthly: 111.80, risk: 81, reason: "High monthly bill, no contract", service: "Fibre optic", payment: "Electronic check", contacted: false },
+          { id: "AC-7093", name: "Kavita Iyer", contract: "Month-to-month", tenure: 9, monthly: 68.50, risk: 55, reason: "Electronic check, 9 months tenure", service: "DSL broadband", payment: "Electronic check", contacted: false },
+          { id: "AC-8140", name: "Karthik Subramanian", contract: "Month-to-month", tenure: 2, monthly: 96.40, risk: 89, reason: "New account, no onboarding call", service: "Fibre optic", payment: "Electronic check", contacted: false },
+          { id: "AC-1567", name: "Ananya Chatterjee", contract: "Month-to-month", tenure: 5, monthly: 118.00, risk: 86, reason: "Premium bill, month-to-month plan", service: "Fibre optic", payment: "Electronic check", contacted: false },
+          { id: "AC-3329", name: "Suresh Babu", contract: "Month-to-month", tenure: 7, monthly: 84.30, risk: 79, reason: "Manual payment, service ticket open", service: "Fibre optic", payment: "Mailed check", contacted: true },
+          { id: "AC-4418", name: "Neha Joshi", contract: "One year", tenure: 11, monthly: 92.75, risk: 76, reason: "Renewal window in 30 days", service: "Fibre optic", payment: "Electronic check", contacted: false },
+          { id: "AC-5902", name: "Deepak Verma", contract: "Month-to-month", tenure: 15, monthly: 71.20, risk: 67, reason: "Electronic check, no loyalty offer", service: "DSL broadband", payment: "Electronic check", contacted: false },
+          { id: "AC-6615", name: "Pooja Rao", contract: "Month-to-month", tenure: 10, monthly: 64.90, risk: 64, reason: "Recent plan downgrade request", service: "DSL broadband", payment: "Mailed check", contacted: false },
+          { id: "AC-7421", name: "Manoj Tiwari", contract: "One year", tenure: 18, monthly: 82.10, risk: 59, reason: "Rising monthly charges vs peers", service: "Fibre optic", payment: "Bank transfer (auto)", contacted: false },
+          { id: "AC-8019", name: "Shruti Bansal", contract: "Month-to-month", tenure: 21, monthly: 56.80, risk: 54, reason: "Month-to-month, low bundle usage", service: "DSL broadband", payment: "Mailed check", contacted: false },
+          { id: "AC-9103", name: "Amitabh Ghosh", contract: "Two year", tenure: 29, monthly: 52.40, risk: 51, reason: "Two service outages last quarter", service: "DSL broadband", payment: "Credit card (auto)", contacted: false }
+        ],
+        playbooks: [
+          {
+            id: "pb-rescue",
+            title: "High-risk rescue",
+            status: "Active",
+            description: "Direct call and loyalty credit for the most vulnerable active customers.",
+            revenueCovered: 23840,
+            customers: 223,
+            estSaving: 5960,
+            steps: [
+              "Assign accounts above 75% departure risk to a senior retention specialist within 24 hours.",
+              "Conduct a short check-in call to uncover billing frustration, speed issues, or plan mismatch.",
+              "Offer a targeted ₹150 one-time loyalty credit or a 3-month priority support bundle."
+            ],
+            sampleCopy: "Hello Rajesh, this is Priya from Acme Telecom. We noticed you have been on our monthly fibre plan and wanted to make sure everything is running smoothly. As a thank you for staying with us, we would like to apply a ₹150 credit to your next bill."
+          },
+          {
+            id: "pb-onboarding",
+            title: "Early-life onboarding",
+            status: "Active",
+            description: "Structured check-ins during the first 90 days to build early satisfaction.",
+            revenueCovered: 34620,
+            customers: 512,
+            estSaving: 6924,
+            steps: [
+              "Send a clear first-bill walkthrough message 5 days after service activation.",
+              "Place a brief quality check call at Day 30 to confirm broadband speed and setup.",
+              "Share a simple self-help guide and dedicated contact line before the Day 90 milestone."
+            ],
+            sampleCopy: "Welcome to Acme Telecom, Sneha. Your first month is nearly complete and we want to make sure your home fibre connection meets your expectations. Reply here if you would like a quick speed check."
+          },
+          {
+            id: "pb-contract",
+            title: "Contract conversion",
+            status: "Recommended",
+            description: "Upgrade incentives encouraging month-to-month customers to choose annual plans.",
+            revenueCovered: 52480,
+            customers: 684,
+            estSaving: 10496,
+            steps: [
+              "Identify month-to-month customers with 6+ months tenure and steady billing history.",
+              "Present a side-by-side comparison showing one year savings versus monthly billing.",
+              "Offer a waived activation fee or one complimentary month when locking in an annual plan."
+            ],
+            sampleCopy: "Hi Arjun, you can lower your monthly bill and lock in your rate for the next 12 months by switching from a monthly plan to our one-year plan. Let us know if you would like us to apply the upgrade today."
+          },
+          {
+            id: "pb-autopay",
+            title: "Autopay migration",
+            status: "Planned",
+            description: "Small bill credit for manual-check customers switching to automatic payments.",
+            revenueCovered: 28191,
+            customers: 450,
+            estSaving: 4446,
+            steps: [
+              "Group accounts paying by electronic or mailed check with at least 3 months tenure.",
+              "Send a one-step enrolment link highlighting fewer missed bills and instant receipts.",
+              "Apply a recurring ₹50 monthly discount for the first two billing cycles after enrolment."
+            ],
+            sampleCopy: "Save time every month, Kavita. Switch your Acme Telecom bill to bank transfer or card autopay this week and receive a ₹50 credit on each of your next two bills."
+          }
+        ],
+        team: [
+          { id: "u-1", name: "Priya Nair", email: "admin@acmetelecom.in", role: "Admin", lastActive: "Just now", status: "Active", isSelf: true },
+          { id: "u-2", name: "Rohan Kapoor", email: "rohan.k@acmetelecom.in", role: "Manager", lastActive: "2 hours ago", status: "Active", isSelf: false },
+          { id: "u-3", name: "Divya Menon", email: "divya.m@acmetelecom.in", role: "Manager", lastActive: "Yesterday, 6:40 PM", status: "Active", isSelf: false },
+          { id: "u-4", name: "Siddharth Rao", email: "siddharth.r@acmetelecom.in", role: "Viewer", lastActive: "27 Dec 2026", status: "Active", isSelf: false }
+        ],
+        uploadHistory: [
+          { file: "acme_customers_dec2026.csv", date: "29 Dec 2026, 9:15 AM", rows: 7043, skipped: 0, by: "Priya Nair", status: "Completed" },
+          { file: "acme_customers_nov2026.csv", date: "28 Nov 2026, 8:50 AM", rows: 6994, skipped: 2, by: "Rohan Kapoor", status: "Completed" },
+          { file: "acme_customers_oct2026.csv", date: "29 Oct 2026, 10:12 AM", rows: 6918, skipped: 1, by: "Priya Nair", status: "Completed" }
+        ],
+        modelVersions: [
+          { version: "Version 3.2", date: "29 Dec 2026", status: "Active", customers: "7,043", reliability: "High", summary: "Improved early-life departure recognition for new fibre optic households in months 1 to 6." },
+          { version: "Version 3.1", date: "28 Nov 2026", status: "Archived", customers: "6,994", reliability: "High", summary: "Added clearer separation between manual payment delays and contract renewal risk." },
+          { version: "Version 3.0", date: "15 Sep 2026", status: "Archived", customers: "6,842", reliability: "Good", summary: "Refreshed annual baseline using full 12-month Indian telecom retention patterns." },
+          { version: "Version 2.4", date: "12 Jun 2026", status: "Archived", customers: "6,510", reliability: "Good", summary: "Initial monthly scorecard update covering contract type and tenure bands." }
+        ],
+        auditLog: [
+          { time: "29 Dec 2026, 9:15 AM", person: "Priya Nair", category: "Data uploads", activity: "Customer data update completed", details: "acme_customers_dec2026.csv (7,043 customers analysed)" },
+          { time: "28 Dec 2026, 4:32 PM", person: "Rohan Kapoor", category: "Reports & exports", activity: "Executive summary exported", details: "December 2026 retention summary CSV downloaded" },
+          { time: "27 Dec 2026, 2:10 PM", person: "Divya Menon", category: "Playbooks", activity: "High-risk rescue reviewed", details: "223 priority customers assigned for follow-up" },
+          { time: "24 Dec 2026, 11:05 AM", person: "Priya Nair", category: "Team & settings", activity: "Team member role confirmed", details: "Siddharth Rao verified as Viewer" },
+          { time: "22 Dec 2026, 5:18 PM", person: "Rohan Kapoor", category: "Reports & exports", activity: "High-risk list exported", details: "Priority customer outreach sheet downloaded" },
+          { time: "20 Dec 2026, 10:44 AM", person: "Divya Menon", category: "Playbooks", activity: "Early-life onboarding active", details: "First 90-day check-in programme running" },
+          { time: "28 Nov 2026, 8:50 AM", person: "Rohan Kapoor", category: "Data uploads", activity: "Customer data update completed", details: "acme_customers_nov2026.csv (6,994 customers analysed)" },
+          { time: "18 Nov 2026, 3:22 PM", person: "Priya Nair", category: "Team & settings", activity: "Organisation settings updated", details: "Reporting cadence confirmed as Monthly" }
+        ]
+      };
+
+      /* -----------------------------
+         Formatting Helpers
+      ----------------------------- */
+      function formatINR(num, decimals) {
+        const opts = {
+          maximumFractionDigits: decimals !== undefined ? decimals : 0,
+          minimumFractionDigits: decimals !== undefined ? decimals : 0
+        };
+        return "₹" + Number(num).toLocaleString("en-IN", opts);
+      }
+
+      function nowLabel() {
+        const d = new Date();
+        const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+        const day = d.getDate();
+        const mon = months[d.getMonth()];
+        const yr = d.getFullYear();
+        let hrs = d.getHours();
+        const mins = String(d.getMinutes()).padStart(2, "0");
+        const ampm = hrs >= 12 ? "PM" : "AM";
+        hrs = hrs % 12 || 12;
+        return day + " " + mon + " " + yr + ", " + hrs + ":" + mins + " " + ampm;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#039;");
+      }
+
+      function riskBadge(risk) {
+        if (risk >= 75) {
+          return '<span class="badge badge-red">High ' + risk + '%</span>';
+        }
+        if (risk >= 50) {
+          return '<span class="badge badge-amber">Medium ' + risk + '%</span>';
+        }
+        return '<span class="badge badge-green">Low ' + risk + '%</span>';
+      }
+
+      function roleBadge(role) {
+        if (role === "Admin") return '<span class="badge badge-green">Admin</span>';
+        if (role === "Manager") return '<span class="badge badge-blue">Manager</span>';
+        return '<span class="badge badge-neutral">Viewer</span>';
+      }
+
+      function statusBadge(status) {
+        if (status === "Active" || status === "Completed") return '<span class="badge badge-green">' + escapeHtml(status) + '</span>';
+        if (status === "Recommended") return '<span class="badge badge-blue">' + escapeHtml(status) + '</span>';
+        if (status === "Planned" || status === "Invited") return '<span class="badge badge-amber">' + escapeHtml(status) + '</span>';
+        return '<span class="badge badge-neutral">' + escapeHtml(status) + '</span>';
+      }
+
+      function addAudit(category, activity, details) {
+        state.auditLog.unshift({
+          time: nowLabel(),
+          person: state.user.name,
+          category: category,
+          activity: activity,
+          details: details
+        });
+      }
+
+      function downloadCSV(filename, rows) {
+        const csvContent = rows.map(function (r) {
+          return r.map(function (cell) {
+            const val = String(cell).replace(/"/g, '""');
+            return '"' + val + '"';
+          }).join(",");
+        }).join("\r\n");
+
+        const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+      }
+
+      /* -----------------------------
+         Modal Helpers
+      ----------------------------- */
+      const modalBackdrop = document.getElementById("modalBackdrop");
+      const modalCard = document.getElementById("modalCard");
+
+      function openModal(html) {
+        modalCard.innerHTML = html;
+        modalBackdrop.classList.remove("hidden");
+        const closeBtn = modalCard.querySelector("[data-close-modal]");
+        if (closeBtn) {
+          closeBtn.addEventListener("click", closeModal);
+        }
+      }
+
+      function closeModal() {
+        modalBackdrop.classList.add("hidden");
+        modalCard.innerHTML = "";
+      }
+
+      modalBackdrop.addEventListener("click", function (e) {
+        if (e.target === modalBackdrop) closeModal();
+      });
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && !modalBackdrop.classList.contains("hidden")) {
+          closeModal();
+        }
+      });
+
+      /* -----------------------------
+         Navigation Setup
+      ----------------------------- */
+      function buildNav() {
+        document.querySelectorAll(".sidebar .nav-item[data-page]").forEach(function (btn) {
+          const id = btn.getAttribute("data-page");
+          const item = NAV_ITEMS.find(function (n) { return n.id === id; });
+          if (item) {
+            btn.innerHTML = ICONS[id] + '<span>' + escapeHtml(item.label) + '</span>';
+            btn.addEventListener("click", function () {
+              navigate(id);
+            });
+          }
+        });
+
+        const logoutBtn = document.getElementById("sidebarLogoutBtn");
+        logoutBtn.innerHTML = ICONS.logout + '<span>Logout</span>';
+        logoutBtn.addEventListener("click", handleLogout);
+
+        const mobileList = document.getElementById("mobileNavList");
+        mobileList.innerHTML = NAV_ITEMS.map(function (item) {
+          return '<button type="button" class="pill-btn" data-mobile-page="' + item.id + '">' + escapeHtml(item.label) + '</button>';
+        }).join("") + '<button type="button" class="pill-btn" id="mobileLogoutBtn">Logout</button>';
+
+        mobileList.querySelectorAll("[data-mobile-page]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            navigate(btn.getAttribute("data-mobile-page"));
+          });
+        });
+
+        document.getElementById("mobileLogoutBtn").addEventListener("click", handleLogout);
+      }
+
+      function updateNavActive() {
+        document.querySelectorAll(".sidebar .nav-item[data-page]").forEach(function (btn) {
+          btn.classList.toggle("active", btn.getAttribute("data-page") === state.currentPage);
+        });
+        document.querySelectorAll(".mobile-nav .pill-btn[data-mobile-page]").forEach(function (btn) {
+          const isActive = btn.getAttribute("data-mobile-page") === state.currentPage;
+          btn.classList.toggle("active", isActive);
+          if (isActive) {
+            btn.scrollIntoView({ inline: "center", block: "nearest" });
+          }
+        });
+      }
+
+      function navigate(pageId) {
+        state.currentPage = pageId;
+        updateNavActive();
+        renderCurrentPage();
+        window.scrollTo(0, 0);
+      }
+
+      function handleLogout() {
+        closeModal();
+        document.getElementById("appShell").classList.add("hidden");
+        document.getElementById("loginScreen").classList.remove("hidden");
+        document.getElementById("loginOrgFooter").textContent = state.org.name;
+      }
+
+      function syncHeaderUI() {
+        document.getElementById("topbarOrgChip").textContent = state.org.name;
+        document.getElementById("topbarUserEmail").textContent = state.user.email;
+      }
+
+      /* -----------------------------
+         Page Renderers
+      ----------------------------- */
+      function renderOverview() {
+        const priority = state.customers.slice(0, 6);
+        const rowsHtml = priority.map(function (c) {
+          return (
+            '<tr>' +
+              '<td>' +
+                '<button type="button" class="customer-link" data-open-customer="' + c.id + '">' + escapeHtml(c.name) + '</button>' +
+                '<span class="customer-id">' + escapeHtml(c.id) + '</span>' +
+              '</td>' +
+              '<td class="tabular">' + formatINR(c.monthly, 2) + '</td>' +
+              '<td>' + riskBadge(c.risk) + '</td>' +
+              '<td>' + escapeHtml(c.reason) + '</td>' +
+            '</tr>'
+          );
+        }).join("");
+
+        return (
+          '<div class="page-header">' +
+            '<div>' +
+              '<h1 class="page-title">Overview</h1>' +
+              '<p class="page-subtitle">Your customer retention overview</p>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="status-banner">' +
+            '<div class="status-banner-top">' +
+              '<div class="status-banner-text">' + ICONS.check + '<span>Latest data update completed · ' + state.latestUpdate.customers.toLocaleString("en-IN") + ' customers analysed</span></div>' +
+              '<div class="status-banner-time">' + escapeHtml(state.latestUpdate.updatedAt) + '</div>' +
+            '</div>' +
+            '<div class="progress-track"><div class="progress-fill"></div></div>' +
+          '</div>' +
+
+          '<div class="kpi-grid">' +
+            '<div class="kpi-card">' +
+              '<div class="kpi-label">Customers</div>' +
+              '<div class="kpi-value">' + state.latestUpdate.customers.toLocaleString("en-IN") + '</div>' +
+              '<div class="kpi-caption">Total active accounts</div>' +
+            '</div>' +
+            '<div class="kpi-card">' +
+              '<div class="kpi-label">Churn rate</div>' +
+              '<div class="kpi-value">26.54%</div>' +
+              '<div class="kpi-caption">1,869 customers likely to leave</div>' +
+            '</div>' +
+            '<div class="kpi-card">' +
+              '<div class="kpi-label">Monthly revenue</div>' +
+              '<div class="kpi-value">₹4,56,117</div>' +
+              '<div class="kpi-caption">Recurring billed total</div>' +
+            '</div>' +
+            '<div class="kpi-card">' +
+              '<div class="kpi-label">Revenue at risk</div>' +
+              '<div class="kpi-value">₹1,39,131</div>' +
+              '<div class="kpi-caption kpi-caption-danger">30.5% of monthly revenue</div>' +
+            '</div>' +
+            '<div class="kpi-card">' +
+              '<div class="kpi-label">Active high-risk</div>' +
+              '<div class="kpi-value">223</div>' +
+              '<div class="kpi-caption">Priority accounts for follow-up</div>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="grid-2">' +
+            '<div class="card" style="margin-bottom:0;">' +
+              '<div class="card-header">' +
+                '<div>' +
+                  '<div class="card-title">Churn by contract</div>' +
+                  '<div class="card-subtitle">Share of customers leaving in each billing term</div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="hbar-list">' +
+                '<div class="hbar-row">' +
+                  '<div class="hbar-meta"><span class="hbar-label">Month-to-month</span><span class="hbar-value">42.7%</span></div>' +
+                  '<div class="hbar-track"><div class="hbar-fill" style="width:42.7%;background-color:var(--red-bar);"></div></div>' +
+                '</div>' +
+                '<div class="hbar-row">' +
+                  '<div class="hbar-meta"><span class="hbar-label">One year</span><span class="hbar-value">11.3%</span></div>' +
+                  '<div class="hbar-track"><div class="hbar-fill" style="width:11.3%;background-color:var(--amber-bar);"></div></div>' +
+                '</div>' +
+                '<div class="hbar-row">' +
+                  '<div class="hbar-meta"><span class="hbar-label">Two year</span><span class="hbar-value">2.8%</span></div>' +
+                  '<div class="hbar-track"><div class="hbar-fill" style="width:2.8%;background-color:var(--green-bar);"></div></div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="scale-ticks"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>' +
+              '<p class="card-footnote">Month-to-month accounts leave at about 15× the rate of two-year contract accounts.</p>' +
+            '</div>' +
+
+            '<div class="card" style="margin-bottom:0;">' +
+              '<div class="card-header">' +
+                '<div>' +
+                  '<div class="card-title">Auto-insights</div>' +
+                  '<div class="card-subtitle">Key patterns from your latest customer data</div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="insight-item">' +
+                '<div class="insight-title">Contract length drives the biggest gap</div>' +
+                '<div class="insight-body">Month-to-month plans show 42.7% churn compared with 2.8% on two-year plans, making annual upgrades the highest-impact lever.</div>' +
+              '</div>' +
+              '<div class="insight-item">' +
+                '<div class="insight-title">First-year customers drop off fastest</div>' +
+                '<div class="insight-body">Nearly half of accounts in their first 12 months leave without proactive check-ins during onboarding.</div>' +
+              '</div>' +
+              '<div class="insight-item">' +
+                '<div class="insight-title">Automatic payments reduce risk</div>' +
+                '<div class="insight-body">Customers on electronic or mailed checks leave far more often than customers enrolled in bank transfer or card autopay.</div>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="grid-main-side">' +
+            '<div class="card" style="margin-bottom:0;">' +
+              '<div class="card-header">' +
+                '<div>' +
+                  '<div class="card-title">Priority customers</div>' +
+                  '<div class="card-subtitle">Highest-value accounts needing near-term outreach</div>' +
+                '</div>' +
+                '<button type="button" class="btn btn-outline btn-sm" data-nav="high-risk">View all</button>' +
+              '</div>' +
+              '<div class="table-wrap">' +
+                '<table class="compact-table">' +
+                  '<thead><tr><th>Customer</th><th>Monthly</th><th>Risk</th><th>Main reason</th></tr></thead>' +
+                  '<tbody>' + rowsHtml + '</tbody>' +
+                '</table>' +
+              '</div>' +
+            '</div>' +
+
+            '<div class="card" style="margin-bottom:0;">' +
+              '<div class="card-header">' +
+                '<div class="card-title">Admin</div>' +
+              '</div>' +
+              '<p style="font-size:13.5px;color:var(--text-secondary);margin-bottom:16px;">Manage your team, data and reports from Settings.</p>' +
+              '<button type="button" class="btn btn-outline" data-nav="settings">Open Settings</button>' +
+            '</div>' +
+          '</div>'
+        );
+      }
+
+      function renderSegments() {
+        const paymentBars = [
+          { label: "Electronic check", sub: "2,365", pct: 45.3, color: "var(--red-bar)" },
+          { label: "Mailed check", sub: "1,612", pct: 19.1, color: "var(--amber-bar)" },
+          { label: "Bank transfer", sub: "1,544", pct: 16.7, color: "var(--accent)" },
+          { label: "Credit card", sub: "1,522", pct: 15.2, color: "var(--accent)" }
+        ];
+
+        const tenureBars = [
+          { label: "0–12 mo", pct: 47.4, color: "var(--red-bar)" },
+          { label: "13–24 mo", pct: 28.7, color: "var(--amber-bar)" },
+          { label: "25–36 mo", pct: 21.6, color: "var(--amber-bar)" },
+          { label: "37–48 mo", pct: 19.0, color: "var(--accent)" },
+          { label: "49–60 mo", pct: 14.4, color: "var(--accent)" },
+          { label: "61+ mo", pct: 6.6, color: "var(--green-bar)" }
+        ];
+
+        function vChart(items, maxPct) {
+          const cols = items.map(function (it) {
+            const h = Math.max(4, Math.round((it.pct / maxPct) * 145));
+            return (
+              '<div class="vchart-col">' +
+                '<div class="vchart-val">' + it.pct + '%</div>' +
+                '<div class="vchart-bar" style="height:' + h + 'px;background-color:' + it.color + ';"></div>' +
+              '</div>'
+            );
+          }).join("");
+          const labels = items.map(function (it) {
+            return (
+              '<div class="vchart-label-item">' + escapeHtml(it.label) +
+                (it.sub ? '<span class="vchart-label-sub">' + escapeHtml(it.sub) + '</span>' : '') +
+              '</div>'
+            );
+          }).join("");
+          return '<div class="vchart-wrap">' + cols + '</div><div class="vchart-labels">' + labels + '</div>';
+        }
+
+        return (
+          '<div class="page-header">' +
+            '<div>' +
+              '<h1 class="page-title">Segments</h1>' +
+              '<p class="page-subtitle">Compare customer departure rates across payment, service, and loyalty groups</p>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="grid-2">' +
+            '<div class="card" style="margin-bottom:0;">' +
+              '<div class="card-header">' +
+                '<div>' +
+                  '<div class="card-title">Churn by payment method</div>' +
+                  '<div class="card-subtitle">Manual check payers depart nearly 3× as often as autopay</div>' +
+                '</div>' +
+              '</div>' +
+              vChart(paymentBars, 55) +
+              '<p class="card-footnote">Moving electronic check customers to bank transfer or card autopay lowers monthly friction and missed renewals.</p>' +
+            '</div>' +
+
+            '<div class="card" style="margin-bottom:0;">' +
+              '<div class="card-header">' +
+                '<div>' +
+                  '<div class="card-title">Churn by service type</div>' +
+                  '<div class="card-subtitle">Broadband and phone plan departure comparison</div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="hbar-list" style="margin-top:8px;">' +
+                '<div class="hbar-row">' +
+                  '<div class="hbar-meta"><span class="hbar-label">Fibre optic <span class="hbar-sub">(3,096 customers)</span></span><span class="hbar-value">41.9%</span></div>' +
+                  '<div class="hbar-track"><div class="hbar-fill" style="width:41.9%;background-color:var(--red-bar);"></div></div>' +
+                '</div>' +
+                '<div class="hbar-row">' +
+                  '<div class="hbar-meta"><span class="hbar-label">DSL broadband <span class="hbar-sub">(2,421 customers)</span></span><span class="hbar-value">19.0%</span></div>' +
+                  '<div class="hbar-track"><div class="hbar-fill" style="width:19.0%;background-color:var(--amber-bar);"></div></div>' +
+                '</div>' +
+                '<div class="hbar-row">' +
+                  '<div class="hbar-meta"><span class="hbar-label">Phone only <span class="hbar-sub">(1,526 customers)</span></span><span class="hbar-value">7.4%</span></div>' +
+                  '<div class="hbar-track"><div class="hbar-fill" style="width:7.4%;background-color:var(--green-bar);"></div></div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="scale-ticks"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>' +
+              '<p class="card-footnote">Fibre optic plans carry higher monthly bills and account for the largest share of revenue at risk.</p>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="card">' +
+            '<div class="card-header">' +
+              '<div>' +
+                '<div class="card-title">Churn by tenure band</div>' +
+                '<div class="card-subtitle">Customer loyalty improves sharply after the first 12 months</div>' +
+              '</div>' +
+            '</div>' +
+            vChart(tenureBars, 55) +
+            '<p class="card-footnote">Structured check-ins during months 1 to 12 deliver the highest long-term retention lift.</p>' +
+          '</div>' +
+
+          '<div class="card" style="margin-bottom:0;">' +
+            '<div class="card-header">' +
+              '<div class="card-title">Segment summary table</div>' +
+            '</div>' +
+            '<div class="table-wrap">' +
+              '<table>' +
+                '<thead><tr><th>Group</th><th>Customers</th><th>Churn rate</th><th>Monthly revenue</th><th>Recommended focus</th></tr></thead>' +
+                '<tbody>' +
+                  '<tr><td>Electronic check payers</td><td class="tabular">2,365</td><td><span class="badge badge-red">45.3%</span></td><td class="tabular">₹1,76,420</td><td>Offer ₹50 bill credit to switch to autopay</td></tr>' +
+                  '<tr><td>Fibre optic plans</td><td class="tabular">3,096</td><td><span class="badge badge-red">41.9%</span></td><td class="tabular">₹2,82,110</td><td>Proactive speed check and annual plan discount</td></tr>' +
+                  '<tr><td>New customers (0–12 mo)</td><td class="tabular">2,186</td><td><span class="badge badge-red">47.4%</span></td><td class="tabular">₹1,22,840</td><td>Day 30 and Day 90 onboarding check-in calls</td></tr>' +
+                  '<tr><td>DSL broadband</td><td class="tabular">2,421</td><td><span class="badge badge-amber">19.0%</span></td><td class="tabular">₹1,40,860</td><td>Bundle support add-on at renewal window</td></tr>' +
+                  '<tr><td>Long-tenure (61+ mo)</td><td class="tabular">1,407</td><td><span class="badge badge-green">6.6%</span></td><td class="tabular">₹1,09,430</td><td>Loyalty thank-you offers and referral invites</td></tr>' +
+                '</tbody>' +
+              '</table>' +
+            '</div>' +
+          '</div>'
+        );
+      }
+
+      function getFilteredCustomers() {
+        const q = state.filters.hrSearch.trim().toLowerCase();
+        return state.customers.filter(function (c) {
+          const matchQ = !q || c.name.toLowerCase().includes(q) || c.id.toLowerCase().includes(q) || c.reason.toLowerCase().includes(q);
+          const matchRisk =
+            state.filters.hrRisk === "all" ||
+            (state.filters.hrRisk === "high" && c.risk >= 75) ||
+            (state.filters.hrRisk === "medium" && c.risk >= 50 && c.risk < 75);
+          const matchContract = state.filters.hrContract === "all" || c.contract === state.filters.hrContract;
+          return matchQ && matchRisk && matchContract;
+        });
+      }
+
+      function renderHighRisk() {
+        const list = getFilteredCustomers();
+        const combined = list.reduce(function (sum, c) { return sum + c.monthly; }, 0);
+
+        const rows = list.length
+          ? list.map(function (c) {
+              return (
+                '<tr>' +
+                  '<td>' +
+                    '<button type="button" class="customer-link" data-open-customer="' + c.id + '">' + escapeHtml(c.name) + '</button>' +
+                    '<span class="customer-id">' + escapeHtml(c.id) + '</span>' +
+                  '</td>' +
+                  '<td>' + escapeHtml(c.contract) + '</td>' +
+                  '<td class="tabular">' + c.tenure + ' mo</td>' +
+                  '<td class="tabular">' + formatINR(c.monthly, 2) + '</td>' +
+                  '<td>' + riskBadge(c.risk) + '</td>' +
+                  '<td>' + escapeHtml(c.reason) + '</td>' +
+                  '<td>' +
+                    (c.contacted
+                      ? '<button type="button" class="btn btn-success-outline btn-sm" data-toggle-contact="' + c.id + '">Contacted</button>'
+                      : '<button type="button" class="btn btn-outline btn-sm" data-toggle-contact="' + c.id + '">Mark contacted</button>') +
+                  '</td>' +
+                '</tr>'
+              );
+            }).join("")
+          : '<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:24px;">No customers match your current filters.</td></tr>';
+
+        return (
+          '<div class="page-header">' +
+            '<div>' +
+              '<h1 class="page-title">High-Risk Customers</h1>' +
+              '<p class="page-subtitle">223 active accounts prioritised for retention outreach</p>' +
+            '</div>' +
+            '<div class="header-actions">' +
+              '<button type="button" id="exportHighRiskBtn" class="btn btn-outline">' + ICONS.download + '<span>Export CSV</span></button>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="card" style="margin-bottom:0;">' +
+            '<div class="filter-bar">' +
+              '<input type="search" id="hrSearchInput" class="input" placeholder="Search by customer name, ID, or reason..." value="' + escapeHtml(state.filters.hrSearch) + '" />' +
+              '<select id="hrRiskSelect" class="select">' +
+                '<option value="all"' + (state.filters.hrRisk === "all" ? " selected" : "") + '>All risk levels</option>' +
+                '<option value="high"' + (state.filters.hrRisk === "high" ? " selected" : "") + '>High (75%+)</option>' +
+                '<option value="medium"' + (state.filters.hrRisk === "medium" ? " selected" : "") + '>Medium (50–74%)</option>' +
+              '</select>' +
+              '<select id="hrContractSelect" class="select">' +
+                '<option value="all"' + (state.filters.hrContract === "all" ? " selected" : "") + '>All contracts</option>' +
+                '<option value="Month-to-month"' + (state.filters.hrContract === "Month-to-month" ? " selected" : "") + '>Month-to-month</option>' +
+                '<option value="One year"' + (state.filters.hrContract === "One year" ? " selected" : "") + '>One year</option>' +
+                '<option value="Two year"' + (state.filters.hrContract === "Two year" ? " selected" : "") + '>Two year</option>' +
+              '</select>' +
+            '</div>' +
+
+            '<div class="summary-strip">' +
+              '<span>Showing <strong>' + list.length + '</strong> priority accounts from sample queue</span>' +
+              '<span class="tabular">Combined monthly value: <strong>' + formatINR(combined, 2) + '</strong></span>' +
+            '</div>' +
+
+            '<div class="table-wrap">' +
+              '<table>' +
+                '<thead><tr><th>Customer</th><th>Contract</th><th>Tenure</th><th>Monthly</th><th>Risk</th><th>Main reason</th><th>Action</th></tr></thead>' +
+                '<tbody>' + rows + '</tbody>' +
+              '</table>' +
+            '</div>' +
+          '</div>'
+        );
+      }
+
+      function renderPlaybooks() {
+        const totalCovered = state.playbooks.reduce(function (s, p) { return s + p.revenueCovered; }, 0);
+        const cards = state.playbooks.map(function (pb) {
+          const isActive = pb.status === "Active";
+          return (
+            '<div class="playbook-card">' +
+              '<div>' +
+                '<div class="card-header" style="margin-bottom:8px;">' +
+                  '<div class="card-title">' + escapeHtml(pb.title) + '</div>' +
+                  statusBadge(pb.status) +
+                '</div>' +
+                '<p style="font-size:13.5px;color:var(--text-secondary);">' + escapeHtml(pb.description) + '</p>' +
+              '</div>' +
+              '<div class="playbook-metrics">' +
+                '<div><div class="playbook-metric-label">Revenue covered</div><div class="playbook-metric-val">' + formatINR(pb.revenueCovered) + '/mo</div></div>' +
+                '<div><div class="playbook-metric-label">Target accounts</div><div class="playbook-metric-val">' + pb.customers.toLocaleString("en-IN") + '</div></div>' +
+                '<div><div class="playbook-metric-label">Est. monthly saving</div><div class="playbook-metric-val">' + formatINR(pb.estSaving) + '/mo</div></div>' +
+              '</div>' +
+              '<div class="playbook-actions">' +
+                '<button type="button" class="btn btn-primary btn-sm" data-view-playbook="' + pb.id + '">View steps</button>' +
+                '<button type="button" class="btn btn-outline btn-sm" data-toggle-playbook="' + pb.id + '">' + (isActive ? "Pause" : "Activate") + '</button>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join("");
+
+        return (
+          '<div class="page-header">' +
+            '<div>' +
+              '<h1 class="page-title">Playbooks</h1>' +
+              '<p class="page-subtitle">Focused retention programmes tied directly to monthly revenue at risk</p>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="summary-strip" style="margin-bottom:16px;">' +
+            '<span>Total revenue covered: <strong>' + formatINR(totalCovered) + '/mo</strong> across ' + state.playbooks.length + ' playbooks</span>' +
+            '<span>Estimated combined recovery: <strong>₹27,826/mo</strong></span>' +
+          '</div>' +
+
+          '<div class="grid-2" style="margin-bottom:0;">' + cards + '</div>'
+        );
+      }
+
+      function renderDataUpload() {
+        const pendingHtml = state.pendingUpload
+          ? (
+            '<div class="inline-success" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">' +
+              '<span>Selected file: <strong>' + escapeHtml(state.pendingUpload.fileName) + '</strong> (' + state.pendingUpload.rows.toLocaleString("en-IN") + ' rows detected)</span>' +
+              '<button type="button" id="analyseFileBtn" class="btn btn-primary btn-sm">Analyse file</button>' +
+            '</div>'
+          )
+          : "";
+
+        const historyRows = state.uploadHistory.map(function (h) {
+          return (
+            '<tr>' +
+              '<td style="font-weight:500;">' + escapeHtml(h.file) + '</td>' +
+              '<td>' + escapeHtml(h.date) + '</td>' +
+              '<td class="tabular">' + Number(h.rows).toLocaleString("en-IN") + '</td>' +
+              '<td class="tabular">' + h.skipped + '</td>' +
+              '<td>' + escapeHtml(h.by) + '</td>' +
+              '<td>' + statusBadge(h.status) + '</td>' +
+            '</tr>'
+          );
+        }).join("");
+
+        return (
+          '<div class="page-header">' +
+            '<div>' +
+              '<h1 class="page-title">Data &amp; Upload</h1>' +
+              '<p class="page-subtitle">Upload updated customer spreadsheets to refresh retention numbers</p>' +
+            '</div>' +
+            '<div class="header-actions">' +
+              '<button type="button" id="downloadSampleCsvBtn" class="btn btn-outline">' + ICONS.download + '<span>Download sample CSV</span></button>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="card">' +
+            '<div id="csvDropzone" class="dropzone" tabindex="0" role="button" aria-label="Upload customer CSV file">' +
+              '<div class="dropzone-icon">' + ICONS.upload + '</div>' +
+              '<div class="dropzone-title">Drag and drop your CSV file here, or browse</div>' +
+              '<div class="dropzone-sub">Accepts standard .csv spreadsheets up to 25 MB</div>' +
+              '<input type="file" id="csvFileInput" accept=".csv" class="hidden" />' +
+            '</div>' +
+            pendingHtml +
+            '<p style="font-size:12.5px;color:var(--text-secondary);"><strong>Expected columns:</strong> Customer ID, Customer name, Monthly amount, Tenure (months), Contract type, Payment method, Service type.</p>' +
+          '</div>' +
+
+          '<div class="card">' +
+            '<div class="card-header">' +
+              '<div>' +
+                '<div class="card-title">Latest update status</div>' +
+                '<div class="card-subtitle">Most recent customer spreadsheet processed for reports</div>' +
+              '</div>' +
+              '<span class="badge badge-green">Completed</span>' +
+            '</div>' +
+            '<div class="progress-track"><div class="progress-fill"></div></div>' +
+            '<div class="kv-grid">' +
+              '<div class="kv-item"><div class="kv-label">File</div><div class="kv-val">' + escapeHtml(state.latestUpdate.fileName) + '</div></div>' +
+              '<div class="kv-item"><div class="kv-label">Customers analysed</div><div class="kv-val tabular">' + state.latestUpdate.customers.toLocaleString("en-IN") + '</div></div>' +
+              '<div class="kv-item"><div class="kv-label">Skipped rows</div><div class="kv-val tabular">' + state.latestUpdate.skipped + '</div></div>' +
+              '<div class="kv-item"><div class="kv-label">Updated</div><div class="kv-val">' + escapeHtml(state.latestUpdate.updatedAt) + '</div></div>' +
+              '<div class="kv-item"><div class="kv-label">Uploaded by</div><div class="kv-val">' + escapeHtml(state.latestUpdate.uploadedBy) + '</div></div>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="card" style="margin-bottom:0;">' +
+            '<div class="card-header"><div class="card-title">Recent uploads</div></div>' +
+            '<div class="table-wrap">' +
+              '<table>' +
+                '<thead><tr><th>File name</th><th>Date &amp; time</th><th>Customers</th><th>Skipped</th><th>Uploaded by</th><th>Status</th></tr></thead>' +
+                '<tbody>' + historyRows + '</tbody>' +
+              '</table>' +
+            '</div>' +
+          '</div>'
+        );
+      }
+
+      function renderReport() {
+        const pbRows = state.playbooks.map(function (pb) {
+          return (
+            '<tr>' +
+              '<td style="font-weight:500;">' + escapeHtml(pb.title) + '</td>' +
+              '<td class="tabular">' + pb.customers.toLocaleString("en-IN") + '</td>' +
+              '<td class="tabular">' + formatINR(pb.revenueCovered) + '/mo</td>' +
+              '<td class="tabular" style="font-weight:600;color:var(--green-text);">' + formatINR(pb.estSaving) + '/mo</td>' +
+            '</tr>'
+          );
+        }).join("");
+
+        return (
+          '<div class="page-header">' +
+            '<div>' +
+              '<h1 class="page-title">Report</h1>' +
+              '<p class="page-subtitle">Executive retention summary ready for leadership review</p>' +
+            '</div>' +
+            '<div class="header-actions no-print">' +
+              '<span class="badge badge-neutral" style="padding:6px 10px;">Period: December 2026</span>' +
+              '<button type="button" id="downloadSummaryCsvBtn" class="btn btn-outline">' + ICONS.download + '<span>Download summary CSV</span></button>' +
+              '<button type="button" id="printReportBtn" class="btn btn-primary">' + ICONS.print + '<span>Print report</span></button>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="card" style="margin-bottom:0;">' +
+            '<div class="card-header" style="padding-bottom:14px;border-bottom:1px solid var(--border);margin-bottom:18px;">' +
+              '<div>' +
+                '<div class="card-title" style="font-size:17px;">' + escapeHtml(state.org.name) + ' — Monthly Retention Summary</div>' +
+                '<div class="card-subtitle">December 2026 · Prepared for leadership review</div>' +
+              '</div>' +
+            '</div>' +
+
+            '<div class="grid-3" style="margin-bottom:20px;">' +
+              '<div class="exec-box">' +
+                '<div class="exec-label">Overall churn rate</div>' +
+                '<div class="exec-val">26.54%</div>' +
+                '<div class="exec-note">1,869 of ' + state.latestUpdate.customers.toLocaleString("en-IN") + ' customers</div>' +
+              '</div>' +
+              '<div class="exec-box">' +
+                '<div class="exec-label">Revenue at risk</div>' +
+                '<div class="exec-val" style="color:var(--red-text);">₹1,39,131/mo</div>' +
+                '<div class="exec-note">30.5% of ₹4,56,117 recurring total</div>' +
+              '</div>' +
+              '<div class="exec-box">' +
+                '<div class="exec-label">Estimated saving</div>' +
+                '<div class="exec-val" style="color:var(--green-text);">₹27,826/mo</div>' +
+                '<div class="exec-note">~₹3,33,912/year at 20% recovery</div>' +
+              '</div>' +
+            '</div>' +
+
+            '<div style="margin-bottom:20px;">' +
+              '<div class="card-title" style="margin-bottom:8px;">Executive overview</div>' +
+              '<p style="font-size:13.5px;color:var(--text-secondary);margin-bottom:10px;line-height:1.6;">Customer departures this period remain concentrated in three manageable areas: month-to-month contracts (42.7% churn compared with 2.8% on two-year plans), accounts in their first 12 months (47.4% churn), and manual check payers (45.3% churn on electronic check). Together, these groups account for the majority of the ₹1,39,131 in monthly revenue currently exposed.</p>' +
+              '<p style="font-size:13.5px;color:var(--text-secondary);line-height:1.6;">Executing the four targeted retention playbooks below offers a practical recovery path. Even a conservative 20% retention improvement across covered accounts preserves approximately ₹27,826 every month, or ₹3,33,912 in annual recurring revenue.</p>' +
+            '</div>' +
+
+            '<div class="card-title" style="margin-bottom:10px;">Retention opportunity breakdown</div>' +
+            '<div class="table-wrap">' +
+              '<table>' +
+                '<thead><tr><th>Playbook</th><th>Customers</th><th>Revenue covered</th><th>Estimated monthly saving</th></tr></thead>' +
+                '<tbody>' +
+                  pbRows +
+                  '<tr style="background-color:var(--bg-subtle);font-weight:600;">' +
+                    '<td>Total opportunity</td>' +
+                    '<td class="tabular">1,869</td>' +
+                    '<td class="tabular">₹1,39,131/mo</td>' +
+                    '<td class="tabular" style="color:var(--green-text);">₹27,826/mo</td>' +
+                  '</tr>' +
+                '</tbody>' +
+              '</table>' +
+            '</div>' +
+          '</div>'
+        );
+      }
+
+      function renderSettings() {
+        const admins = state.team.filter(function (u) { return u.role === "Admin"; }).length;
+        const managers = state.team.filter(function (u) { return u.role === "Manager"; }).length;
+        const viewers = state.team.filter(function (u) { return u.role === "Viewer"; }).length;
+        const previewNames = state.team.slice(0, 4).map(function (u) { return u.name; }).join(", ");
+
+        return (
+          '<div class="page-header">' +
+            '<div>' +
+              '<h1 class="page-title">Settings</h1>' +
+              '<p class="page-subtitle">Manage your organisation details, team access, and account</p>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="card">' +
+            '<div class="card-header"><div class="card-title">Organisation</div></div>' +
+            '<div id="orgSaveMsg" class="inline-success hidden"></div>' +
+            '<form id="orgSettingsForm">' +
+              '<div class="grid-2" style="margin-bottom:0;">' +
+                '<div class="form-group">' +
+                  '<label class="form-label" for="orgNameInput">Organisation name</label>' +
+                  '<input id="orgNameInput" class="input" type="text" value="' + escapeHtml(state.org.name) + '" required />' +
+                '</div>' +
+                '<div class="form-group">' +
+                  '<label class="form-label" for="orgIndustryInput">Industry</label>' +
+                  '<input id="orgIndustryInput" class="input" type="text" value="' + escapeHtml(state.org.industry) + '" />' +
+                '</div>' +
+                '<div class="form-group">' +
+                  '<label class="form-label" for="orgCurrencySelect">Currency display</label>' +
+                  '<select id="orgCurrencySelect" class="select">' +
+                    '<option value="Indian Rupee (INR ₹)"' + (state.org.currency === "Indian Rupee (INR ₹)" ? " selected" : "") + '>Indian Rupee (INR ₹)</option>' +
+                  '</select>' +
+                '</div>' +
+                '<div class="form-group">' +
+                  '<label class="form-label" for="orgCadenceSelect">Reporting cadence</label>' +
+                  '<select id="orgCadenceSelect" class="select">' +
+                    '<option value="Monthly"' + (state.org.cadence === "Monthly" ? " selected" : "") + '>Monthly</option>' +
+                    '<option value="Bi-weekly"' + (state.org.cadence === "Bi-weekly" ? " selected" : "") + '>Bi-weekly</option>' +
+                    '<option value="Quarterly"' + (state.org.cadence === "Quarterly" ? " selected" : "") + '>Quarterly</option>' +
+                  '</select>' +
+                '</div>' +
+              '</div>' +
+              '<button type="submit" class="btn btn-primary">Save changes</button>' +
+            '</form>' +
+          '</div>' +
+
+          '<div class="card">' +
+            '<div class="card-header">' +
+              '<div>' +
+                '<div class="card-title">Users &amp; Roles</div>' +
+                '<div class="card-subtitle">' + state.team.length + ' team members · ' + admins + ' Admin, ' + managers + ' Managers, ' + viewers + ' Viewer</div>' +
+              '</div>' +
+              '<button type="button" class="btn btn-outline" data-nav="users-roles">Manage Users &amp; Roles</button>' +
+            '</div>' +
+            '<p style="font-size:13.5px;color:var(--text-secondary);">Active workspace members: ' + escapeHtml(previewNames) + '.</p>' +
+          '</div>' +
+
+          '<div class="card" style="margin-bottom:0;">' +
+            '<div class="card-header">' +
+              '<div><div class="card-title">Account</div></div>' +
+              roleBadge(state.user.role) +
+            '</div>' +
+            '<div class="kv-grid" style="margin-top:0;margin-bottom:18px;">' +
+              '<div class="kv-item"><div class="kv-label">Name</div><div class="kv-val">' + escapeHtml(state.user.name) + '</div></div>' +
+              '<div class="kv-item"><div class="kv-label">Email</div><div class="kv-val">' + escapeHtml(state.user.email) + '</div></div>' +
+            '</div>' +
+            '<div id="pwMsg" class="hidden"></div>' +
+            '<form id="accountPasswordForm">' +
+              '<div class="grid-3" style="margin-bottom:6px;">' +
+                '<div class="form-group">' +
+                  '<label class="form-label" for="curPw">Current password</label>' +
+                  '<input id="curPw" class="input" type="password" placeholder="Enter current password" />' +
+                '</div>' +
+                '<div class="form-group">' +
+                  '<label class="form-label" for="newPw">New password</label>' +
+                  '<input id="newPw" class="input" type="password" placeholder="Minimum 8 characters" />' +
+                '</div>' +
+                '<div class="form-group">' +
+                  '<label class="form-label" for="confPw">Confirm password</label>' +
+                  '<input id="confPw" class="input" type="password" placeholder="Repeat new password" />' +
+                '</div>' +
+              '</div>' +
+              '<button type="submit" class="btn btn-outline">Update password</button>' +
+            '</form>' +
+          '</div>'
+        );
+      }
+
+      function renderUsersRoles() {
+        const rows = state.team.map(function (u) {
+          const actionCell = u.isSelf
+            ? '<span style="font-size:12px;color:var(--text-muted);">Current user</span>'
+            : (
+              '<div style="display:flex;align-items:center;gap:6px;">' +
+                '<select class="select" style="padding:4px 8px;font-size:12px;width:auto;" data-role-select="' + u.id + '">' +
+                  '<option value="Admin"' + (u.role === "Admin" ? " selected" : "") + '>Admin</option>' +
+                  '<option value="Manager"' + (u.role === "Manager" ? " selected" : "") + '>Manager</option>' +
+                  '<option value="Viewer"' + (u.role === "Viewer" ? " selected" : "") + '>Viewer</option>' +
+                '</select>' +
+                '<button type="button" class="btn btn-danger-outline btn-sm" data-remove-user="' + u.id + '">Remove</button>' +
+              '</div>'
+            );
+          return (
+            '<tr>' +
+              '<td style="font-weight:500;">' + escapeHtml(u.name) + '</td>' +
+              '<td>' + escapeHtml(u.email) + '</td>' +
+              '<td>' + roleBadge(u.role) + '</td>' +
+              '<td>' + escapeHtml(u.lastActive) + '</td>' +
+              '<td>' + statusBadge(u.status) + '</td>' +
+              '<td>' + actionCell + '</td>' +
+            '</tr>'
+          );
+        }).join("");
+
+        return (
+          '<div class="page-header">' +
+            '<div>' +
+              '<h1 class="page-title">Users &amp; Roles</h1>' +
+              '<p class="page-subtitle">Manage workspace team members and permission levels</p>' +
+            '</div>' +
+            '<div class="header-actions">' +
+              '<button type="button" id="inviteMemberBtn" class="btn btn-primary">' + ICONS.plus + '<span>Invite member</span></button>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="card">' +
+            '<div class="table-wrap">' +
+              '<table>' +
+                '<thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Last active</th><th>Status</th><th>Action</th></tr></thead>' +
+                '<tbody>' + rows + '</tbody>' +
+              '</table>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="card" style="margin-bottom:0;">' +
+            '<div class="card-header"><div class="card-title">Role permissions</div></div>' +
+            '<div class="table-wrap">' +
+              '<table class="compact-table">' +
+                '<thead><tr><th>Permission</th><th>Admin</th><th>Manager</th><th>Viewer</th></tr></thead>' +
+                '<tbody>' +
+                  '<tr><td>View dashboard &amp; reports</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>' +
+                  '<tr><td>Contact customers &amp; manage playbooks</td><td>Yes</td><td>Yes</td><td>No</td></tr>' +
+                  '<tr><td>Upload customer CSVs</td><td>Yes</td><td>Yes</td><td>No</td></tr>' +
+                  '<tr><td>Manage organisation &amp; team</td><td>Yes</td><td>No</td><td>No</td></tr>' +
+                '</tbody>' +
+              '</table>' +
+            '</div>' +
+          '</div>'
+        );
+      }
+
+      function renderModelVersions() {
+        const rows = state.modelVersions.map(function (m) {
+          return (
+            '<tr>' +
+              '<td style="font-weight:500;">' + escapeHtml(m.version) + '</td>' +
+              '<td>' + escapeHtml(m.date) + '</td>' +
+              '<td>' + statusBadge(m.status) + '</td>' +
+              '<td class="tabular">' + escapeHtml(m.customers) + '</td>' +
+              '<td>' + (m.reliability === "High" ? '<span class="badge badge-green">High</span>' : '<span class="badge badge-blue">Good</span>') + '</td>' +
+              '<td style="color:var(--text-secondary);">' + escapeHtml(m.summary) + '</td>' +
+            '</tr>'
+          );
+        }).join("");
+
+        return (
+          '<div class="page-header">' +
+            '<div>' +
+              '<h1 class="page-title">Model Versions</h1>' +
+              '<p class="page-subtitle">History of retention scoring updates used for your reports</p>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="card">' +
+            '<div class="card-header">' +
+              '<div>' +
+                '<div class="card-title">Current update: Version 3.2</div>' +
+                '<div class="card-subtitle">Active scoring baseline powering your Overview, Segments, and Priority lists</div>' +
+              '</div>' +
+              '<span class="badge badge-green">Active</span>' +
+            '</div>' +
+            '<div class="kv-grid">' +
+              '<div class="kv-item"><div class="kv-label">Last updated</div><div class="kv-val">29 Dec 2026</div></div>' +
+              '<div class="kv-item"><div class="kv-label">Customers reviewed</div><div class="kv-val tabular">7,043</div></div>' +
+              '<div class="kv-item"><div class="kv-label">Reliability</div><div class="kv-val">High — validated against past departures</div></div>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="card" style="margin-bottom:0;">' +
+            '<div class="card-header"><div class="card-title">Version history</div></div>' +
+            '<div class="table-wrap">' +
+              '<table>' +
+                '<thead><tr><th>Version</th><th>Release date</th><th>Status</th><th>Customers reviewed</th><th>Reliability</th><th>Summary of improvements</th></tr></thead>' +
+                '<tbody>' + rows + '</tbody>' +
+              '</table>' +
+            '</div>' +
+          '</div>'
+        );
+      }
+
+      function renderAuditLog() {
+        const q = state.filters.auditSearch.trim().toLowerCase();
+        const filtered = state.auditLog.filter(function (a) {
+          const matchQ = !q || a.person.toLowerCase().includes(q) || a.activity.toLowerCase().includes(q) || a.details.toLowerCase().includes(q);
+          const matchCat = state.filters.auditCategory === "all" || a.category === state.filters.auditCategory;
+          return matchQ && matchCat;
+        });
+
+        const catBadge = function (cat) {
+          if (cat === "Data uploads") return '<span class="badge badge-green">Data uploads</span>';
+          if (cat === "Reports & exports") return '<span class="badge badge-blue">Reports &amp; exports</span>';
+          if (cat === "Playbooks") return '<span class="badge badge-amber">Playbooks</span>';
+          return '<span class="badge badge-neutral">Team &amp; settings</span>';
+        };
+
+        const rows = filtered.length
+          ? filtered.map(function (a) {
+              return (
+                '<tr>' +
+                  '<td style="white-space:nowrap;color:var(--text-secondary);">' + escapeHtml(a.time) + '</td>' +
+                  '<td style="font-weight:500;">' + escapeHtml(a.person) + '</td>' +
+                  '<td>' + catBadge(a.category) + '</td>' +
+                  '<td style="font-weight:500;">' + escapeHtml(a.activity) + '</td>' +
+                  '<td style="color:var(--text-secondary);">' + escapeHtml(a.details) + '</td>' +
+                '</tr>'
+              );
+            }).join("")
+          : '<tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:24px;">No matching activity found.</td></tr>';
+
+        return (
+          '<div class="page-header">' +
+            '<div>' +
+              '<h1 class="page-title">Audit Log</h1>' +
+              '<p class="page-subtitle">Chronological record of team updates, uploads, and exports</p>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="card" style="margin-bottom:0;">' +
+            '<div class="filter-bar">' +
+              '<input type="search" id="auditSearchInput" class="input" placeholder="Search activity, person, or details..." value="' + escapeHtml(state.filters.auditSearch) + '" />' +
+              '<select id="auditCategorySelect" class="select">' +
+                '<option value="all"' + (state.filters.auditCategory === "all" ? " selected" : "") + '>All categories</option>' +
+                '<option value="Data uploads"' + (state.filters.auditCategory === "Data uploads" ? " selected" : "") + '>Data uploads</option>' +
+                '<option value="Reports & exports"' + (state.filters.auditCategory === "Reports & exports" ? " selected" : "") + '>Reports &amp; exports</option>' +
+                '<option value="Playbooks"' + (state.filters.auditCategory === "Playbooks" ? " selected" : "") + '>Playbooks</option>' +
+                '<option value="Team & settings"' + (state.filters.auditCategory === "Team & settings" ? " selected" : "") + '>Team &amp; settings</option>' +
+              '</select>' +
+            '</div>' +
+            '<div class="table-wrap">' +
+              '<table>' +
+                '<thead><tr><th>Date &amp; time</th><th>Person</th><th>Category</th><th>Activity</th><th>Details</th></tr></thead>' +
+                '<tbody>' + rows + '</tbody>' +
+              '</table>' +
+            '</div>' +
+          '</div>'
+        );
+      }
+
+      /* -----------------------------
+         Modals
+      ----------------------------- */
+      function showCustomerModal(customerId) {
+        const c = state.customers.find(function (x) { return x.id === customerId; });
+        if (!c) return;
+        const recommendation =
+          c.risk >= 75
+            ? "Schedule a direct retention call within 24 hours and offer a ₹150 loyalty credit or one-year contract savings."
+            : "Send a proactive billing review message and share automatic payment discount options.";
+
+        openModal(
+          '<div class="modal-header">' +
+            '<div>' +
+              '<div class="modal-title">' + escapeHtml(c.name) + '</div>' +
+              '<div class="card-subtitle">' + escapeHtml(c.id) + ' · ' + riskBadge(c.risk) + '</div>' +
+            '</div>' +
+            '<button type="button" class="modal-close" data-close-modal aria-label="Close">' + ICONS.close + '</button>' +
+          '</div>' +
+          '<div class="kv-grid" style="margin-top:0;margin-bottom:14px;">' +
+            '<div class="kv-item"><div class="kv-label">Monthly bill</div><div class="kv-val tabular">' + formatINR(c.monthly, 2) + '</div></div>' +
+            '<div class="kv-item"><div class="kv-label">Contract</div><div class="kv-val">' + escapeHtml(c.contract) + '</div></div>' +
+            '<div class="kv-item"><div class="kv-label">Tenure</div><div class="kv-val tabular">' + c.tenure + ' months</div></div>' +
+            '<div class="kv-item"><div class="kv-label">Service type</div><div class="kv-val">' + escapeHtml(c.service) + '</div></div>' +
+            '<div class="kv-item"><div class="kv-label">Payment method</div><div class="kv-val">' + escapeHtml(c.payment) + '</div></div>' +
+            '<div class="kv-item"><div class="kv-label">Outreach status</div><div class="kv-val">' + (c.contacted ? "Contacted" : "Pending follow-up") + '</div></div>' +
+          '</div>' +
+          '<div class="form-label" style="margin-bottom:4px;">Main reason</div>' +
+          '<p style="font-size:13.5px;margin-bottom:12px;">' + escapeHtml(c.reason) + '</p>' +
+          '<div class="form-label" style="margin-bottom:4px;">Recommended retention action</div>' +
+          '<div class="sample-copy-box">' + escapeHtml(recommendation) + '</div>' +
+          '<div class="modal-footer">' +
+            '<button type="button" class="btn btn-outline" data-close-modal>Close</button>' +
+            '<button type="button" class="btn btn-primary" id="modalToggleContact">' + (c.contacted ? "Mark as pending" : "Mark contacted") + '</button>' +
+          '</div>'
+        );
+
+        document.getElementById("modalToggleContact").addEventListener("click", function () {
+          c.contacted = !c.contacted;
+          addAudit("Playbooks", "Customer outreach updated", c.name + " (" + c.id + ") marked " + (c.contacted ? "Contacted" : "Pending"));
+          closeModal();
+          renderCurrentPage();
+        });
+      }
+
+      function showPlaybookModal(pbId) {
+        const pb = state.playbooks.find(function (p) { return p.id === pbId; });
+        if (!pb) return;
+        const stepsHtml = pb.steps.map(function (s, idx) {
+          return '<li class="step-item"><span class="step-num">' + (idx + 1) + '</span><span>' + escapeHtml(s) + '</span></li>';
+        }).join("");
+
+        openModal(
+          '<div class="modal-header">' +
+            '<div>' +
+              '<div class="modal-title">' + escapeHtml(pb.title) + '</div>' +
+              '<div class="card-subtitle">Revenue covered: ' + formatINR(pb.revenueCovered) + '/mo · ' + pb.customers.toLocaleString("en-IN") + ' customers</div>' +
+            '</div>' +
+            '<button type="button" class="modal-close" data-close-modal aria-label="Close">' + ICONS.close + '</button>' +
+          '</div>' +
+          '<div class="form-label" style="margin-bottom:8px;">Recommended team steps</div>' +
+          '<ul class="step-list">' + stepsHtml + '</ul>' +
+          '<div class="form-label" style="margin-bottom:6px;">Sample customer outreach copy</div>' +
+          '<div class="sample-copy-box">' + escapeHtml(pb.sampleCopy) + '</div>' +
+          '<div class="modal-footer">' +
+            '<button type="button" class="btn btn-primary" data-close-modal>Done</button>' +
+          '</div>'
+        );
+      }
+
+      function showInviteModal() {
+        openModal(
+          '<div class="modal-header">' +
+            '<div class="modal-title">Invite team member</div>' +
+            '<button type="button" class="modal-close" data-close-modal aria-label="Close">' + ICONS.close + '</button>' +
+          '</div>' +
+          '<div id="inviteError" class="inline-error hidden"></div>' +
+          '<form id="inviteForm">' +
+            '<div class="form-group">' +
+              '<label class="form-label" for="invName">Full name</label>' +
+              '<input id="invName" class="input" type="text" placeholder="e.g. Anjali Deshpande" required />' +
+            '</div>' +
+            '<div class="form-group">' +
+              '<label class="form-label" for="invEmail">Email address</label>' +
+              '<input id="invEmail" class="input" type="email" placeholder="name@acmetelecom.in" required />' +
+            '</div>' +
+            '<div class="form-group">' +
+              '<label class="form-label" for="invRole">Role</label>' +
+              '<select id="invRole" class="select">' +
+                '<option value="Manager">Manager</option>' +
+                '<option value="Viewer">Viewer</option>' +
+                '<option value="Admin">Admin</option>' +
+              '</select>' +
+            '</div>' +
+            '<div class="modal-footer">' +
+              '<button type="button" class="btn btn-outline" data-close-modal>Cancel</button>' +
+              '<button type="submit" class="btn btn-primary">Send invite</button>' +
+            '</div>' +
+          '</form>'
+        );
+
+        document.getElementById("inviteForm").addEventListener("submit", function (e) {
+          e.preventDefault();
+          const name = document.getElementById("invName").value.trim();
+          const email = document.getElementById("invEmail").value.trim();
+          const role = document.getElementById("invRole").value;
+          const err = document.getElementById("inviteError");
+          if (!name || !email) {
+            err.textContent = "Please enter both a full name and a valid email address.";
+            err.classList.remove("hidden");
+            return;
+          }
+          state.team.push({
+            id: "u-" + Date.now(),
+            name: name,
+            email: email,
+            role: role,
+            lastActive: "Pending invite",
+            status: "Invited",
+            isSelf: false
+          });
+          addAudit("Team & settings", "Team member invited", name + " (" + email + ") invited as " + role);
+          closeModal();
+          renderCurrentPage();
+        });
+      }
+
+      /* -----------------------------
+         Render & Event Wiring
+      ----------------------------- */
+      function renderCurrentPage() {
+        const container = document.getElementById("mainContent");
+        let html = "";
+        switch (state.currentPage) {
+          case "overview": html = renderOverview(); break;
+          case "segments": html = renderSegments(); break;
+          case "high-risk": html = renderHighRisk(); break;
+          case "playbooks": html = renderPlaybooks(); break;
+          case "data-upload": html = renderDataUpload(); break;
+          case "report": html = renderReport(); break;
+          case "settings": html = renderSettings(); break;
+          case "users-roles": html = renderUsersRoles(); break;
+          case "model-versions": html = renderModelVersions(); break;
+          case "audit-log": html = renderAuditLog(); break;
+          default: html = renderOverview();
+        }
+        container.innerHTML = html;
+        bindPageEvents();
+      }
+
+      function bindPageEvents() {
+        const main = document.getElementById("mainContent");
+
+        main.querySelectorAll("[data-nav]").forEach(function (el) {
+          el.addEventListener("click", function () {
+            navigate(el.getAttribute("data-nav"));
+          });
+        });
+
+        main.querySelectorAll("[data-open-customer]").forEach(function (el) {
+          el.addEventListener("click", function () {
+            showCustomerModal(el.getAttribute("data-open-customer"));
+          });
+        });
+
+        main.querySelectorAll("[data-toggle-contact]").forEach(function (el) {
+          el.addEventListener("click", function () {
+            const id = el.getAttribute("data-toggle-contact");
+            const c = state.customers.find(function (x) { return x.id === id; });
+            if (c) {
+              c.contacted = !c.contacted;
+              addAudit("Playbooks", "Customer outreach updated", c.name + " (" + c.id + ") marked " + (c.contacted ? "Contacted" : "Pending"));
+              renderCurrentPage();
+            }
+          });
+        });
+
+        /* High-Risk controls */
+        const hrSearch = document.getElementById("hrSearchInput");
+        if (hrSearch) {
+          hrSearch.addEventListener("input", function (e) {
+            state.filters.hrSearch = e.target.value;
+            renderCurrentPage();
+            const refreshed = document.getElementById("hrSearchInput");
+            if (refreshed) {
+              refreshed.focus();
+              refreshed.setSelectionRange(refreshed.value.length, refreshed.value.length);
+            }
+          });
+        }
+        const hrRisk = document.getElementById("hrRiskSelect");
+        if (hrRisk) {
+          hrRisk.addEventListener("change", function (e) {
+            state.filters.hrRisk = e.target.value;
+            renderCurrentPage();
+          });
+        }
+        const hrContract = document.getElementById("hrContractSelect");
+        if (hrContract) {
+          hrContract.addEventListener("change", function (e) {
+            state.filters.hrContract = e.target.value;
+            renderCurrentPage();
+          });
+        }
+        const exportHr = document.getElementById("exportHighRiskBtn");
+        if (exportHr) {
+          exportHr.addEventListener("click", function () {
+            const list = getFilteredCustomers();
+            const rows = [["Customer ID", "Customer Name", "Contract", "Tenure (mo)", "Monthly (INR)", "Risk (%)", "Main Reason", "Contacted"]];
+            list.forEach(function (c) {
+              rows.push([c.id, c.name, c.contract, c.tenure, c.monthly.toFixed(2), c.risk, c.reason, c.contacted ? "Yes" : "No"]);
+            });
+            downloadCSV("retainiq_high_risk_customers.csv", rows);
+            addAudit("Reports & exports", "High-risk list exported", list.length + " customer accounts exported to CSV");
+          });
+        }
+
+        /* Playbooks controls */
+        main.querySelectorAll("[data-view-playbook]").forEach(function (el) {
+          el.addEventListener("click", function () {
+            showPlaybookModal(el.getAttribute("data-view-playbook"));
+          });
+        });
+        main.querySelectorAll("[data-toggle-playbook]").forEach(function (el) {
+          el.addEventListener("click", function () {
+            const id = el.getAttribute("data-toggle-playbook");
+            const pb = state.playbooks.find(function (p) { return p.id === id; });
+            if (pb) {
+              pb.status = pb.status === "Active" ? "Planned" : "Active";
+              addAudit("Playbooks", "Playbook status changed", pb.title + " set to " + pb.status);
+              renderCurrentPage();
+            }
+          });
+        });
+
+        /* Data & Upload controls */
+        const dropzone = document.getElementById("csvDropzone");
+        const fileInput = document.getElementById("csvFileInput");
+        function handleCsvFile(file) {
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = function (evt) {
+            const text = String(evt.target.result || "");
+            const lines = text.split(/\r?\n/).filter(function (l) { return l.trim().length > 0; });
+            const dataRows = Math.max(0, lines.length - 1);
+            state.pendingUpload = {
+              fileName: file.name,
+              rows: dataRows > 0 ? dataRows : lines.length
+            };
+            renderCurrentPage();
+          };
+          reader.readAsText(file);
+        }
+        if (dropzone && fileInput) {
+          dropzone.addEventListener("click", function () { fileInput.click(); });
+          dropzone.addEventListener("keydown", function (e) {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              fileInput.click();
+            }
+          });
+          fileInput.addEventListener("change", function (e) {
+            handleCsvFile(e.target.files[0]);
+          });
+          dropzone.addEventListener("dragover", function (e) {
+            e.preventDefault();
+            dropzone.classList.add("dragover");
+          });
+          dropzone.addEventListener("dragleave", function () {
+            dropzone.classList.remove("dragover");
+          });
+          dropzone.addEventListener("drop", function (e) {
+            e.preventDefault();
+            dropzone.classList.remove("dragover");
+            if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+              handleCsvFile(e.dataTransfer.files[0]);
+            }
+          });
+        }
+        const analyseBtn = document.getElementById("analyseFileBtn");
+        if (analyseBtn) {
+          analyseBtn.addEventListener("click", function () {
+            if (!state.pendingUpload) return;
+            const ts = nowLabel();
+            state.latestUpdate = {
+              fileName: state.pendingUpload.fileName,
+              customers: state.pendingUpload.rows,
+              skipped: 0,
+              updatedAt: ts,
+              uploadedBy: state.user.name
+            };
+            state.uploadHistory.unshift({
+              file: state.pendingUpload.fileName,
+              date: ts,
+              rows: state.pendingUpload.rows,
+              skipped: 0,
+              by: state.user.name,
+              status: "Completed"
+            });
+            addAudit("Data uploads", "Customer data update completed", state.pendingUpload.fileName + " (" + state.pendingUpload.rows.toLocaleString("en-IN") + " customers analysed)");
+            state.pendingUpload = null;
+            renderCurrentPage();
+          });
+        }
+        const sampleCsvBtn = document.getElementById("downloadSampleCsvBtn");
+        if (sampleCsvBtn) {
+          sampleCsvBtn.addEventListener("click", function () {
+            const rows = [
+              ["Customer ID", "Customer name", "Monthly amount", "Tenure (months)", "Contract type", "Payment method", "Service type"],
+              ["AC-4821", "Rajesh Kulkarni", "104.50", "4", "Month-to-month", "Electronic check", "Fibre optic"],
+              ["AC-5104", "Sneha Reddy", "98.20", "3", "Month-to-month", "Electronic check", "Fibre optic"],
+              ["AC-6208", "Meera Deshmukh", "74.40", "14", "Month-to-month", "Electronic check", "DSL broadband"]
+            ];
+            downloadCSV("retainiq_sample_customers.csv", rows);
+          });
+        }
+
+        /* Report controls */
+        const printBtn = document.getElementById("printReportBtn");
+        if (printBtn) {
+          printBtn.addEventListener("click", function () {
+            window.print();
+          });
+        }
+        const summaryCsvBtn = document.getElementById("downloadSummaryCsvBtn");
+        if (summaryCsvBtn) {
+          summaryCsvBtn.addEventListener("click", function () {
+            const rows = [["Playbook", "Target Customers", "Revenue Covered (INR/mo)", "Estimated Saving (INR/mo)"]];
+            state.playbooks.forEach(function (pb) {
+              rows.push([pb.title, pb.customers, pb.revenueCovered, pb.estSaving]);
+            });
+            rows.push(["Total opportunity", 1869, 139131, 27826]);
+            downloadCSV("retainiq_executive_summary_dec2026.csv", rows);
+            addAudit("Reports & exports", "Executive summary exported", "December 2026 retention summary CSV downloaded");
+          });
+        }
+
+        /* Settings controls */
+        const orgForm = document.getElementById("orgSettingsForm");
+        if (orgForm) {
+          orgForm.addEventListener("submit", function (e) {
+            e.preventDefault();
+            const newName = document.getElementById("orgNameInput").value.trim() || "Acme Telecom";
+            state.org.name = newName;
+            state.org.industry = document.getElementById("orgIndustryInput").value.trim() || "Telecom & Broadband";
+            state.org.currency = document.getElementById("orgCurrencySelect").value;
+            state.org.cadence = document.getElementById("orgCadenceSelect").value;
+            syncHeaderUI();
+            addAudit("Team & settings", "Organisation settings saved", "Workspace name set to " + state.org.name + " · Cadence: " + state.org.cadence);
+            const msg = document.getElementById("orgSaveMsg");
+            msg.textContent = "Organisation details saved successfully.";
+            msg.classList.remove("hidden");
+          });
+        }
+
+        const pwForm = document.getElementById("accountPasswordForm");
+        if (pwForm) {
+          pwForm.addEventListener("submit", function (e) {
+            e.preventDefault();
+            const cur = document.getElementById("curPw").value;
+            const nxt = document.getElementById("newPw").value;
+            const conf = document.getElementById("confPw").value;
+            const msg = document.getElementById("pwMsg");
+            if (!cur || !nxt || !conf) {
+              msg.className = "inline-error";
+              msg.textContent = "Please fill in all password fields.";
+              return;
+            }
+            if (nxt.length < 8) {
+              msg.className = "inline-error";
+              msg.textContent = "New password must be at least 8 characters long.";
+              return;
+            }
+            if (nxt !== conf) {
+              msg.className = "inline-error";
+              msg.textContent = "New password and confirmation do not match.";
+              return;
+            }
+            msg.className = "inline-success";
+            msg.textContent = "Your password has been updated.";
+            addAudit("Team & settings", "Account password updated", state.user.email);
+            pwForm.reset();
+          });
+        }
+
+        /* Users & Roles controls */
+        const inviteBtn = document.getElementById("inviteMemberBtn");
+        if (inviteBtn) {
+          inviteBtn.addEventListener("click", showInviteModal);
+        }
+        main.querySelectorAll("[data-role-select]").forEach(function (sel) {
+          sel.addEventListener("change", function () {
+            const id = sel.getAttribute("data-role-select");
+            const member = state.team.find(function (u) { return u.id === id; });
+            if (member) {
+              member.role = sel.value;
+              addAudit("Team & settings", "Team member role updated", member.name + " changed to " + sel.value);
+              renderCurrentPage();
+            }
+          });
+        });
+        main.querySelectorAll("[data-remove-user]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            const id = btn.getAttribute("data-remove-user");
+            const member = state.team.find(function (u) { return u.id === id; });
+            if (member) {
+              state.team = state.team.filter(function (u) { return u.id !== id; });
+              addAudit("Team & settings", "Team member removed", member.name + " (" + member.email + ")");
+              renderCurrentPage();
+            }
+          });
+        });
+
+        /* Audit Log controls */
+        const auditSearch = document.getElementById("auditSearchInput");
+        if (auditSearch) {
+          auditSearch.addEventListener("input", function (e) {
+            state.filters.auditSearch = e.target.value;
+            renderCurrentPage();
+            const refreshed = document.getElementById("auditSearchInput");
+            if (refreshed) {
+              refreshed.focus();
+              refreshed.setSelectionRange(refreshed.value.length, refreshed.value.length);
+            }
+          });
+        }
+        const auditCat = document.getElementById("auditCategorySelect");
+        if (auditCat) {
+          auditCat.addEventListener("change", function (e) {
+            state.filters.auditCategory = e.target.value;
+            renderCurrentPage();
+          });
+        }
+      }
+
+      /* -----------------------------
+         Login Initialization
+      ----------------------------- */
+      document.getElementById("toggleLoginPw").addEventListener("click", function () {
+        const input = document.getElementById("loginPassword");
+        input.type = input.type === "password" ? "text" : "password";
+      });
+
+      document.getElementById("loginForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        window.location.href = window.RETAINIQ_API + "/auth/login";
+      });
+
+      buildNav();
+    })();
+  </script>
+
+  <script>
+    window.RETAINIQ_API = window.RETAINIQ_API || "";
+    (async function () {
+      try {
+        const refresh = await fetch(window.RETAINIQ_API + "/auth/refresh", {
+          method: "POST", credentials: "include",
+          headers: {"Content-Type": "application/json"}, body: "{}"
+        });
+        if (!refresh.ok) return; // stay on login screen
+        const session = await refresh.json();
+        window.RETAINIQ_TOKEN = session.access_token;
+        const headers = {Authorization: "Bearer " + session.access_token};
+        const me = await (await fetch(window.RETAINIQ_API + "/me",
+          {headers, credentials: "include"})).json();
+        document.querySelectorAll("#loginOrgFooter").forEach(
+          el => el.textContent = me.org_name || "");
+        const overview = await (await fetch(
+          window.RETAINIQ_API + "/overview",
+          {headers, credentials: "include"})).json();
+        window.RETAINIQ_OVERVIEW = overview;
+        document.getElementById("loginScreen").classList.add("hidden");
+        document.getElementById("appShell").classList.remove("hidden");
+      } catch (e) { /* login screen remains */ }
+    })();
+  </script>
+</body>
+</html>

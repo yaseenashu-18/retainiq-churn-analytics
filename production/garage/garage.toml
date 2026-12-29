@@ -1,0 +1,21 @@
+# Garage single-node production config. rpc_secret and admin_token
+# are injected via environment in docker-compose (GARAGE_RPC_SECRET /
+# GARAGE_ADMIN_TOKEN override these placeholders at runtime if set
+# through Garage's env support; otherwise replace before first boot
+# from your private .env values — never commit real secrets).
+metadata_dir = "/var/lib/garage/meta"
+data_dir = "/var/lib/garage/data"
+db_engine = "lmdb"
+replication_factor = 1
+rpc_bind_addr = "[::]:3901"
+rpc_public_addr = "127.0.0.1:3901"
+rpc_secret = "REPLACE_FROM_ENV_GARAGE_RPC_SECRET"
+
+[s3_api]
+s3_region = "garage"
+api_bind_addr = "[::]:3900"
+root_domain = ".s3.garage"
+
+[admin]
+api_bind_addr = "[::]:3903"
+admin_token = "REPLACE_FROM_ENV_GARAGE_ADMIN_TOKEN"

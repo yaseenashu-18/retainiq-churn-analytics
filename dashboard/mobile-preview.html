@@ -1,0 +1,74 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RetainIQ</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,Segoe UI,Roboto,sans-serif;background:#f4f6f9;color:#16202e}
+.top{background:#0f1c2e;color:#fff;padding:14px 16px}.logo{font-weight:800;font-size:20px}.logo span{color:#38bdf8}
+.org{font-size:13px;color:#cbd5e1;margin-top:3px}
+nav{display:flex;gap:8px;overflow-x:auto;padding:12px;background:#fff;border-bottom:1px solid #e2e8f0;-webkit-overflow-scrolling:touch}
+nav button{flex:0 0 auto;border:1px solid #cbd5e1;background:#fff;border-radius:999px;padding:9px 16px;font-size:14px}
+nav button.on{background:#0284c7;color:#fff;border-color:#0284c7;font-weight:700}
+main{padding:16px;max-width:900px;margin:auto}h1{font-size:23px;margin:4px 0 14px}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:12px}.card{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:16px;margin-bottom:12px}
+.kpi b{font-size:25px;display:block}.kpi span{color:#64748b;font-size:13px}
+.row{display:flex;justify-content:space-between;font-size:14px}.bar{height:10px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin:6px 0 14px}.bar i{display:block;height:100%;background:#0284c7}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:9px 4px;border-bottom:1px solid #eef2f7;text-align:left}
+.badge{padding:3px 9px;border-radius:999px;font-size:12px;font-weight:700}.high{background:#fee2e2;color:#991b1b}.med{background:#fef3c7;color:#92400e}
+.page{display:none}.page.on{display:block}p{line-height:1.55}
+.upload{border:2px dashed #94a3b8;border-radius:12px;padding:28px;text-align:center;color:#475569;background:#fff}
+</style></head><body>
+<div class="top"><div class="logo">Retain<span>IQ</span></div><div class="org">Acme Telecom · Admin · admin@acme.com</div></div>
+<nav id="nav"></nav><main id="main"></main>
+<script>
+const pages={
+Overview:`<h1>Overview</h1><section class="kpis">
+<div class="card kpi"><span>Customers</span><b>7,043</b></div>
+<div class="card kpi"><span>Churn rate</span><b>26.54%</b></div>
+<div class="card kpi"><span>Monthly revenue</span><b>₹4,56,117</b></div>
+<div class="card kpi"><span>Revenue at risk</span><b>₹1,39,131</b></div></section>
+<div class="card"><h3>Churn by contract</h3>
+<div class="row"><span>Month-to-month</span><b>42.7%</b></div><div class="bar"><i style="width:86%"></i></div>
+<div class="row"><span>One year</span><b>11.3%</b></div><div class="bar"><i style="width:23%"></i></div>
+<div class="row"><span>Two year</span><b>2.8%</b></div><div class="bar"><i style="width:6%"></i></div></div>
+<div class="card"><h3>Insights</h3><p>Month-to-month customers drive about 87% of revenue at risk.</p><p>First-6-months churn is 52.9%.</p></div>`,
+Segments:`<h1>Segments</h1>
+<div class="card"><h3>By payment method</h3>
+<div class="row"><span>Electronic check</span><b>45.3%</b></div><div class="bar"><i style="width:91%"></i></div>
+<div class="row"><span>Mailed check</span><b>19.1%</b></div><div class="bar"><i style="width:38%"></i></div>
+<div class="row"><span>Bank transfer</span><b>16.7%</b></div><div class="bar"><i style="width:33%"></i></div>
+<div class="row"><span>Credit card</span><b>15.2%</b></div><div class="bar"><i style="width:30%"></i></div></div>
+<div class="card"><h3>By service</h3>
+<div class="row"><span>Fiber optic</span><b>41.9%</b></div><div class="bar"><i style="width:84%"></i></div>
+<div class="row"><span>DSL</span><b>19.0%</b></div><div class="bar"><i style="width:38%"></i></div>
+<div class="row"><span>No internet</span><b>7.4%</b></div><div class="bar"><i style="width:15%"></i></div></div>
+<div class="card"><h3>By tenure</h3>
+<div class="row"><span>0–6 months</span><b>52.9%</b></div><div class="bar"><i style="width:100%"></i></div>
+<div class="row"><span>7–12 months</span><b>35.9%</b></div><div class="bar"><i style="width:68%"></i></div>
+<div class="row"><span>49+ months</span><b>9.5%</b></div><div class="bar"><i style="width:18%"></i></div></div>`,
+"High-Risk":`<h1>High-Risk Customers</h1><div class="card"><table>
+<tr><th>Customer</th><th>Monthly</th><th>Risk</th></tr>
+<tr><td>4912-PIGUY<br><small>Early tenure</small></td><td>₹84.60</td><td><span class="badge high">91%</span></td></tr>
+<tr><td>2254-DLXRI<br><small>Month-to-month</small></td><td>₹79.15</td><td><span class="badge high">90%</span></td></tr>
+<tr><td>4445-ZJNMU<br><small>High charges</small></td><td>₹99.30</td><td><span class="badge med">58%</span></td></tr>
+</table></div>`,
+Playbooks:`<h1>Playbooks</h1>
+<div class="card"><h3>High-risk rescue</h3><p>Contact 223 active high-risk customers first. Revenue covered: ₹18,055/month.</p></div>
+<div class="card"><h3>Early-life onboarding</h3><p>Extra support in the first 6 months, where churn is highest.</p></div>
+<div class="card"><h3>Contract conversion</h3><p>Offer annual-plan benefits to month-to-month customers.</p></div>
+<div class="card"><h3>Autopay migration</h3><p>Move electronic-check customers to automatic payment.</p></div>`,
+Data:`<h1>Data &amp; Upload</h1><div class="upload"><b>Upload customer CSV</b><p>Tap to choose a file. Your dashboard updates after processing.</p></div>
+<div class="card"><h3>Latest update</h3><p>Completed · 7,043 customers analysed</p></div>`,
+Report:`<h1>Report</h1><div class="card"><h3>Executive summary</h3>
+<p>Churn is 26.54%, representing ₹1,39,131 monthly revenue at risk. Month-to-month and early-tenure customers need attention first.</p>
+<p>Estimated saving if 20% of high/medium risk is retained: about ₹7,557/month, before offer costs.</p></div>`,
+Settings:`<h1>Settings</h1>
+<div class="card"><h3>Organisation</h3><p>Acme Telecom</p></div>
+<div class="card"><h3>Users &amp; Roles</h3><p>Admin · Analyst · Viewer</p></div>
+<div class="card"><h3>Account</h3><p>admin@acme.com</p></div>`
+};
+const nav=document.getElementById('nav'),main=document.getElementById('main');
+Object.keys(pages).forEach((name,i)=>{
+ const b=document.createElement('button');b.textContent=name;
+ b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));b.classList.add('on');main.innerHTML=pages[name];window.scrollTo(0,0)};
+ if(i===0)b.classList.add('on');nav.appendChild(b);
+});
+main.innerHTML=pages.Overview;
+</script></body></html>

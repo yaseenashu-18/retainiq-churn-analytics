@@ -1,0 +1,72 @@
+{
+  "best_model": "XGBoost",
+  "models": {
+    "Logistic Regression": {
+      "roc_auc": 0.8385,
+      "precision": 0.507,
+      "recall": 0.7754,
+      "f1": 0.6131,
+      "confusion_matrix": [
+        [
+          753,
+          282
+        ],
+        [
+          84,
+          290
+        ]
+      ],
+      "threshold": 0.5
+    },
+    "XGBoost": {
+      "roc_auc": 0.8401,
+      "precision": 0.6478,
+      "recall": 0.5214,
+      "f1": 0.5778,
+      "confusion_matrix": [
+        [
+          929,
+          106
+        ],
+        [
+          179,
+          195
+        ]
+      ],
+      "threshold": 0.5
+    }
+  },
+  "top_drivers": {
+    "Contract": 0.4467,
+    "InternetService": 0.1477,
+    "OnlineSecurity": 0.0675,
+    "TechSupport": 0.0448,
+    "PaymentMethod": 0.0397,
+    "PaperlessBilling": 0.0332,
+    "PhoneService": 0.0283,
+    "MultipleLines": 0.0277,
+    "StreamingMovies": 0.0272,
+    "StreamingTV": 0.0203
+  },
+  "risk_bands": [
+    {
+      "risk_band": "Low",
+      "customers": 4448,
+      "actual_churn_pct": 7.31,
+      "monthly_revenue": 261174.3
+    },
+    {
+      "risk_band": "Medium",
+      "customers": 1540,
+      "actual_churn_pct": 46.23,
+      "monthly_revenue": 109642.3
+    },
+    {
+      "risk_band": "High",
+      "customers": 1055,
+      "actual_churn_pct": 78.86,
+      "monthly_revenue": 85300.0
+    }
+  ],
+  "notes": "Metrics from held-out 20% test set, threshold 0.5. TotalCharges dropped as redundant with tenure x MonthlyCharges."
+}

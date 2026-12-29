@@ -1,0 +1,87 @@
+{
+  "global_shap_drivers": {
+    "Contract": 0.9274,
+    "tenure": 0.5867,
+    "InternetService": 0.2841,
+    "MonthlyCharges": 0.2806,
+    "OnlineSecurity": 0.2376,
+    "PaymentMethod": 0.2262,
+    "TechSupport": 0.2021,
+    "MultipleLines": 0.1428,
+    "PaperlessBilling": 0.125,
+    "StreamingMovies": 0.09
+  },
+  "playbook_segments_active": {
+    "High risk band (p>=0.60)": {
+      "active_customers": 223,
+      "monthly_revenue": 18055.2,
+      "avg_churn_probability": 0.697
+    },
+    "Medium risk band (0.30-0.60)": {
+      "active_customers": 828,
+      "monthly_revenue": 58808.9,
+      "avg_churn_probability": 0.426
+    },
+    "Month-to-month contract": {
+      "active_customers": 2220,
+      "monthly_revenue": 136447.05,
+      "avg_churn_probability": 0.309
+    },
+    "Tenure 0-6 months": {
+      "active_customers": 697,
+      "monthly_revenue": 31171.85,
+      "avg_churn_probability": 0.363
+    },
+    "Fiber, no TechSupport, no OnlineSecurity": {
+      "active_customers": 794,
+      "monthly_revenue": 69146.0,
+      "avg_churn_probability": 0.411
+    },
+    "Electronic check payment": {
+      "active_customers": 1294,
+      "monthly_revenue": 96056.25,
+      "avg_churn_probability": 0.315
+    }
+  },
+  "examples_active_high_risk": [
+    {
+      "customerID": "4912-PIGUY",
+      "Contract": "Month-to-month",
+      "InternetService": "Fiber optic",
+      "tenure": 1,
+      "MonthlyCharges": 84.6,
+      "Churn": "No",
+      "churn_probability": 0.9122,
+      "risk_band": "High",
+      "top_reason_1": "tenure",
+      "top_reason_2": "Contract = Month-to-month",
+      "top_reason_3": "InternetService = Fiber optic"
+    },
+    {
+      "customerID": "2254-DLXRI",
+      "Contract": "Month-to-month",
+      "InternetService": "Fiber optic",
+      "tenure": 1,
+      "MonthlyCharges": 79.15,
+      "Churn": "No",
+      "churn_probability": 0.8994,
+      "risk_band": "High",
+      "top_reason_1": "tenure",
+      "top_reason_2": "Contract = Month-to-month",
+      "top_reason_3": "InternetService = Fiber optic"
+    },
+    {
+      "customerID": "4445-ZJNMU",
+      "Contract": "Month-to-month",
+      "InternetService": "Fiber optic",
+      "tenure": 9,
+      "MonthlyCharges": 99.3,
+      "Churn": "No",
+      "churn_probability": 0.8953,
+      "risk_band": "High",
+      "top_reason_1": "MonthlyCharges",
+      "top_reason_2": "Contract = Month-to-month",
+      "top_reason_3": "tenure"
+    }
+  ]
+}

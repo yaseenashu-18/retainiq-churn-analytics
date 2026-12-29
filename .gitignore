@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+data/processed/churn.db
+data/external/
+backend/demo/
+backend/*.db
+backend/*.jsonl
+production/artifacts/
+*.ubj
