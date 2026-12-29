@@ -208,3 +208,37 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON
 GRANT SELECT, INSERT ON audit_log TO retainiq_app;  -- never UPDATE/DELETE
 GRANT EXECUTE ON FUNCTION audit_append(UUID, TEXT, TEXT, JSONB)
   TO retainiq_app;
+
+-- Persisted orchestration + alert dedupe (RLS enforced)
+CREATE TABLE IF NOT EXISTS interventions (
+  id TEXT PRIMARY KEY,
+  org_id UUID NOT NULL,
+  workspace_id TEXT NOT NULL,
+  customer_id TEXT NOT NULL,
+  playbook TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'sent',
+  assigned_owner TEXT DEFAULT '',
+  notes TEXT DEFAULT '',
+  root_cause_theme TEXT DEFAULT '',
+  created_at DOUBLE PRECISION NOT NULL,
+  updated_at DOUBLE PRECISION NOT NULL,
+  sla_due_at DOUBLE PRECISION NOT NULL
+);
+CREATE TABLE IF NOT EXISTS alerts_sent (
+  id TEXT PRIMARY KEY,
+  org_id UUID NOT NULL,
+  dedupe_key TEXT NOT NULL UNIQUE,
+  channel TEXT NOT NULL,
+  detail JSONB DEFAULT '{}',
+  sent_at DOUBLE PRECISION NOT NULL
+);
+ALTER TABLE interventions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE interventions FORCE ROW LEVEL SECURITY;
+ALTER TABLE alerts_sent ENABLE ROW LEVEL SECURITY;
+ALTER TABLE alerts_sent FORCE ROW LEVEL SECURITY;
+CREATE POLICY interventions_tenant ON interventions
+  USING (org_id = current_setting('app.org_id')::uuid);
+CREATE POLICY alerts_tenant ON alerts_sent
+  USING (org_id = current_setting('app.org_id')::uuid);
+GRANT SELECT, INSERT, UPDATE, DELETE ON interventions, alerts_sent
+  TO retainiq_app;

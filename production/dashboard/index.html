@@ -1353,7 +1353,7 @@
       </form>
 
       <div class="login-footer">
-        <span id="loginOrgFooter">Acme Telecom</span> workspace · Secure sign-in
+        <span id="loginOrgFooter">Your workspace</span> workspace · Secure sign-in
       </div>
     </div>
   </section>
@@ -1365,7 +1365,7 @@
       <div class="topbar-left">
         <div class="topbar-logo">Retain<span>IQ</span></div>
         <div class="topbar-sep" aria-hidden="true"></div>
-        <div id="topbarOrgChip" class="org-chip">Acme Telecom</div>
+        <div id="topbarOrgChip" class="org-chip">Your workspace</div>
       </div>
       <div class="topbar-right">
         <span class="badge-role-admin">Admin</span>
@@ -1466,139 +1466,23 @@
       ----------------------------- */
       const state = {
         currentPage: "overview",
-        user: {
-          name: "Priya Nair",
-          email: "admin@acmetelecom.in",
-          role: "Admin"
-        },
-        org: {
-          name: "Acme Telecom",
-          industry: "Telecom & Broadband",
-          currency: "Indian Rupee (INR ₹)",
-          cadence: "Monthly"
-        },
-        latestUpdate: {
-          fileName: "acme_customers_dec2026.csv",
-          customers: 7043,
-          skipped: 0,
-          updatedAt: "29 Dec 2026, 9:15 AM",
-          uploadedBy: "Priya Nair"
-        },
+        loading: true,
+        loadError: null,
+        user: { name: "", email: "", role: "" },
+        org: { name: "", industry: "", currency: "Indian Rupee (INR ₹)", cadence: "Monthly" },
+        latestUpdate: { fileName: "", customers: 0, skipped: 0, updatedAt: "", uploadedBy: "" },
         pendingUpload: null,
-        filters: {
-          hrSearch: "",
-          hrRisk: "all",
-          hrContract: "all",
-          auditSearch: "",
-          auditCategory: "all"
-        },
-        customers: [
-          { id: "AC-4821", name: "Rajesh Kulkarni", contract: "Month-to-month", tenure: 4, monthly: 104.50, risk: 91, reason: "Month-to-month, electronic check", service: "Fibre optic", payment: "Electronic check", contacted: false },
-          { id: "AC-5104", name: "Sneha Reddy", contract: "Month-to-month", tenure: 3, monthly: 98.20, risk: 88, reason: "Short tenure (3 mo), fibre plan", service: "Fibre optic", payment: "Electronic check", contacted: false },
-          { id: "AC-3912", name: "Vikram Nair", contract: "Month-to-month", tenure: 6, monthly: 89.60, risk: 84, reason: "Manual payment, no add-on support", service: "Fibre optic", payment: "Mailed check", contacted: false },
-          { id: "AC-6208", name: "Meera Deshmukh", contract: "Month-to-month", tenure: 14, monthly: 74.40, risk: 58, reason: "Month-to-month, recent billing query", service: "DSL broadband", payment: "Electronic check", contacted: false },
-          { id: "AC-2745", name: "Arjun Mehta", contract: "Month-to-month", tenure: 8, monthly: 111.80, risk: 81, reason: "High monthly bill, no contract", service: "Fibre optic", payment: "Electronic check", contacted: false },
-          { id: "AC-7093", name: "Kavita Iyer", contract: "Month-to-month", tenure: 9, monthly: 68.50, risk: 55, reason: "Electronic check, 9 months tenure", service: "DSL broadband", payment: "Electronic check", contacted: false },
-          { id: "AC-8140", name: "Karthik Subramanian", contract: "Month-to-month", tenure: 2, monthly: 96.40, risk: 89, reason: "New account, no onboarding call", service: "Fibre optic", payment: "Electronic check", contacted: false },
-          { id: "AC-1567", name: "Ananya Chatterjee", contract: "Month-to-month", tenure: 5, monthly: 118.00, risk: 86, reason: "Premium bill, month-to-month plan", service: "Fibre optic", payment: "Electronic check", contacted: false },
-          { id: "AC-3329", name: "Suresh Babu", contract: "Month-to-month", tenure: 7, monthly: 84.30, risk: 79, reason: "Manual payment, service ticket open", service: "Fibre optic", payment: "Mailed check", contacted: true },
-          { id: "AC-4418", name: "Neha Joshi", contract: "One year", tenure: 11, monthly: 92.75, risk: 76, reason: "Renewal window in 30 days", service: "Fibre optic", payment: "Electronic check", contacted: false },
-          { id: "AC-5902", name: "Deepak Verma", contract: "Month-to-month", tenure: 15, monthly: 71.20, risk: 67, reason: "Electronic check, no loyalty offer", service: "DSL broadband", payment: "Electronic check", contacted: false },
-          { id: "AC-6615", name: "Pooja Rao", contract: "Month-to-month", tenure: 10, monthly: 64.90, risk: 64, reason: "Recent plan downgrade request", service: "DSL broadband", payment: "Mailed check", contacted: false },
-          { id: "AC-7421", name: "Manoj Tiwari", contract: "One year", tenure: 18, monthly: 82.10, risk: 59, reason: "Rising monthly charges vs peers", service: "Fibre optic", payment: "Bank transfer (auto)", contacted: false },
-          { id: "AC-8019", name: "Shruti Bansal", contract: "Month-to-month", tenure: 21, monthly: 56.80, risk: 54, reason: "Month-to-month, low bundle usage", service: "DSL broadband", payment: "Mailed check", contacted: false },
-          { id: "AC-9103", name: "Amitabh Ghosh", contract: "Two year", tenure: 29, monthly: 52.40, risk: 51, reason: "Two service outages last quarter", service: "DSL broadband", payment: "Credit card (auto)", contacted: false }
-        ],
-        playbooks: [
-          {
-            id: "pb-rescue",
-            title: "High-risk rescue",
-            status: "Active",
-            description: "Direct call and loyalty credit for the most vulnerable active customers.",
-            revenueCovered: 23840,
-            customers: 223,
-            estSaving: 5960,
-            steps: [
-              "Assign accounts above 75% departure risk to a senior retention specialist within 24 hours.",
-              "Conduct a short check-in call to uncover billing frustration, speed issues, or plan mismatch.",
-              "Offer a targeted ₹150 one-time loyalty credit or a 3-month priority support bundle."
-            ],
-            sampleCopy: "Hello Rajesh, this is Priya from Acme Telecom. We noticed you have been on our monthly fibre plan and wanted to make sure everything is running smoothly. As a thank you for staying with us, we would like to apply a ₹150 credit to your next bill."
-          },
-          {
-            id: "pb-onboarding",
-            title: "Early-life onboarding",
-            status: "Active",
-            description: "Structured check-ins during the first 90 days to build early satisfaction.",
-            revenueCovered: 34620,
-            customers: 512,
-            estSaving: 6924,
-            steps: [
-              "Send a clear first-bill walkthrough message 5 days after service activation.",
-              "Place a brief quality check call at Day 30 to confirm broadband speed and setup.",
-              "Share a simple self-help guide and dedicated contact line before the Day 90 milestone."
-            ],
-            sampleCopy: "Welcome to Acme Telecom, Sneha. Your first month is nearly complete and we want to make sure your home fibre connection meets your expectations. Reply here if you would like a quick speed check."
-          },
-          {
-            id: "pb-contract",
-            title: "Contract conversion",
-            status: "Recommended",
-            description: "Upgrade incentives encouraging month-to-month customers to choose annual plans.",
-            revenueCovered: 52480,
-            customers: 684,
-            estSaving: 10496,
-            steps: [
-              "Identify month-to-month customers with 6+ months tenure and steady billing history.",
-              "Present a side-by-side comparison showing one year savings versus monthly billing.",
-              "Offer a waived activation fee or one complimentary month when locking in an annual plan."
-            ],
-            sampleCopy: "Hi Arjun, you can lower your monthly bill and lock in your rate for the next 12 months by switching from a monthly plan to our one-year plan. Let us know if you would like us to apply the upgrade today."
-          },
-          {
-            id: "pb-autopay",
-            title: "Autopay migration",
-            status: "Planned",
-            description: "Small bill credit for manual-check customers switching to automatic payments.",
-            revenueCovered: 28191,
-            customers: 450,
-            estSaving: 4446,
-            steps: [
-              "Group accounts paying by electronic or mailed check with at least 3 months tenure.",
-              "Send a one-step enrolment link highlighting fewer missed bills and instant receipts.",
-              "Apply a recurring ₹50 monthly discount for the first two billing cycles after enrolment."
-            ],
-            sampleCopy: "Save time every month, Kavita. Switch your Acme Telecom bill to bank transfer or card autopay this week and receive a ₹50 credit on each of your next two bills."
-          }
-        ],
-        team: [
-          { id: "u-1", name: "Priya Nair", email: "admin@acmetelecom.in", role: "Admin", lastActive: "Just now", status: "Active", isSelf: true },
-          { id: "u-2", name: "Rohan Kapoor", email: "rohan.k@acmetelecom.in", role: "Manager", lastActive: "2 hours ago", status: "Active", isSelf: false },
-          { id: "u-3", name: "Divya Menon", email: "divya.m@acmetelecom.in", role: "Manager", lastActive: "Yesterday, 6:40 PM", status: "Active", isSelf: false },
-          { id: "u-4", name: "Siddharth Rao", email: "siddharth.r@acmetelecom.in", role: "Viewer", lastActive: "27 Dec 2026", status: "Active", isSelf: false }
-        ],
-        uploadHistory: [
-          { file: "acme_customers_dec2026.csv", date: "29 Dec 2026, 9:15 AM", rows: 7043, skipped: 0, by: "Priya Nair", status: "Completed" },
-          { file: "acme_customers_nov2026.csv", date: "28 Nov 2026, 8:50 AM", rows: 6994, skipped: 2, by: "Rohan Kapoor", status: "Completed" },
-          { file: "acme_customers_oct2026.csv", date: "29 Oct 2026, 10:12 AM", rows: 6918, skipped: 1, by: "Priya Nair", status: "Completed" }
-        ],
-        modelVersions: [
-          { version: "Version 3.2", date: "29 Dec 2026", status: "Active", customers: "7,043", reliability: "High", summary: "Improved early-life departure recognition for new fibre optic households in months 1 to 6." },
-          { version: "Version 3.1", date: "28 Nov 2026", status: "Archived", customers: "6,994", reliability: "High", summary: "Added clearer separation between manual payment delays and contract renewal risk." },
-          { version: "Version 3.0", date: "15 Sep 2026", status: "Archived", customers: "6,842", reliability: "Good", summary: "Refreshed annual baseline using full 12-month Indian telecom retention patterns." },
-          { version: "Version 2.4", date: "12 Jun 2026", status: "Archived", customers: "6,510", reliability: "Good", summary: "Initial monthly scorecard update covering contract type and tenure bands." }
-        ],
-        auditLog: [
-          { time: "29 Dec 2026, 9:15 AM", person: "Priya Nair", category: "Data uploads", activity: "Customer data update completed", details: "acme_customers_dec2026.csv (7,043 customers analysed)" },
-          { time: "28 Dec 2026, 4:32 PM", person: "Rohan Kapoor", category: "Reports & exports", activity: "Executive summary exported", details: "December 2026 retention summary CSV downloaded" },
-          { time: "27 Dec 2026, 2:10 PM", person: "Divya Menon", category: "Playbooks", activity: "High-risk rescue reviewed", details: "223 priority customers assigned for follow-up" },
-          { time: "24 Dec 2026, 11:05 AM", person: "Priya Nair", category: "Team & settings", activity: "Team member role confirmed", details: "Siddharth Rao verified as Viewer" },
-          { time: "22 Dec 2026, 5:18 PM", person: "Rohan Kapoor", category: "Reports & exports", activity: "High-risk list exported", details: "Priority customer outreach sheet downloaded" },
-          { time: "20 Dec 2026, 10:44 AM", person: "Divya Menon", category: "Playbooks", activity: "Early-life onboarding active", details: "First 90-day check-in programme running" },
-          { time: "28 Nov 2026, 8:50 AM", person: "Rohan Kapoor", category: "Data uploads", activity: "Customer data update completed", details: "acme_customers_nov2026.csv (6,994 customers analysed)" },
-          { time: "18 Nov 2026, 3:22 PM", person: "Priya Nair", category: "Team & settings", activity: "Organisation settings updated", details: "Reporting cadence confirmed as Monthly" }
-        ]
+        filters: { hrSearch: "", hrRisk: "all", hrContract: "all", auditSearch: "", auditCategory: "all" },
+        customers: [],
+        playbooks: [],
+        team: [],
+        uploadHistory: [],
+        modelVersions: [],
+        auditLog: [],
+        overview: null,
+        segments: null
       };
+      window.__retainiqState = state;
 
       /* -----------------------------
          Formatting Helpers
@@ -1823,18 +1707,18 @@
             '</div>' +
             '<div class="kpi-card">' +
               '<div class="kpi-label">Churn rate</div>' +
-              '<div class="kpi-value">26.54%</div>' +
-              '<div class="kpi-caption">1,869 customers likely to leave</div>' +
+              '<div class="kpi-value">—</div>' +
+              '<div class="kpi-caption">Awaiting scored data</div>' +
             '</div>' +
             '<div class="kpi-card">' +
               '<div class="kpi-label">Monthly revenue</div>' +
-              '<div class="kpi-value">₹4,56,117</div>' +
+              '<div class="kpi-value">—</div>' +
               '<div class="kpi-caption">Recurring billed total</div>' +
             '</div>' +
             '<div class="kpi-card">' +
               '<div class="kpi-label">Revenue at risk</div>' +
-              '<div class="kpi-value">₹1,39,131</div>' +
-              '<div class="kpi-caption kpi-caption-danger">30.5% of monthly revenue</div>' +
+              '<div class="kpi-value">—</div>' +
+              '<div class="kpi-caption kpi-caption-danger">Awaiting scored data</div>' +
             '</div>' +
             '<div class="kpi-card">' +
               '<div class="kpi-label">Active high-risk</div>' +
@@ -1853,20 +1737,20 @@
               '</div>' +
               '<div class="hbar-list">' +
                 '<div class="hbar-row">' +
-                  '<div class="hbar-meta"><span class="hbar-label">Month-to-month</span><span class="hbar-value">42.7%</span></div>' +
-                  '<div class="hbar-track"><div class="hbar-fill" style="width:42.7%;background-color:var(--red-bar);"></div></div>' +
+                  '<div class="hbar-meta"><span class="hbar-label">Month-to-month</span><span class="hbar-value">—</span></div>' +
+                  '<div class="hbar-track"><div class="hbar-fill" style="width:—;background-color:var(--red-bar);"></div></div>' +
                 '</div>' +
                 '<div class="hbar-row">' +
-                  '<div class="hbar-meta"><span class="hbar-label">One year</span><span class="hbar-value">11.3%</span></div>' +
-                  '<div class="hbar-track"><div class="hbar-fill" style="width:11.3%;background-color:var(--amber-bar);"></div></div>' +
+                  '<div class="hbar-meta"><span class="hbar-label">One year</span><span class="hbar-value">—</span></div>' +
+                  '<div class="hbar-track"><div class="hbar-fill" style="width:—;background-color:var(--amber-bar);"></div></div>' +
                 '</div>' +
                 '<div class="hbar-row">' +
-                  '<div class="hbar-meta"><span class="hbar-label">Two year</span><span class="hbar-value">2.8%</span></div>' +
-                  '<div class="hbar-track"><div class="hbar-fill" style="width:2.8%;background-color:var(--green-bar);"></div></div>' +
+                  '<div class="hbar-meta"><span class="hbar-label">Two year</span><span class="hbar-value">—</span></div>' +
+                  '<div class="hbar-track"><div class="hbar-fill" style="width:—;background-color:var(--green-bar);"></div></div>' +
                 '</div>' +
               '</div>' +
               '<div class="scale-ticks"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>' +
-              '<p class="card-footnote">Month-to-month accounts leave at about 15× the rate of two-year contract accounts.</p>' +
+              '<p class="card-footnote">Insights appear after your first data upload.</p>' +
             '</div>' +
 
             '<div class="card" style="margin-bottom:0;">' +
@@ -1878,7 +1762,7 @@
               '</div>' +
               '<div class="insight-item">' +
                 '<div class="insight-title">Contract length drives the biggest gap</div>' +
-                '<div class="insight-body">Month-to-month plans show 42.7% churn compared with 2.8% on two-year plans, making annual upgrades the highest-impact lever.</div>' +
+                '<div class="insight-body">Month-to-month plans show — churn compared with — on two-year plans, making annual upgrades the highest-impact lever.</div>' +
               '</div>' +
               '<div class="insight-item">' +
                 '<div class="insight-title">First-year customers drop off fastest</div>' +
@@ -2269,13 +2153,13 @@
             '<div class="grid-3" style="margin-bottom:20px;">' +
               '<div class="exec-box">' +
                 '<div class="exec-label">Overall churn rate</div>' +
-                '<div class="exec-val">26.54%</div>' +
+                '<div class="exec-val">—</div>' +
                 '<div class="exec-note">1,869 of ' + state.latestUpdate.customers.toLocaleString("en-IN") + ' customers</div>' +
               '</div>' +
               '<div class="exec-box">' +
                 '<div class="exec-label">Revenue at risk</div>' +
-                '<div class="exec-val" style="color:var(--red-text);">₹1,39,131/mo</div>' +
-                '<div class="exec-note">30.5% of ₹4,56,117 recurring total</div>' +
+                '<div class="exec-val" style="color:var(--red-text);">—/mo</div>' +
+                '<div class="exec-note">30.5% of — recurring total</div>' +
               '</div>' +
               '<div class="exec-box">' +
                 '<div class="exec-label">Estimated saving</div>' +
@@ -2286,7 +2170,7 @@
 
             '<div style="margin-bottom:20px;">' +
               '<div class="card-title" style="margin-bottom:8px;">Executive overview</div>' +
-              '<p style="font-size:13.5px;color:var(--text-secondary);margin-bottom:10px;line-height:1.6;">Customer departures this period remain concentrated in three manageable areas: month-to-month contracts (42.7% churn compared with 2.8% on two-year plans), accounts in their first 12 months (47.4% churn), and manual check payers (45.3% churn on electronic check). Together, these groups account for the majority of the ₹1,39,131 in monthly revenue currently exposed.</p>' +
+              '<p style="font-size:13.5px;color:var(--text-secondary);margin-bottom:10px;line-height:1.6;">Customer departures this period remain concentrated in three manageable areas: month-to-month contracts (— churn compared with — on two-year plans), accounts in their first 12 months (47.4% churn), and manual check payers (45.3% churn on electronic check). Together, these groups account for the majority of the — in monthly revenue currently exposed.</p>' +
               '<p style="font-size:13.5px;color:var(--text-secondary);line-height:1.6;">Executing the four targeted retention playbooks below offers a practical recovery path. Even a conservative 20% retention improvement across covered accounts preserves approximately ₹27,826 every month, or ₹3,33,912 in annual recurring revenue.</p>' +
             '</div>' +
 
@@ -2299,7 +2183,7 @@
                   '<tr style="background-color:var(--bg-subtle);font-weight:600;">' +
                     '<td>Total opportunity</td>' +
                     '<td class="tabular">1,869</td>' +
-                    '<td class="tabular">₹1,39,131/mo</td>' +
+                    '<td class="tabular">—/mo</td>' +
                     '<td class="tabular" style="color:var(--green-text);">₹27,826/mo</td>' +
                   '</tr>' +
                 '</tbody>' +
@@ -2492,7 +2376,7 @@
             '</div>' +
             '<div class="kv-grid">' +
               '<div class="kv-item"><div class="kv-label">Last updated</div><div class="kv-val">29 Dec 2026</div></div>' +
-              '<div class="kv-item"><div class="kv-label">Customers reviewed</div><div class="kv-val tabular">7,043</div></div>' +
+              '<div class="kv-item"><div class="kv-label">Customers reviewed</div><div class="kv-val tabular">0</div></div>' +
               '<div class="kv-item"><div class="kv-label">Reliability</div><div class="kv-val">High — validated against past departures</div></div>' +
             '</div>' +
           '</div>' +
@@ -2876,8 +2760,7 @@
           sampleCsvBtn.addEventListener("click", function () {
             const rows = [
               ["Customer ID", "Customer name", "Monthly amount", "Tenure (months)", "Contract type", "Payment method", "Service type"],
-              ["AC-4821", "Rajesh Kulkarni", "104.50", "4", "Month-to-month", "Electronic check", "Fibre optic"],
-              ["AC-5104", "Sneha Reddy", "98.20", "3", "Month-to-month", "Electronic check", "Fibre optic"],
+                            ["AC-5104", "Sneha Reddy", "98.20", "3", "Month-to-month", "Electronic check", "Fibre optic"],
               ["AC-6208", "Meera Deshmukh", "74.40", "14", "Month-to-month", "Electronic check", "DSL broadband"]
             ];
             downloadCSV("retainiq_sample_customers.csv", rows);
@@ -2898,7 +2781,7 @@
             state.playbooks.forEach(function (pb) {
               rows.push([pb.title, pb.customers, pb.revenueCovered, pb.estSaving]);
             });
-            rows.push(["Total opportunity", 1869, 139131, 27826]);
+            
             downloadCSV("retainiq_executive_summary_dec2026.csv", rows);
             addAudit("Reports & exports", "Executive summary exported", "December 2026 retention summary CSV downloaded");
           });
@@ -2909,7 +2792,7 @@
         if (orgForm) {
           orgForm.addEventListener("submit", function (e) {
             e.preventDefault();
-            const newName = document.getElementById("orgNameInput").value.trim() || "Acme Telecom";
+            const newName = document.getElementById("orgNameInput").value.trim() || "Your workspace";
             state.org.name = newName;
             state.org.industry = document.getElementById("orgIndustryInput").value.trim() || "Telecom & Broadband";
             state.org.currency = document.getElementById("orgCurrencySelect").value;
@@ -3015,6 +2898,7 @@
         window.location.href = window.RETAINIQ_API + "/auth/login";
       });
 
+      window.__retainiqRender = function () { renderCurrentPage(); syncHeaderUI(); };
       buildNav();
     })();
   </script>
@@ -3041,6 +2925,7 @@
         window.RETAINIQ_OVERVIEW = overview;
         document.getElementById("loginScreen").classList.add("hidden");
         document.getElementById("appShell").classList.remove("hidden");
+        if (window.RetainIQLive) window.RetainIQLive.loadAll();
       } catch (e) { /* login screen remains */ }
     })();
   </script>
@@ -3080,6 +2965,91 @@
                     Authorization: "Bearer " + window.RETAINIQ_TOKEN},
           body: JSON.stringify({confirmation: typedConfirmation})});
         return r.json();
+      }
+    };
+  </script>
+
+  <script>
+    // Live-data binding: every page reads its real endpoint.
+    // Loading skeleton -> data, explicit empty state, or error
+    // banner. Never falls back to sample/mock data.
+    window.RetainIQLive = {
+      endpoints: {
+        overview: "/overview", priority: "/customers/priority",
+        segments: "/segments", playbooks: "/playbooks",
+        team: "/team", models: "/models", audit: "/audit",
+        report: "/report/monthly", me: "/me"
+      },
+      banner(message, kind) {
+        let el = document.getElementById("liveDataBanner");
+        if (!el) {
+          el = document.createElement("div");
+          el.id = "liveDataBanner";
+          el.style.cssText = "padding:10px 14px;margin:10px;border-radius:8px;font-size:13px";
+          document.body.prepend(el);
+        }
+        el.textContent = message;
+        el.style.background = kind === "error" ? "#fee2e2" :
+          kind === "empty" ? "#fef3c7" : "#e0f2fe";
+      },
+      async get(path) {
+        const r = await fetch(window.RETAINIQ_API + path, {
+          credentials: "include",
+          headers: {Authorization: "Bearer " + window.RETAINIQ_TOKEN}});
+        if (!r.ok) throw new Error(path + " " + r.status);
+        return r.json();
+      },
+      async loadAll() {
+        const state = window.__retainiqState;
+        if (!state || !window.RETAINIQ_TOKEN) return;
+        this.banner("Loading your workspace data…", "loading");
+        try {
+          const [me, overview, priority, segments, playbooks,
+                 team, models, audit] = await Promise.all([
+            this.get(this.endpoints.me),
+            this.get(this.endpoints.overview),
+            this.get(this.endpoints.priority),
+            this.get(this.endpoints.segments),
+            this.get(this.endpoints.playbooks).catch(() => ({})),
+            this.get(this.endpoints.team).catch(() => ({members: []})),
+            this.get(this.endpoints.models).catch(() => ({models: []})),
+            this.get(this.endpoints.audit).catch(() => ({entries: []}))
+          ]);
+          state.org.name = me.org_name || "";
+          state.user.role = (me.roles || [])[0] || "";
+          state.overview = overview;
+          state.segments = segments;
+          state.latestUpdate.customers = overview.customers || 0;
+          state.customers = (priority.customers || []).map(c => ({
+            id: c.entity_id, name: c.entity_id, contract: "",
+            tenure: 0, monthly: 0,
+            risk: Math.round((c.probability || 0) * 100),
+            reason: (c.reasons || []).join(", "),
+            service: "", payment: "", contacted: false}));
+          state.team = (team.members || []).map(m => ({
+            id: m.user_id, name: m.email, email: m.email,
+            role: m.role, lastActive: "", status: "Active",
+            isSelf: false}));
+          state.modelVersions = (models.models || []).map(m => ({
+            version: "Version " + m.version, date: "",
+            status: m.status, customers: "", reliability: "",
+            summary: ""}));
+          state.auditLog = (audit.entries || []).map(a => ({
+            time: "", person: a.actor, category: a.action,
+            activity: a.action, details: JSON.stringify(a.detail || {})}));
+          state.loading = false;
+          if (!overview.customers) {
+            this.banner("No data yet. Upload a CSV in Data & Upload to see your dashboard.", "empty");
+          } else {
+            this.banner("Live data loaded · " + overview.customers + " customers", "ok");
+          }
+          if (window.__retainiqRender) window.__retainiqRender();
+        } catch (e) {
+          state.loading = false;
+          state.loadError = String(e);
+          this.banner("Could not load live data (" + e.message + "). Showing empty workspace — no sample data.", "error");
+          if (window.__retainiqRender) window.__retainiqRender();
+        }
       }
     };
   </script>

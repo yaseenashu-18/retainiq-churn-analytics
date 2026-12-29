@@ -116,6 +116,30 @@ audit_log = Table(
     Column("prev_hash", String, nullable=False),
     Column("hash", String, primary_key=True))
 
+interventions = Table(
+    "interventions", metadata,
+    Column("id", String, primary_key=True),
+    Column("org_id", OrgId, nullable=False, index=True),
+    Column("workspace_id", String, nullable=False, index=True),
+    Column("customer_id", String, nullable=False, index=True),
+    Column("playbook", String, nullable=False),
+    Column("status", String, nullable=False, default="sent"),
+    Column("assigned_owner", String, default=""),
+    Column("notes", String, default=""),
+    Column("root_cause_theme", String, default=""),
+    Column("created_at", Float, nullable=False),
+    Column("updated_at", Float, nullable=False),
+    Column("sla_due_at", Float, nullable=False))
+
+alerts_sent = Table(
+    "alerts_sent", metadata,
+    Column("id", String, primary_key=True),
+    Column("org_id", OrgId, nullable=False, index=True),
+    Column("dedupe_key", String, nullable=False, unique=True),
+    Column("channel", String, nullable=False),
+    Column("detail", JSON, default=dict),
+    Column("sent_at", Float, nullable=False))
+
 
 class Database:
     def __init__(self, url="sqlite:///./retainiq.db"):
@@ -383,3 +407,60 @@ class Database:
                 .order_by(model_versions.c.version.desc())
             ).mappings().all()
         return [dict(r) for r in rows]
+
+    # -- interventions + alerts (persisted orchestration) --
+    def create_intervention(self, org_id, customer_id, playbook,
+                            owner="", sla_hours=48, notes=""):
+        now = time.time()
+        row = {"id": uuid.uuid4().hex, "org_id": str(org_id),
+               "workspace_id": str(org_id),
+               "customer_id": str(customer_id), "playbook": playbook,
+               "status": "sent", "assigned_owner": owner,
+               "notes": notes, "root_cause_theme": "",
+               "created_at": now, "updated_at": now,
+               "sla_due_at": now + sla_hours * 3600}
+        with self.session(org_id) as s:
+            s.execute(interventions.insert(), [row])
+            s.commit()
+        return row
+
+    def update_intervention(self, org_id, intervention_id, status,
+                            notes=None, root_cause_theme=None):
+        values = {"status": status, "updated_at": time.time()}
+        if notes is not None:
+            values["notes"] = notes
+        if root_cause_theme is not None:
+            values["root_cause_theme"] = root_cause_theme
+        with self.session(org_id) as s:
+            result = s.execute(
+                interventions.update().where(
+                    interventions.c.org_id == str(org_id),
+                    interventions.c.id == intervention_id)
+                .values(**values))
+            s.commit()
+            return result.rowcount
+
+    def list_interventions(self, org_id, status=None):
+        with self.session(org_id) as s:
+            query = select(interventions).where(
+                interventions.c.org_id == str(org_id))
+            if status:
+                query = query.where(
+                    interventions.c.status == status)
+            rows = s.execute(query.order_by(
+                interventions.c.sla_due_at)).mappings().all()
+        return [dict(r) for r in rows]
+
+    def record_alert(self, org_id, dedupe_key, channel, detail):
+        """Duplicate suppression: returns False if already sent."""
+        with self.session(org_id) as s:
+            existing = s.execute(select(alerts_sent).where(
+                alerts_sent.c.dedupe_key == dedupe_key)).first()
+            if existing:
+                return False
+            s.execute(alerts_sent.insert(), [{
+                "id": uuid.uuid4().hex, "org_id": str(org_id),
+                "dedupe_key": dedupe_key, "channel": channel,
+                "detail": detail, "sent_at": time.time()}])
+            s.commit()
+        return True

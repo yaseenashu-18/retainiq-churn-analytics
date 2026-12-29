@@ -1,6 +1,6 @@
 """Background worker: consumes Redis queues created by POST /jobs.
 
-Job kinds: ingest, train, score_batch, webhook_out, report.
+Job kinds: ingest, train, score_batch, webhook_out, report, alerts.
 Progress/status/result are written back to the jobs table so
 GET /jobs/{id} reflects execution. Failures retry with backoff and
 dead-letter after 3 attempts (see cache_queue.TaskQueue).
@@ -63,6 +63,9 @@ class Worker:
             return {"queued_for_crm": payload.get("event")}
         if kind == "report":
             return self.db.overview(org_id)
+        if kind == "alerts":
+            from .alerts import evaluate_alerts
+            return evaluate_alerts(self.db, org_id)
         raise ValueError(f"unknown job kind {kind}")
 
     def run_forever(self, queue_name):

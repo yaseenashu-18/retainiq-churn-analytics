@@ -69,6 +69,16 @@ def log_contact(db, org_id, customer_id, channel, outcome, root_cause,
         "churn_root_cause": root_cause,
         "root_cause_theme": theme["theme"]}],
         source="outreach_feedback")
+    try:
+        intervention = db.create_intervention(
+            org_id, customer_id, "outreach", owner=actor,
+            notes=root_cause)
+        db.update_intervention(org_id, intervention["id"],
+                               "responded" if outcome == "responded"
+                               else "sent",
+                               root_cause_theme=theme["theme"])
+    except Exception:
+        pass
     db.audit(org_id, actor, "customer_contacted",
              {"customer": customer_id, "channel": channel,
               "outcome": outcome, "root_cause": root_cause})

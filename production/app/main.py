@@ -76,6 +76,23 @@ def create_app(database_url=None, validator=None, webhook_secret=None, redis_cli
         from .cache_queue import OrgCache, TaskQueue
         cache, queue = OrgCache(redis_client), TaskQueue(redis_client)
     app = FastAPI(title="RetainIQ API")
+
+    _auth_hits = {}
+
+    @app.middleware("http")
+    async def auth_rate_limit(request, call_next):
+        if request.url.path.startswith("/auth/"):
+            import time as _time
+            client = request.client.host if request.client else "?"
+            now = _time.time()
+            hits = [t for t in _auth_hits.get(client, [])
+                    if now - t < 60]
+            if len(hits) >= 20:
+                return JSONResponse(
+                    {"detail": "too many auth attempts"}, status_code=429)
+            hits.append(now)
+            _auth_hits[client] = hits
+        return await call_next(request)
     app.state.db = db
     app.state.models = models
 

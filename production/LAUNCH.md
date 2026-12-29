@@ -58,3 +58,23 @@ docker compose exec api python scripts/bootstrap.py \
 - Nightly pg_dump retained BACKUP_RETENTION_DAYS; copy off-host
 - Upgrade path: OpenBao via OPENBAO_ADDR/OPENBAO_TOKEN (same
   secrets interface), R2/S3 via S3_ENDPOINT_URL/S3_PATH_STYLE=false
+
+## Final live boot checklist (host required)
+- [ ] DNS: app/api/auth domains -> host; firewall 80/443 only
+- [ ] Generate private .env (all secrets, chmod 600)
+- [ ] Edit Keycloak realm redirect URIs/web origins to real domains
+- [ ] Replace Garage rpc_secret/admin_token placeholders
+- [ ] docker compose up postgres valkey garage keycloak; garage-init
+- [ ] docker compose up api workers dashboard caddy; backup profile
+- [ ] Verify only Caddy ports published; TLS certificates issued
+- [ ] Keycloak admin + MFA; client secret; bootstrap first org/admin
+- [ ] Alembic upgrade head against production PostgreSQL
+- [ ] Verify login, refresh reuse 401, unprovisioned 403, RLS
+      cross-org isolation, audit UPDATE/DELETE blocked, SSRF
+      private-IP rejection, Garage artifact SHA-256, backup restore
+## Live provider sandbox verification
+- [ ] Twilio/Vonage test SMS + WhatsApp; WAHA/Evolution session QR
+- [ ] SMTP test email; LLM Gemini/Groq key + 429 fallback check
+- [ ] CRM webhook inbound/outbound signed delivery + replay block
+- [ ] Alert email/WhatsApp on SLA breach + high-risk threshold
+- [ ] Penetration test before real client data
