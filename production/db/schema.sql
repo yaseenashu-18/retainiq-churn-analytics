@@ -242,3 +242,24 @@ CREATE POLICY alerts_tenant ON alerts_sent
   USING (org_id = current_setting('app.org_id')::uuid);
 GRANT SELECT, INSERT, UPDATE, DELETE ON interventions, alerts_sent
   TO retainiq_app;
+
+CREATE TABLE IF NOT EXISTS relation_tuples (
+  org_id UUID NOT NULL, object TEXT NOT NULL,
+  relation TEXT NOT NULL, subject TEXT NOT NULL,
+  created_at DOUBLE PRECISION NOT NULL,
+  deleted_at DOUBLE PRECISION
+);
+CREATE TABLE IF NOT EXISTS usage_daily (
+  org_id UUID NOT NULL, day TEXT NOT NULL,
+  meter TEXT NOT NULL, used INTEGER DEFAULT 0
+);
+ALTER TABLE relation_tuples ENABLE ROW LEVEL SECURITY;
+ALTER TABLE relation_tuples FORCE ROW LEVEL SECURITY;
+ALTER TABLE usage_daily ENABLE ROW LEVEL SECURITY;
+ALTER TABLE usage_daily FORCE ROW LEVEL SECURITY;
+CREATE POLICY tuples_tenant ON relation_tuples
+  USING (org_id = current_setting('app.org_id')::uuid);
+CREATE POLICY usage_tenant ON usage_daily
+  USING (org_id = current_setting('app.org_id')::uuid);
+GRANT SELECT, INSERT, UPDATE ON relation_tuples TO retainiq_app;
+GRANT SELECT, INSERT, UPDATE ON usage_daily TO retainiq_app;

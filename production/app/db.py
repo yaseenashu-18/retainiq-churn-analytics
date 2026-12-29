@@ -140,6 +140,22 @@ alerts_sent = Table(
     Column("detail", JSON, default=dict),
     Column("sent_at", Float, nullable=False))
 
+relation_tuples = Table(
+    "relation_tuples", metadata,
+    Column("org_id", OrgId, nullable=False, index=True),
+    Column("object", String, nullable=False, index=True),
+    Column("relation", String, nullable=False),
+    Column("subject", String, nullable=False, index=True),
+    Column("created_at", Float, nullable=False),
+    Column("deleted_at", Float, nullable=True))
+
+usage_daily = Table(
+    "usage_daily", metadata,
+    Column("org_id", OrgId, nullable=False, index=True),
+    Column("day", String, nullable=False),
+    Column("meter", String, nullable=False),
+    Column("used", Integer, default=0))
+
 
 class Database:
     def __init__(self, url="sqlite:///./retainiq.db"):
@@ -464,3 +480,27 @@ class Database:
                 "detail": detail, "sent_at": time.time()}])
             s.commit()
         return True
+
+    def write_tuple(self, obj, relation, subject, org_id=""):
+        with self.session(org_id or None) as s:
+            s.execute(relation_tuples.insert(), [{
+                "org_id": str(org_id), "object": obj,
+                "relation": relation, "subject": subject,
+                "created_at": time.time(), "deleted_at": None}])
+            s.commit()
+
+    def delete_tuple(self, obj, relation, subject):
+        with self.session() as s:
+            s.execute(relation_tuples.update().where(
+                relation_tuples.c.object == obj,
+                relation_tuples.c.relation == relation,
+                relation_tuples.c.subject == subject)
+                .values(deleted_at=time.time()))
+            s.commit()
+
+    def list_tuples(self, obj):
+        with self.session() as s:
+            rows = s.execute(select(relation_tuples).where(
+                relation_tuples.c.deleted_at.is_(None))).mappings().all()
+        return {(r["object"], r["relation"], r["subject"])
+                for r in rows}
