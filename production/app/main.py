@@ -303,6 +303,73 @@ def create_app(database_url=None, validator=None, webhook_secret=None, redis_cli
             raise HTTPException(status_code=404, detail="job not found")
         return job
 
+    @app.post("/events")
+    def events(body: dict, ctx: AuthContext = Depends(auth)):
+        require(ctx, "score")
+        from .events import ingest_event
+        try:
+            return ingest_event(db, ctx.org_id, body, queue=queue,
+                                actor=ctx.user_id)
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc))
+
+    @app.post("/mapping/preview")
+    def mapping_preview(body: dict, ctx: AuthContext = Depends(auth)):
+        require(ctx, "read")
+        from .semantic import validate_schema
+        return validate_schema(body.get("headers", []),
+                               body.get("expected"))
+
+    @app.post("/ask")
+    def ask(body: dict, ctx: AuthContext = Depends(auth)):
+        require(ctx, "read")
+        from .intelligence import answer_question
+        customers = db.priority_customers(ctx.org_id, 10)
+        drivers = []
+        for c in customers:
+            drivers.extend(c.get("reasons") or [])
+        return answer_question(body.get("question", ""), {
+            "customers": customers, "drivers": list(dict.fromkeys(drivers)),
+            "sector": body.get("sector", "subscription")})
+
+    @app.post("/customers/{customer_id}/contact")
+    def contact(customer_id: str, body: dict,
+                ctx: AuthContext = Depends(auth)):
+        require(ctx, "score")
+        from .outreach import OutreachProvider, log_contact
+        sent = None
+        if body.get("to") and body.get("message"):
+            sent = OutreachProvider().send_message(
+                body.get("channel", "sms"), body["to"], body["message"])
+        try:
+            logged = log_contact(
+                db, ctx.org_id, customer_id, body.get("channel", "call"),
+                body.get("outcome"), body.get("root_cause"), ctx.user_id)
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc))
+        return {"sent": sent, **logged}
+
+    @app.post("/crm/callback")
+    def crm_sync(body: dict, ctx: AuthContext = Depends(auth)):
+        require(ctx, "webhook")
+        from .orchestration import crm_callback
+        try:
+            return crm_callback(db, ctx.org_id, body)
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc))
+
+    @app.post("/recommendations")
+    def recommendations(body: dict, ctx: AuthContext = Depends(auth)):
+        require(ctx, "read")
+        from .treatment import TreatmentRecommender
+        recommender = TreatmentRecommender()
+        return {"recommendations": [
+            {"customer": c.get("entity_id") or c.get("customer_id"),
+             **recommender.recommend(
+                 c, uplift=c.get("uplift"),
+                 monthly_value=float(c.get("monthly_value") or 0))}
+            for c in body.get("customers", [])]}
+
     @app.post("/webhook/crm/{org_id}")
     async def crm_webhook(org_id: str, request: Request):
         body = await request.body()
