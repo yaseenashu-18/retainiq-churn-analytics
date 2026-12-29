@@ -396,6 +396,19 @@ def create_app(database_url=None, validator=None, webhook_secret=None, redis_cli
                   "auc_gain": result["auc_gain"]})
         return result
 
+    @app.post("/mlops/predict")
+    def mlops_predict(body: dict, ctx: AuthContext = Depends(auth)):
+        require(ctx, "score")
+        from .predict import predict
+        try:
+            return predict(db, models, ctx.org_id, body, ctx.user_id)
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc))
+        except LookupError as exc:
+            raise HTTPException(status_code=409, detail=str(exc))
+        except RuntimeError as exc:
+            raise HTTPException(status_code=503, detail=str(exc))
+
     @app.post("/webhook/crm/{org_id}")
     async def crm_webhook(org_id: str, request: Request):
         body = await request.body()
