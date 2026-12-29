@@ -28,9 +28,16 @@ def ingest_event(db, org_id, event, queue=None, actor="event_stream"):
     value = event.get("value", default)
     record = {"customerID": entity, feature: value,
               "last_event_type": event_type, "last_event_time": ts}
+    from .anomaly import check_event
+    anomaly = check_event(event)
+    record["anomaly_flag"] = 1 if anomaly["anomaly"] else 0
     result = db.ingest_records(org_id, [record], source="event_stream")
     db.audit(org_id, actor, "event_ingested",
              {"entity": entity, "type": event_type})
+    if not anomaly["trigger_rescore"]:
+        return {"accepted": True, "entity": entity, "type": event_type,
+                "feature": feature, "anomaly": anomaly,
+                "rescore_job": None, **result}
     job = db.enqueue_job(org_id, "score_batch",
                          {"records": [record], "reason": event_type},
                          idempotency_key=f"event:{entity}:{ts}")
@@ -39,4 +46,5 @@ def ingest_event(db, org_id, event, queue=None, actor="event_stream"):
                       {"job_id": job["id"], "records": [record]},
                       idempotency_key=f"event:{entity}:{ts}")
     return {"accepted": True, "entity": entity, "type": event_type,
-            "feature": feature, "rescore_job": job["id"], **result}
+            "feature": feature, "anomaly": anomaly,
+            "rescore_job": job["id"], **result}

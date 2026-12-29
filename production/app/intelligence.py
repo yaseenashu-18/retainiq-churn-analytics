@@ -6,6 +6,7 @@ answers are grounded in the supplied drivers — never invented.
 """
 import json
 import os
+import re
 
 
 def talking_points(customer, sector="subscription"):
@@ -27,11 +28,31 @@ def talking_points(customer, sector="subscription"):
     return points
 
 
+_PII_PATTERNS = [
+    (re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+"), "[email]"),
+    (re.compile(r"\+?\d[\d\s-]{8,}\d"), "[phone]"),
+    (re.compile(r"\b(name|customer|mr|mrs|ms)\s*[:]?\s*[A-Z][a-z]+"
+                r"(\s[A-Z][a-z]+)?"), r"\1 [name]"),
+]
+
+
+def mask_pii(text):
+    masked = str(text)
+    for pattern, replacement in _PII_PATTERNS:
+        masked = pattern.sub(replacement, masked)
+    return masked
+
+
 def answer_question(question, context):
     """context: {customers:[...], drivers:[...], sector:str}"""
     api_key = os.environ.get("LLM_API_KEY")
     if api_key:
-        return _llm_answer(question, context, api_key)
+        try:
+            return _llm_answer(mask_pii(question),
+                               json.loads(mask_pii(json.dumps(context))),
+                               api_key)
+        except Exception:
+            pass  # 429/missing-key/network -> deterministic fallback
     customers = context.get("customers", [])
     drivers = context.get("drivers", [])
     lines = []
