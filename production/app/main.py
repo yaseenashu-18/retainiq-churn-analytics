@@ -370,6 +370,32 @@ def create_app(database_url=None, validator=None, webhook_secret=None, redis_cli
                  monthly_value=float(c.get("monthly_value") or 0))}
             for c in body.get("customers", [])]}
 
+    @app.post("/mlops/drift")
+    def mlops_drift(body: dict, ctx: AuthContext = Depends(auth)):
+        require(ctx, "read")
+        from .mlops import drift_report
+        report = drift_report(body.get("reference", {}),
+                              body.get("current", {}))
+        db.audit(ctx.org_id, ctx.user_id, "drift_checked",
+                 {"overall": report["overall"]})
+        return report
+
+    @app.post("/mlops/trigger")
+    def mlops_trigger(body: dict, ctx: AuthContext = Depends(auth)):
+        require(ctx, "read")
+        from .mlops import performance_trigger
+        return performance_trigger(body["baseline"], body["current"])
+
+    @app.post("/mlops/gate")
+    def mlops_gate(body: dict, ctx: AuthContext = Depends(auth)):
+        require(ctx, "manage_org")
+        from .mlops import evaluate_and_gate
+        result = evaluate_and_gate(body["champion"], body["challenger"])
+        db.audit(ctx.org_id, ctx.user_id, "champion_challenger_gate",
+                 {"promote": result["promote"],
+                  "auc_gain": result["auc_gain"]})
+        return result
+
     @app.post("/webhook/crm/{org_id}")
     async def crm_webhook(org_id: str, request: Request):
         body = await request.body()

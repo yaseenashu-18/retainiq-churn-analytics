@@ -1,0 +1,118 @@
+{
+  "trained_at": 1798556191.8138828,
+  "anomaly_detector": {
+    "dataset": "network intrusion telemetry (HF)",
+    "rows": 29548,
+    "trained_rows": 29548,
+    "features": 10,
+    "sha256": "70c8e27c894702dd21c4b51708a7ad5a343a8af6a0da1529a632bfb22b0dc7cf",
+    "malicious_rate": 0.9998,
+    "roc_auc": 0.0738,
+    "precision_at_top5pct": 0.998,
+    "recall_at_top5pct": 0.05,
+    "telecom_telemetry": {
+      "rows": 112552,
+      "trained_rows": 100000,
+      "features": 10,
+      "anomaly_churn_auc": 0.5658,
+      "sha256": "b1cf55ae76149b912fb24b2950d9b2bd9214eae20bd6c5e4897095f9df6bf1f2"
+    }
+  },
+  "nlp_feedback_clusterer": {
+    "sources": [
+      {
+        "dataset": "amazon reviews negative (HF)",
+        "rows": 466,
+        "sha256": "9d68920c997b6c9917595d7d44a3142aa273197f39310aa070f7a0d15e2be91a"
+      },
+      {
+        "dataset": "ecommerce support conversations (HF)",
+        "rows": 1000,
+        "sha256": "009ec37d10bf7b2c859e20eda5a4ca3ba441a0679238836885b8f0d1ceb6f2c8"
+      },
+      {
+        "dataset": "customer support responses (HF)",
+        "rows": 74,
+        "sha256": "432fd506df95780e6d425cd12d61501abeb643658e948964ceba680cf5cdf2c4"
+      }
+    ],
+    "texts_trained": 1540,
+    "vocabulary": 5000,
+    "clusters": [
+      {
+        "cluster": 8,
+        "size": 328,
+        "theme": "billing_price",
+        "example": "Agent: Hello, thank you for calling BrownBox Customer Support. My name is Rachel, how may I assist you today?\n\nCustomer: Hi Rachel, I was browsing your website for a pair of shoes, and I noticed that the one I want is currently out of stock"
+      },
+      {
+        "cluster": 5,
+        "size": 261,
+        "theme": "other",
+        "example": "It works, but file writes are a bit slower than expected on a USB3 reader.Also, both reads and writes are FASTER with the card inside the standard-size SD adapter (15 MB/s vs 10 write; 45 MB/s vs 22 MB/s read) on the same card reader.  Can'"
+      },
+      {
+        "cluster": 7,
+        "size": 224,
+        "theme": "other",
+        "example": "I bought 2 of those SanDisk 32 GB microSD , used them on my Galaxy Note and Galaxy S4First one , my phone started saying it was removed , then recognize it again :) then diedI thought it's just a luck , plugged in the 2nd one :) stayed for "
+      },
+      {
+        "cluster": 4,
+        "size": 189,
+        "theme": "billing_price",
+        "example": "Had to return this item, it would not fit properly into the adapter that it came with.  Return was no problem, but I am reluctant to buy another one."
+      },
+      {
+        "cluster": 9,
+        "size": 107,
+        "theme": "support_experience",
+        "example": "Agent: Thank you for calling BrownBox Customer Support. My name is Sarah. How may I assist you today?\n\nCustomer: Hi Sarah, I am calling regarding my refrigerator which I bought from BrownBox last year. I seem to have lost the warranty card,"
+      },
+      {
+        "cluster": 6,
+        "size": 95,
+        "theme": "service_quality",
+        "example": "Agent: Thank you for contacting BrownBox customer support. My name is Sarah. How can I assist you today?\n\nCustomer: Hi Sarah, I have an issue with my order. I received a BP monitor, but the delivery was not attempted again, and I'm not able"
+      },
+      {
+        "cluster": 11,
+        "size": 92,
+        "theme": "support_experience",
+        "example": "Customer: Hi, I am facing an issue while logging into my account. I am getting an error message saying that I have exceeded the number of attempts to enter the correct verification code.\n\nAgent: Hi there, I'm sorry to hear that you are faci"
+      },
+      {
+        "cluster": 3,
+        "size": 66,
+        "theme": "support_experience",
+        "example": "Agent: Thank you for calling BrownBox Customer Support. My name is Tom. How may I assist you today?\n\nCustomer: Hi Tom, I'm trying to log in to my account to purchase an Oven Toaster Grill (OTG), but I'm unable to proceed as it's asking for "
+      },
+      {
+        "cluster": 0,
+        "size": 60,
+        "theme": "billing_price",
+        "example": "Agent: Hello, thank you for contacting BrownBox customer support. My name is Alex, how can I assist you today?\n\nCustomer: Hi, I'm calling about my order for a water purifier. I received it yesterday, but it's not working correctly. I want t"
+      },
+      {
+        "cluster": 1,
+        "size": 50,
+        "theme": "other",
+        "example": "I bougth this micro SD card after some trubles with other that i got from Kingston, i can tell that SanDisk is other quality, this is the best, my i9300 phone can read a 64GB very fast, the dta transfer speed from my pc to my is amazing, if"
+      },
+      {
+        "cluster": 2,
+        "size": 50,
+        "theme": "billing_price",
+        "example": "Agent: Thank you for calling BrownBox customer support. My name is Sarah. How may I assist you today?\n\nCustomer: Hi Sarah, I recently received a food processor from BrownBox, but it's not working correctly. I would like to return or exchang"
+      },
+      {
+        "cluster": 10,
+        "size": 18,
+        "theme": "support_experience",
+        "example": "Agent: Thank you for calling BrownBox Customer Support. My name is John. How can I assist you today?\n\nCustomer: Hi John, I have a question about my loyalty points for my recent purchase of baby food.\n\nAgent: Sure, I'd be happy to help you w"
+      }
+    ]
+  },
+  "policy": "baseline locked; per-event updates prohibited; CT triggers 10k rows/30 days",
+  "manifest_sha256": "7632401f32802cd6cccdf526cdadaa72933a5a6e5a1d142d1e0b59203368b211"
+}
