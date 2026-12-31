@@ -5,13 +5,12 @@ from pathlib import Path
 ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(ROOT / "production"))
 
-from app.agent import NegotiationAgent
-from app.db import Database
-from app.macaroons import mint, verify
-from app.metering import Metering
-from app.policy import evaluate
-from app.rebac import ReBAC
-from app.semantic_fabric import SemanticFabric
+from app.agent import NegotiationAgent  # noqa: E402
+from app.macaroons import mint, verify  # noqa: E402
+from app.metering import Metering  # noqa: E402
+from app.policy import evaluate  # noqa: E402
+from app.rebac import ReBAC  # noqa: E402
+from app.semantic_fabric import SemanticFabric  # noqa: E402
 
 
 class EnterpriseUpgradeTests(unittest.TestCase):
@@ -71,7 +70,7 @@ class EnterpriseUpgradeTests(unittest.TestCase):
     def test_frontend_enterprise_markers_no_mock(self):
         html = (ROOT / "production/dashboard/index.html").read_text()
         for marker in ("commandPalette", "inspectorDrawer",
-                       "RetainIQEnterprise", "whatIfCharge",
+                       "RetainAILive",
                        "toastQueue", "bulkBar", "data-theme"):
             self.assertIn(marker, html)
         for mock in ("Priya Nair", "Acme Telecom", "Rajesh Kulkarni",

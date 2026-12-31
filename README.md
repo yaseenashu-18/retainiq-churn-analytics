@@ -1,5 +1,22 @@
 # RetainAI — Customer Churn & Revenue Retention Analytics
 
+**Live platform: https://retainai.duckdns.org**
+
+Upload a customer CSV and RetainAI shows which customers are likely
+to leave, why, how much revenue is at risk, and what your team
+should do first — with segments, playbooks, assignments, outreach
+mails, audit log and Ask RetainAI.
+
+- Live app: https://retainai.duckdns.org/app
+- Pricing: https://retainai.duckdns.org/pricing
+- Contact: https://retainai.duckdns.org/contact
+
+Built with Python, FastAPI, XGBoost + SHAP, PostgreSQL, Keycloak
+and Docker. Fully self-hosted, multi-organisation, dynamic for any
+industry CSV — no mock data.
+
+---
+
 **Which customers will leave, why, how much revenue is at risk, and
 what should the business do first?**
 

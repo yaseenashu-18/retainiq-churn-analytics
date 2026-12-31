@@ -49,9 +49,7 @@ class SelfHostedTests(unittest.TestCase):
                          "super-secret-value")
 
     def test_refresh_cookie_flags_and_reuse_rejection(self):
-        import time
 
-        import jwt
         from fastapi.testclient import TestClient
 
         from app.auth import JWTValidator
@@ -121,8 +119,9 @@ class SelfHostedTests(unittest.TestCase):
         self.assertEqual(r.status_code, 403)  # unprovisioned identity
         app.state.db.provision_identity("user-1", "org-1", "u-1",
                                         "a@example.com", ["admin"])
-        r = client.get("/auth/callback?code=c&state=s")
-        self.assertEqual(r.status_code, 200)
+        r = client.get("/auth/callback?code=c&state=s",
+                       follow_redirects=False)
+        self.assertEqual(r.status_code, 302)
         cookie = r.headers.get("set-cookie", "")
         self.assertIn("httponly", cookie.lower())
         self.assertIn("secure", cookie.lower())

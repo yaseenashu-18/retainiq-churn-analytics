@@ -12,7 +12,7 @@ import math
 import os
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
-from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
+from fastapi.responses import JSONResponse, RedirectResponse
 from pydantic import BaseModel
 
 from .auth import AuthContext, JWTValidator, authenticate
@@ -214,7 +214,6 @@ def create_app(database_url=None, validator=None, webhook_secret=None, redis_cli
     def forgot_password(body: dict, request: Request):
         """Anti-enumeration: identical response always; email
         dispatched in a background thread."""
-        import threading
         email = str((body or {}).get("email") or "").strip().lower()
         ip = request.headers.get("x-forwarded-for",
                                  request.client.host if
@@ -430,7 +429,8 @@ def create_app(database_url=None, validator=None, webhook_secret=None, redis_cli
             raise HTTPException(status_code=422,detail="name, organisation, valid email and 8+ char password required")
         import httpx as _httpx
         issuer=os.environ.get("OIDC_ISSUER","").rstrip("/")
-        base=issuer.split("/realms/")[0]; realm=issuer.split("/realms/")[-1]
+        base=issuer.split("/realms/")[0]
+        realm=issuer.split("/realms/")[-1]
         parts=full.split(" ",1)
         with _httpx.Client(timeout=15,trust_env=False) as http:
             tok=http.post(f"{base}/realms/master/protocol/openid-connect/token",data={"grant_type":"password","client_id":"admin-cli","username":os.environ.get("KC_ADMIN_USERNAME","admin"),"password":os.environ.get("KC_ADMIN_PASSWORD","")})
@@ -450,9 +450,11 @@ def create_app(database_url=None, validator=None, webhook_secret=None, redis_cli
                 pass
         import uuid as _uuid
         from .db import orgs as _orgs
-        org_id=str(_uuid.uuid4()); user_id=str(_uuid.uuid4())
+        org_id=str(_uuid.uuid4())
+        user_id=str(_uuid.uuid4())
         with db.session() as s:
-            s.execute(_orgs.insert(),{"id":org_id,"name":org_name,"plan":"pilot","status":"active"});s.commit()
+            s.execute(_orgs.insert(),{"id":org_id,"name":org_name,"plan":"pilot","status":"active"})
+            s.commit()
         db.provision_identity(sub,org_id,user_id,email,["admin"])
         db.audit(org_id,user_id,"signup_org",{"org_name":org_name,"email":email})
         return {"created":True,"organisation":org_name,"email":email}
@@ -519,7 +521,8 @@ def create_app(database_url=None, validator=None, webhook_secret=None, redis_cli
             raise HTTPException(status_code=401,detail="invalid email or password")
         tokens=r.json()
         try:
-            import base64 as _b64, json as _json
+            import base64 as _b64
+            import json as _json
             _part = tokens.get("access_token", "").split(".")[1]
             _part += "=" * (-len(_part) % 4)
             _claims = _json.loads(_b64.urlsafe_b64decode(_part))
@@ -550,7 +553,8 @@ def create_app(database_url=None, validator=None, webhook_secret=None, redis_cli
             raise HTTPException(status_code=422,detail="password must be at least 8 characters")
         import httpx as _httpx
         issuer=os.environ.get("OIDC_ISSUER","").rstrip("/")
-        base=issuer.split("/realms/")[0];realm=issuer.split("/realms/")[-1]
+        base=issuer.split("/realms/")[0]
+        realm=issuer.split("/realms/")[-1]
         with _httpx.Client(timeout=15,trust_env=False) as http:
             tok=http.post(f"{base}/realms/master/protocol/openid-connect/token",data={"grant_type":"password","client_id":"admin-cli","username":os.environ.get("KC_ADMIN_USERNAME","admin"),"password":os.environ.get("KC_ADMIN_PASSWORD","")})
             if tok.status_code!=200:
@@ -620,7 +624,9 @@ def create_app(database_url=None, validator=None, webhook_secret=None, redis_cli
 
     @app.post("/contact")
     def contact(body: dict):
-        import json as _json, time as _time, os as _os
+        import json as _json
+        import time as _time
+        import os as _os
         lead = {k: str((body or {}).get(k, ""))[:500]
                 for k in ("first_name", "last_name", "email",
                           "message", "country", "company")}
@@ -833,7 +839,6 @@ def create_app(database_url=None, validator=None, webhook_secret=None, redis_cli
             + "\nHeaders: " + _json.dumps(headers)
             + "\nSample rows: " + _json.dumps(sample)[:3000]
             + "\nColumn stats: " + _json.dumps(stats)[:3000])
-        last = ""
         for model in ("gemini-3.5-flash-lite", "gemini-3.8-flash",
                       "gemini-flash-latest"):
             req = urllib.request.Request(
@@ -869,8 +874,8 @@ def create_app(database_url=None, validator=None, webhook_secret=None, redis_cli
                          {"reason": "AI understood uploaded CSV: "
                                     + str(schema.get("domain"))})
                 return {"understood": True, "schema": schema}
-            except Exception as e:
-                last = str(e)
+            except Exception:
+                pass
         return {"understood": False,
                 "reason": "AI could not read this file right now; "
                           "standard detection was used."}
@@ -1467,7 +1472,7 @@ def create_app(database_url=None, validator=None, webhook_secret=None, redis_cli
                                body.get("expected"))
 
     @app.post("/ask")
-    def ask(body: dict, ctx: AuthContext = Depends(auth)):
+    def ask_legacy(body: dict, ctx: AuthContext = Depends(auth)):
         require(ctx, "read")
         from .intelligence import answer_question
         customers = db.priority_customers(ctx.org_id, 10)
@@ -1536,7 +1541,7 @@ def create_app(database_url=None, validator=None, webhook_secret=None, redis_cli
             raise HTTPException(status_code=422, detail=str(exc))
 
     @app.post("/customers/{customer_id}/contact")
-    def contact(customer_id: str, body: dict,
+    def customer_contact(customer_id: str, body: dict,
                 ctx: AuthContext = Depends(auth)):
         require(ctx, "score")
         from .outreach import OutreachProvider, log_contact

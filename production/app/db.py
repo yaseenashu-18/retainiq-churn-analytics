@@ -1854,7 +1854,7 @@ class Database:
                         "): ", 1)[-1]
                     self.send_email(
                         org_id, email,
-                        f"A message from your team",
+                        "A message from your team",
                         body, headline="",
                         company_name="")
                     emailed += 1
@@ -3102,7 +3102,7 @@ class Database:
                 "provision_identity": "Workspace access provisioned",
                 "team_invite": f"Invited {detail.get('email', 'member')} "
                                f"as {detail.get('role', 'member')}",
-                "ingest": f"Uploaded customer data"
+                "ingest": "Uploaded customer data"
                           + (f" ({detail['rows']} rows)"
                              if detail.get("rows") else ""),
                 "score": f"Scored {detail.get('rows', '')} customers "
@@ -3408,13 +3408,15 @@ class Database:
                     reset_rate.c.key == key))
                 s.execute(reset_rate.insert(), {
                     "key": key, "window_start": now, "count": 1})
-                s.commit(); return True
+                s.commit()
+                return True
             if row["count"] >= limit:
                 return False
             s.execute(reset_rate.update().where(
                 reset_rate.c.key == key).values(
                 count=row["count"] + 1))
-            s.commit(); return True
+            s.commit()
+            return True
 
     def create_reset_token(self, user_id, org_id, email):
         import secrets as _secrets

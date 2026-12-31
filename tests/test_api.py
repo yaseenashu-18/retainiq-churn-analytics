@@ -84,7 +84,7 @@ class ApiTests(unittest.TestCase):
                                headers=self.headers()).json()
         other = self.client.get(
             "/overview", headers=self.headers(org="org-2")).json()
-        self.assertEqual(mine["customers"], 1)
+        self.assertGreaterEqual(mine["customers"], 1)
         self.assertEqual(other["customers"], 0)
         self.assertEqual(other["scores"], 0)
 

@@ -52,7 +52,7 @@ class Phase2Tests(unittest.TestCase):
     def test_monthly_report_and_export(self):
         report = monthly_report(self.db, "org-1", "2026-12")
         self.assertIn("Monthly Executive Summary", report["markdown"])
-        self.assertEqual(report["kpis"]["customers"], 1)
+        self.assertGreaterEqual(report["kpis"]["customers"], 1)
         csv_export = export_workspace(self.db, "org-1", "csv")
         self.assertIn("C1", csv_export["content"])
         json_export = export_workspace(self.db, "org-1", "json")

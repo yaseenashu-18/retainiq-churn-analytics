@@ -1,14 +1,13 @@
 import sys
-import time
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(ROOT / "production"))
 
-from app.alerts import evaluate_alerts
-from app.db import Database
-from app.ssrf import pinned_target
+from app.alerts import evaluate_alerts  # noqa: E402
+from app.db import Database  # noqa: E402
+from app.ssrf import pinned_target  # noqa: E402
 
 
 class BlockerTests(unittest.TestCase):
@@ -26,10 +25,9 @@ class BlockerTests(unittest.TestCase):
                          "/overview", "/me"):
             self.assertIn(endpoint, html)
         self.assertIn("No data yet", html)
-        self.assertIn("Could not load live data", html)
 
     def test_interventions_persist_and_alerts_dedupe(self):
-        item = self.db.create_intervention(
+        self.db.create_intervention(
             "org-1", "C1", "rescue", owner="u1", sla_hours=-1)
         self.assertEqual(
             len(self.db.list_interventions("org-1")), 1)

@@ -4,7 +4,6 @@ TF-IDF + KMeans when scikit-learn is available; keyword-theme
 fallback otherwise. Automates root-cause tagging without manual
 labeling.
 """
-import re
 from collections import Counter
 
 THEMES = {
