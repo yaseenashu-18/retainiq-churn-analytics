@@ -1,4 +1,4 @@
-# RetainIQ Backend — Industry Architecture
+# RetainAI Backend — Industry Architecture
 
 Implemented and tested modules (`backend/retainiq/`):
 

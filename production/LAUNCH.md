@@ -1,4 +1,4 @@
-# RetainIQ Self-Hosted Launch + Verification Checklist
+# RetainAI Self-Hosted Launch + Verification Checklist
 
 Stack: Keycloak 26.8.4, PostgreSQL 18.7, Valkey 9.1, Garage v2.6.0,
 Caddy 2.11, FastAPI API/workers, dashboard. Only Caddy exposes

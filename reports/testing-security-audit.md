@@ -1,4 +1,4 @@
-# Testing & Security Audit — RetainIQ Phase 1
+# Testing & Security Audit — RetainAI Phase 1
 
 **Date:** 29 Dec 2026 · **Scope:** pipeline scripts, dashboard website,
 data outputs, repository files. Client-product (Phase 2) auth/workspace
@@ -41,7 +41,7 @@ fix before pandas 4; does not affect results.
 ## Known gaps / not yet done
 1. GitHub repository creation via connector failed with 403
    (integration cannot create repos). Owner must create
-   `retainiq-churn-analytics` (public, empty) and grant the Muse
+   `retainai-churn-analytics` (public, empty) and grant the Muse
    GitHub App access to it; then text files can be pushed.
    PNG charts are binary and cannot go through the snapshot push;
    upload them via GitHub web or accept README image link pending.

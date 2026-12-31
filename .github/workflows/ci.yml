@@ -1,0 +1,25 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: |
+          pip install -r production/requirements.txt
+          pip install ruff pytest
+      - name: Lint
+        run: ruff check production/app tests --select E,F --ignore E501
+      - name: Unit and integration tests
+        run: python -m pytest tests -q
+      - name: Docker build checks
+        run: |
+          docker build -t retainai-api production
+          docker build -t retainai-dashboard production/dashboard

@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
-<title>RetainIQ — Customer Retention Analytics</title>
+<title>RetainAI — Customer Retention Analytics</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:Segoe UI,Inter,Arial,sans-serif;background:#eef1f5;color:#1b2a3a;font-size:14px}
 .app{display:flex;min-height:100vh}
@@ -39,7 +39,7 @@ table{width:100%;border-collapse:collapse;font-size:12.5px}th{text-align:left;co
 @media(max-width:900px){.side{width:64px;padding:14px 8px}.side .tag,.side .foot,.nav button span{display:none}.logo{font-size:15px}.main{margin-left:64px}.kpis{grid-template-columns:repeat(2,1fr)}.grid,.grid3{grid-template-columns:1fr}.wrap{padding:12px}.top{padding:10px 12px}.bar-row{grid-template-columns:105px 1fr 54px}}
 </style></head><body>
 <div class="app">
-<aside class="side"><div class="logo">Retain<span>IQ</span></div><div class="tag">Customer Retention Analytics</div>
+<aside class="side"><div class="logo">Retain<span>AI</span></div><div class="tag">Customer Retention Analytics</div>
 <nav class="nav" id="nav"></nav>
 <div class="foot">Client data is processed in this browser only.<br>Nothing is uploaded to a server in this demo.</div></aside>
 <div class="main">
@@ -225,7 +225,7 @@ ${alignment?`<div class="card"><h3>Data alignment report</h3><p>Your file was cl
 <table><tr><th>Customer</th><th>Plan</th><th>Service</th><th>Tenure</th><th>Monthly</th><th>Churn</th><th>Risk</th></tr>
 ${rows.slice(0,10).map(r=>`<tr><td>${esc(r.customerID||'—')}</td><td>${esc(r.Contract)}</td><td>${esc(r.InternetService)}</td><td>${esc(r.tenure)}</td><td>${fmt(+r.MonthlyCharges||0)}</td><td>${esc(r.Churn||'')}</td><td><span class="pill ${r.risk}">${r.risk}</span></td></tr>`).join('')}</table></div>`:''}
 <div class="card"><h3>Current dataset</h3><p><b>${esc(datasetName)}</b> · ${fmt(rows.length)} customers. Column mapping in use:</p>
-<table><tr><th>RetainIQ field</th><th>Your column</th></tr>${Object.entries(mapping).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${esc(v||'— not found —')}</td></tr>`).join('')}</table></div>`;
+<table><tr><th>RetainAI field</th><th>Your column</th></tr>${Object.entries(mapping).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${esc(v||'— not found —')}</td></tr>`).join('')}</table></div>`;
 const drop=$('drop'),file=$('file');drop.onclick=()=>file.click();
 drop.ondragover=e=>{e.preventDefault();drop.classList.add('drag')};drop.ondragleave=()=>drop.classList.remove('drag');
 drop.ondrop=e=>{e.preventDefault();drop.classList.remove('drag');handleFile(e.dataTransfer.files[0])};
@@ -290,11 +290,11 @@ function download(name,text,type='text/csv'){const a=document.createElement('a')
 function csvCell(v){v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
 function exportScored(){const head=['customerID','Contract','InternetService','PaymentMethod','tenure','MonthlyCharges','Churn','churn_probability','risk_band','top_reasons'];
 const lines=[head.join(',')].concat(filtered().map(r=>[r.customerID,r.Contract,r.InternetService,r.PaymentMethod,r.tenure,r.MonthlyCharges,r.Churn,r.prob.toFixed(4),r.risk,r.reasons.join('; ')].map(csvCell).join(',')));
-download('retainiq-scored-customers.csv',lines.join('\n'));toast('Scored customer CSV downloaded.')}
+download('retainai-scored-customers.csv',lines.join('\n'));toast('Scored customer CSV downloaded.')}
 function downloadCleaned(){const cols=['customerID','Contract','InternetService','PaymentMethod','TechSupport','OnlineSecurity','tenure','MonthlyCharges','Churn','SeniorCitizen','PaperlessBilling'];
-download('retainiq-cleaned-dataset.csv',[cols.join(',')].concat(rows.map(r=>cols.map(c=>csvCell(r[c])).join(','))).join('\n'));toast('Cleaned dataset downloaded.')}
+download('retainai-cleaned-dataset.csv',[cols.join(',')].concat(rows.map(r=>cols.map(c=>csvCell(r[c])).join(','))).join('\n'));toast('Cleaned dataset downloaded.')}
 function downloadSample(){const head=DEMO.cols.join(',');const lines=DEMO.rows.slice(0,20).map(r=>r.map(csvCell).join(','));
-download('retainiq-sample.csv',[head].concat(lines).join('\n'))}
+download('retainai-sample.csv',[head].concat(lines).join('\n'))}
 function loadDemo(){const list=DEMO.rows.map(r=>Object.fromEntries(DEMO.cols.map((c,i)=>[c,r[i]])));
 alignment=null;allHeaders=DEMO.cols;industry='Telecom (auto-detected)';mapping=Object.fromEntries(Object.keys(SYN).map(k=>[k,DEMO.cols.includes(k)?k:null]));quality=null;
 trainModel(list);rows=enrich(list);datasetName='Demo — IBM Telco Customer Churn';filters={Contract:'All',InternetService:'All',tenureBand:'All',risk:'All'};render();toast('Demo data restored.')}

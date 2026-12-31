@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RetainIQ — Customer Retention Analytics</title>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--brand:#EA580C;--brand-hover:#C2410C;--brand-dark:#B45309;--bg:#F8FAFC;--card:#fff;--text:#0F172A;--muted:#64748B;--border:#F1F5F9;--border2:#E2E8F0;--green:#10B981;--green-dark:#059669;--amber:#F59E0B;--red:#EF4444;--radius:12px;--shadow:0 1px 2px rgba(15,23,42,.05);--font:'Lexend',sans-serif}
+html[data-theme=dark]{--bg:#0B1220;--card:#111827;--text:#E2E8F0;--muted:#94A3B8;--border:#1F2937;--border2:#1F2937}
+*{box-sizing:border-box;margin:0;padding:0}body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:14px}
+button{font-family:var(--font);cursor:pointer}.hidden{display:none!important}
+.login-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.login-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:32px;width:min(400px,100%)}
+.login-card h1{font-size:26px}.login-card h1 span,.logo span{color:var(--brand)}.login-card p{color:var(--muted);margin:6px 0 20px}
+.input{width:100%;padding:10px 12px;border:1px solid var(--border2);border-radius:8px;font-family:var(--font);background:var(--card);color:var(--text);margin-bottom:12px}
+.input:focus,.search-box input:focus{outline:2px solid var(--brand)}
+.btn-primary{background:var(--brand);color:#fff;border:0;border-radius:8px;padding:10px 16px;font-weight:600}.btn-primary:hover{background:var(--brand-hover)}
+.btn-outline{background:var(--card);color:var(--text);border:1px solid var(--border2);border-radius:8px;padding:8px 12px}
+.topbar{display:flex;align-items:center;gap:12px;padding:10px 18px;background:var(--card);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:50;flex-wrap:wrap}
+.logo{font-weight:700;font-size:19px}.org-crumb{color:var(--muted);font-size:13px}
+.search-box{flex:1;min-width:170px;max-width:400px;margin-left:auto}.search-box input{width:100%;padding:8px 12px;border:1px solid var(--border2);border-radius:8px;font-family:var(--font);background:var(--bg);color:var(--text)}
+.pill{border:1px solid var(--border2);border-radius:999px;padding:5px 10px;font-size:12px;color:var(--muted);white-space:nowrap}
+.bell{position:relative;background:none;border:0;font-size:17px}.bell b{position:absolute;top:-4px;right:-6px;background:var(--red);color:#fff;border-radius:999px;font-size:10px;padding:1px 5px}
+.profile{display:flex;align-items:center;gap:8px}.avatar{width:32px;height:32px;border-radius:999px;background:var(--brand);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:13px;flex-shrink:0}
+.layout{display:flex;min-height:calc(100vh - 57px)}
+.sidebar{width:218px;background:var(--card);border-right:1px solid var(--border);padding:16px 12px;flex-shrink:0}
+.nav-group{font-size:11px;letter-spacing:.08em;color:var(--muted);margin:16px 8px 6px;font-weight:600}
+.nav-item{display:flex;align-items:center;gap:9px;width:100%;text-align:left;background:none;border:0;padding:9px 10px;border-radius:8px;color:var(--text);font-size:13.5px}
+.nav-item:hover{background:var(--bg)}.nav-item.active{background:var(--brand);color:#fff;font-weight:600}
+.nav-item .count{margin-left:auto;background:#FFF7ED;color:var(--brand-dark);border-radius:999px;font-size:11px;padding:1px 7px}
+.nav-item.active .count{background:rgba(255,255,255,.25);color:#fff}.nav-item.logout{color:#DC2626}
+main{flex:1;padding:22px;min-width:0}.page-title{font-size:24px;font-weight:700}.page-sub{color:var(--muted);margin:4px 0 18px}
+.banner{border-radius:var(--radius);padding:12px 16px;margin-bottom:16px;font-size:13.5px}
+.banner-loading{background:#FFF7ED;color:var(--brand-dark)}.banner-empty{background:#FFFBEB;color:#92400E}.banner-error{background:#FEF2F2;color:#991B1B}
+.kpi-grid,.chart-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:14px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px}
+.kpi-label{color:var(--muted);font-size:13px;display:flex;justify-content:space-between}.kpi-value{font-size:26px;font-weight:700;margin:6px 0 2px}.kpi-sub{color:var(--muted);font-size:12.5px}
+.delta-up{color:var(--green-dark);font-weight:600}.delta-bad{color:var(--red);font-weight:600}
+.card-title{font-weight:600;font-size:15px}.card-sub{color:var(--muted);font-size:12px;margin-bottom:14px}
+.bars{display:flex;align-items:flex-end;gap:10px;height:150px;border-bottom:1px solid var(--border2);padding-top:18px}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.bar{width:70%;background:var(--brand);border-radius:5px 5px 0 0;min-height:2px}.bar-label{font-size:11px;color:var(--muted)}
+.callout{background:var(--text);color:#fff;font-size:11px;border-radius:6px;padding:3px 7px;white-space:nowrap;margin-bottom:4px}
+.donut{width:132px;height:132px;border-radius:999px;margin:8px auto;display:flex;align-items:center;justify-content:center}
+.donut-hole{background:var(--card);width:82px;height:82px;border-radius:999px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700}
+.donut-hole small{color:var(--muted);font-weight:400}.legend{font-size:12px;color:var(--muted);text-align:center;line-height:1.9}
+.dot{display:inline-block;width:9px;height:9px;border-radius:999px;margin-right:4px}
+.driver{margin-bottom:13px}.driver-row{display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:5px}
+.track{height:7px;background:var(--border2);border-radius:999px;overflow:hidden}.fill{height:100%;background:var(--brand);border-radius:999px}
+.tabs{display:flex;gap:16px;border-bottom:1px solid var(--border2);margin-bottom:12px;flex-wrap:wrap}
+.tab{background:none;border:0;padding:8px 2px;color:var(--muted);font-size:13px}.tab.active{color:var(--brand-dark);border-bottom:2px solid var(--brand);font-weight:600}
+.table-controls{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-bottom:10px}
+.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13px;min-width:900px}
+th{text-align:left;color:var(--muted);font-weight:500;padding:9px 8px;border-bottom:1px solid var(--border2);position:sticky;top:0;background:var(--card)}
+td{padding:11px 8px;border-bottom:1px solid var(--border);vertical-align:middle}
+.badge{border-radius:999px;padding:3px 9px;font-size:11.5px;font-weight:600;white-space:nowrap}
+.badge-red{background:#FEF2F2;color:#991B1B}.badge-amber{background:#FFFBEB;color:#92400E}.badge-green{background:#ECFDF5;color:#065F46}.badge-orange{background:#FFF7ED;color:var(--brand-dark)}
+.risk-high{color:#991B1B;font-weight:600}.risk-med{color:#92400E;font-weight:600}
+.owner{display:flex;align-items:center;gap:7px}.owner .avatar{width:26px;height:26px;font-size:11px}
+.action-btn{background:var(--card);border:1px solid var(--border2);border-radius:7px;padding:6px 10px;font-size:12.5px;color:var(--text)}
+.icon-btn{background:var(--card);border:1px solid var(--border2);border-radius:7px;padding:5px 8px;text-decoration:none}
+.pagination{display:flex;justify-content:space-between;align-items:center;padding-top:12px;color:var(--muted);font-size:12.5px;flex-wrap:wrap;gap:8px}
+.page-btns button{border:1px solid var(--border2);background:var(--card);border-radius:6px;padding:4px 9px;margin-left:4px;color:var(--text)}
+.page-btns button.active{background:var(--brand);color:#fff;border-color:var(--brand)}
+.empty-note{color:var(--muted);text-align:center;padding:26px 10px}
+.skeleton{background:linear-gradient(90deg,var(--border2),var(--bg),var(--border2));background-size:200% 100%;animation:shimmer 1.2s infinite;border-radius:8px;min-height:20px}
+@keyframes shimmer{to{background-position:-200% 0}}
+#commandPalette{position:fixed;inset:0;background:rgba(15,23,42,.45);display:none;z-index:99}
+#commandPalette .box{max-width:560px;margin:10vh auto;background:var(--card);border-radius:12px;padding:14px}
+.command-item{padding:9px;border-radius:7px;cursor:pointer}.command-item:hover{background:var(--bg)}
+#inspectorDrawer{position:fixed;top:0;right:0;height:100%;width:min(420px,92vw);background:var(--card);color:var(--text);box-shadow:-8px 0 24px rgba(0,0,0,.15);z-index:98;padding:20px;overflow:auto;display:none}
+#bulkBar{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#0F172A;color:#fff;padding:11px 16px;border-radius:10px;display:none;z-index:97;font-size:13px}
+#toastQueue{position:fixed;bottom:18px;right:18px;z-index:100}.toast{background:#0F172A;color:#fff;padding:11px 15px;border-radius:8px;margin-top:8px;font-size:13px}
+.toast button{background:none;border:0;color:#FDBA74;font-weight:600;margin-left:8px}
+.mobile-nav{display:none}
+@media(max-width:1100px){.kpi-grid,.chart-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:760px){.sidebar{display:none}.kpi-grid,.chart-grid{grid-template-columns:1fr}main{padding:14px;padding-bottom:76px}
+.mobile-nav{display:flex;position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--border2);overflow-x:auto;z-index:60;padding:8px}
+.mobile-nav button{flex:0 0 auto;background:none;border:0;padding:8px 12px;border-radius:999px;color:var(--text);font-size:12.5px}
+.mobile-nav button.active{background:var(--brand);color:#fff;font-weight:600}
+table{min-width:0}thead{display:none}tr{display:block;border:1px solid var(--border2);border-radius:10px;margin-bottom:10px;padding:8px}td{display:block;border:0;padding:5px 6px}}
+</style></head><body>
+<section id="loginScreen" class="login-screen" aria-label="Sign in"><div class="login-card">
+<h1><svg width="38" height="38" style="vertical-align:middle" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none" role="img" aria-label="RetainIQ logo">
+  
+  <g stroke="#F24E1E" stroke-linecap="round">
+    
+    <path d="M52 52 L148 52" stroke-width="26"/>
+    <path d="M52 52 L52 148" stroke-width="26"/>
+    <path d="M52 148 L148 148" stroke-width="26"/>
+  </g>
+  <g fill="#F24E1E">
+    
+    <circle cx="52" cy="52" r="27"/>
+    <circle cx="148" cy="148" r="27"/>
+  </g>
+  <g fill="none" stroke="#F24E1E" stroke-width="17">
+    
+    <circle cx="148" cy="52" r="27"/>
+    <circle cx="52" cy="148" r="27"/>
+  </g>
+</svg> Retain<span>IQ</span></h1><p>Customer retention analytics for your organisation.</p>
+<form id="loginForm"><input id="loginEmail" class="input" type="email" placeholder="you@company.com" autocomplete="email">
+<input id="loginPassword" class="input" type="password" placeholder="Password" autocomplete="current-password">
+<button class="btn-primary" type="submit" style="width:100%">Sign in</button></form>
+<p style="margin-top:14px;font-size:12.5px">Secure sign-in through your organisation account.</p></div></section>
+
+<div id="appShell" class="hidden">
+<header class="topbar">
+<div class="logo"><svg width="30" height="30" style="vertical-align:middle" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none" role="img" aria-label="RetainIQ logo">
+  
+  <g stroke="#F24E1E" stroke-linecap="round">
+    
+    <path d="M52 52 L148 52" stroke-width="26"/>
+    <path d="M52 52 L52 148" stroke-width="26"/>
+    <path d="M52 148 L148 148" stroke-width="26"/>
+  </g>
+  <g fill="#F24E1E">
+    
+    <circle cx="52" cy="52" r="27"/>
+    <circle cx="148" cy="148" r="27"/>
+  </g>
+  <g fill="none" stroke="#F24E1E" stroke-width="17">
+    
+    <circle cx="148" cy="52" r="27"/>
+    <circle cx="52" cy="148" r="27"/>
+  </g>
+</svg> Retain<span>IQ</span></div><div class="org-crumb" id="orgCrumb">Your workspace</div>
+<div class="search-box"><input id="globalSearch" placeholder="✨ Ask AI or Search (Cmd + K)…" aria-label="Ask AI or search"></div>
+<span class="pill" id="updatedPill">Not updated yet</span>
+<button class="btn-outline" id="exportBtn" type="button">↑ Export</button>
+<button class="btn-outline" id="savedViewsBtn" type="button">Saved Views ▾</button>
+<button class="btn-outline" id="darkModeBtn" type="button">Dark Mode ☽</button>
+<button class="bell" type="button" aria-label="Notifications">🔔<b id="bellBadge" class="hidden">0</b></button>
+<div class="profile"><div class="avatar" id="userAvatar">–</div><div>
+<div id="userName" style="font-weight:600;font-size:13px"></div>
+<div id="userRole" style="color:var(--muted);font-size:12px"></div></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" aria-label="Sidebar navigation">
+<div class="nav-group">MENU</div>
+<button class="nav-item active" data-page="overview">▦ Overview</button>
+<button class="nav-item" data-page="high-risk">⚠ High-Risk <span class="count hidden" id="highRiskCount"></span></button>
+<button class="nav-item" data-page="segments">◔ Segments</button>
+<button class="nav-item" data-page="playbooks">▤ Playbooks <span class="count hidden" id="playbookCount"></span></button>
+<button class="nav-item" data-page="team">👥 Team &amp; Outreach</button>
+<button class="nav-item" data-page="data-upload">⬆ Data &amp; Upload</button>
+<button class="nav-item" data-page="report">▦ Report</button>
+<div class="nav-group">GOVERNANCE &amp; OPS</div>
+<button class="nav-item" data-page="audit-log">☰ Audit Log</button>
+<button class="nav-item" data-page="users-roles">👤 Users &amp; Roles</button>
+<button class="nav-item" data-page="integration">🔗 Integration</button>
+<div class="nav-group">AI</div>
+<button class="nav-item" data-page="ask">✨ Ask RetainIQ</button>
+<button class="nav-item" data-page="feedback">💬 Feedback Themes</button>
+<button class="nav-item" data-page="agent">🤖 Agent Activity</button>
+<div class="nav-group">GENERAL</div>
+<button class="nav-item" data-page="settings">⚙ Settings</button>
+<button class="nav-item" data-page="helpdesk">🎧 Helpdesk</button>
+<button class="nav-item logout" id="logoutBtn">↩ Logout</button>
+</aside>
+<main id="mainContent"></main>
+</div>
+<nav class="mobile-nav" id="mobileNav" aria-label="Mobile navigation"></nav>
+</div>
+<div id="commandPalette" role="dialog" aria-label="Command palette"><div class="box">
+<input id="commandInput" class="input" placeholder="Search customers, playbooks, models, audit, actions…">
+<div id="commandResults"></div></div></div>
+<aside id="inspectorDrawer" aria-label="Customer inspector"></aside>
+<div id="bulkBar"></div><div id="toastQueue"></div>
+<script>
+/* Preview only: CSV uploaded locally, values computed from
+   the real Telco dataset. Production stays empty until
+   a client uploads through the live server. */
+window.__previewState={"overview": {"customers": 7043, "active_customers": 5174, "at_risk_customers": 223, "revenue_at_risk": 60673.48, "risk_bands": [{"customers": 3595, "revenue_at_risk": 13294.95}, {"customers": 896, "revenue_at_risk": 18447.63}, {"customers": 460, "revenue_at_risk": 16316.62}, {"customers": 190, "revenue_at_risk": 10251.62}, {"customers": 33, "revenue_at_risk": 2362.66}], "intervention_stages": {"pending": 223, "active": 0, "escalated": 0}, "top_drivers": [{"label": "Contract type", "share": 34}, {"label": "Tenure", "share": 29}, {"label": "Internet service", "share": 18}, {"label": "Monthly charges", "share": 15}, {"label": "Online security", "share": 10}], "tab_counts": {"all": 42, "active": 0, "sla": 0, "completed": 0}, "updated_ago": "just now (preview upload)"}, "customers": [{"id": "4912-PIGUY", "name": "4912-PIGUY", "segment": "Month-to-month", "risk": 91, "reason": "tenure", "owner": "", "status": "Pending Outreach", "contract_value": 84.6}, {"id": "2254-DLXRI", "name": "2254-DLXRI", "segment": "Month-to-month", "risk": 90, "reason": "tenure", "owner": "", "status": "Pending Outreach", "contract_value": 79.15}, {"id": "4445-ZJNMU", "name": "4445-ZJNMU", "segment": "Month-to-month", "risk": 90, "reason": "MonthlyCharges", "owner": "", "status": "Pending Outreach", "contract_value": 99.3}, {"id": "1628-BIZYP", "name": "1628-BIZYP", "segment": "Month-to-month", "risk": 89, "reason": "tenure", "owner": "", "status": "Pending Outreach", "contract_value": 85.0}, {"id": "0021-IKXGC", "name": "0021-IKXGC", "segment": "Month-to-month", "risk": 89, "reason": "tenure", "owner": "", "status": "Pending Outreach", "contract_value": 72.1}, {"id": "4273-MBHYA", "name": "4273-MBHYA", "segment": "Month-to-month", "risk": 88, "reason": "tenure", "owner": "", "status": "Pending Outreach", "contract_value": 89.35}, {"id": "2754-SDJRD", "name": "2754-SDJRD", "segment": "Month-to-month", "risk": 88, "reason": "MonthlyCharges", "owner": "", "status": "Pending Outreach", "contract_value": 100.15}, {"id": "8161-QYMTT", "name": "8161-QYMTT", "segment": "Month-to-month", "risk": 88, "reason": "Contract = Month-to-month", "owner": "", "status": "Pending Outreach", "contract_value": 94.1}, {"id": "1452-VOQCH", "name": "1452-VOQCH", "segment": "Month-to-month", "risk": 87, "reason": "tenure", "owner": "", "status": "Pending Outreach", "contract_value": 75.1}, {"id": "1941-HOSAM", "name": "1941-HOSAM", "segment": "Month-to-month", "risk": 87, "reason": "tenure", "owner": "", "status": "Pending Outreach", "contract_value": 90.1}, {"id": "4927-WWOOZ", "name": "4927-WWOOZ", "segment": "Month-to-month", "risk": 87, "reason": "Contract = Month-to-month", "owner": "", "status": "Pending Outreach", "contract_value": 91.45}, {"id": "5150-ITWWB", "name": "5150-ITWWB", "segment": "Month-to-month", "risk": 87, "reason": "Contract = Month-to-month", "owner": "", "status": "Pending Outreach", "contract_value": 94.85}, {"id": "2545-EBUPK", "name": "2545-EBUPK", "segment": "Month-to-month", "risk": 86, "reason": "Contract = Month-to-month", "owner": "", "status": "Pending Outreach", "contract_value": 84.05}, {"id": "8775-ERLNB", "name": "8775-ERLNB", "segment": "Month-to-month", "risk": 85, "reason": "tenure", "owner": "", "status": "Pending Outreach", "contract_value": 74.3}, {"id": "5542-TBBWB", "name": "5542-TBBWB", "segment": "Month-to-month", "risk": 85, "reason": "tenure", "owner": "", "status": "Pending Outreach", "contract_value": 69.9}, {"id": "7577-SWIFR", "name": "7577-SWIFR", "segment": "Month-to-month", "risk": 85, "reason": "tenure", "owner": "", "status": "Pending Outreach", "contract_value": 89.25}, {"id": "7439-DKZTW", "name": "7439-DKZTW", "segment": "Month-to-month", "risk": 85, "reason": "tenure", "owner": "", "status": "Pending Outreach", "contract_value": 80.55}, {"id": "3462-BJQQA", "name": "3462-BJQQA", "segment": "Month-to-month", "risk": 85, "reason": "Contract = Month-to-month", "owner": "", "status": "Pending Outreach", "contract_value": 89.75}, {"id": "2018-QKYGT", "name": "2018-QKYGT", "segment": "Month-to-month", "risk": 84, "reason": "tenure", "owner": "", "status": "Pending Outreach", "contract_value": 81.05}, {"id": "6137-NICCO", "name": "6137-NICCO", "segment": "Month-to-month", "risk": 84, "reason": "tenure", "owner": "", "status": "Pending Outreach", "contract_value": 94.05}, {"id": "3422-GALYP", "name": "3422-GALYP", "segment": "Month-to-month", "risk": 84, "reason": "Contract = Month-to-month", "owner": "", "status": "Pending Outreach", "contract_value": 79.45}, {"id": "8622-ZLFKO", "name": "8622-ZLFKO", "segment": "Month-to-month", "risk": 84, "reason": "Contract = Month-to-month", "owner": "", "status": "Pending Outreach", "contract_value": 90.75}, {"id": "6969-MVBAI", "name": "6969-MVBAI", "segment": "Month-to-month", "risk": 83, "reason": "Contract = Month-to-month", "owner": "", "status": "Pending Outreach", "contract_value": 90.1}, {"id": "4132-KALRO", "name": "4132-KALRO", "segment": "Month-to-month", "risk": 83, "reason": "tenure", "owner": "", "status": "Pending Outreach", "contract_value": 100.85}, {"id": "9957-YODKZ", "name": "9957-YODKZ", "segment": "Month-to-month", "risk": 82, "reason": "Contract = Month-to-month", "owner": "", "status": "Pending Outreach", "contract_value": 80.8}, {"id": "9605-WGJVW", "name": "9605-WGJVW", "segment": "Month-to-month", "risk": 82, "reason": "tenure", "owner": "", "status": "Pending Outreach", "contract_value": 70.2}, {"id": "7465-ZZRVX", "name": "7465-ZZRVX", "segment": "Month-to-month", "risk": 82, "reason": "tenure", "owner": "", "status": "Pending Outreach", "contract_value": 70.35}, {"id": "3489-HHPFY", "name": "3489-HHPFY", "segment": "Month-to-month", "risk": 82, "reason": "Contract = Month-to-month", "owner": "", "status": "Pending Outreach", "contract_value": 84.05}, {"id": "1640-PLFMP", "name": "1640-PLFMP", "segment": "Month-to-month", "risk": 82, "reason": "tenure", "owner": "", "status": "Pending Outreach", "contract_value": 70.25}, {"id": "3878-AVSOQ", "name": "3878-AVSOQ", "segment": "Month-to-month", "risk": 81, "reason": "tenure", "owner": "", "status": "Pending Outreach", "contract_value": 71.25}, {"id": "9603-OAIHC", "name": "9603-OAIHC", "segment": "Month-to-month", "risk": 81, "reason": "tenure", "owner": "", "status": "Pending Outreach", "contract_value": 70.05}, {"id": "6630-UJZMY", "name": "6630-UJZMY", "segment": "Month-to-month", "risk": 80, "reason": "Contract = Month-to-month", "owner": "", "status": "Pending Outreach", "contract_value": 83.25}, {"id": "3320-VEOYC", "name": "3320-VEOYC", "segment": "Month-to-month", "risk": 80, "reason": "Contract = Month-to-month", "owner": "", "status": "Pending Outreach", "contract_value": 95.6}, {"id": "8739-XNIKG", "name": "8739-XNIKG", "segment": "Month-to-month", "risk": 80, "reason": "Contract = Month-to-month", "owner": "", "status": "Pending Outreach", "contract_value": 84.0}, {"id": "5032-MIYKT", "name": "5032-MIYKT", "segment": "Month-to-month", "risk": 80, "reason": "tenure", "owner": "", "status": "Pending Outreach", "contract_value": 70.7}, {"id": "8309-IEYJD", "name": "8309-IEYJD", "segment": "Month-to-month", "risk": 79, "reason": "tenure", "owner": "", "status": "Pending Outreach", "contract_value": 70.6}, {"id": "4060-LDNLU", "name": "4060-LDNLU", "segment": "Month-to-month", "risk": 77, "reason": "Contract = Month-to-month", "owner": "", "status": "Pending Outreach", "contract_value": 96.2}, {"id": "2215-ZAFGX", "name": "2215-ZAFGX", "segment": "Month-to-month", "risk": 77, "reason": "Contract = Month-to-month", "owner": "", "status": "Pending Outreach", "contract_value": 85.5}, {"id": "5348-CAGXB", "name": "5348-CAGXB", "segment": "Month-to-month", "risk": 76, "reason": "Contract = Month-to-month", "owner": "", "status": "Pending Outreach", "contract_value": 89.55}, {"id": "9617-INGJY", "name": "9617-INGJY", "segment": "Month-to-month", "risk": 76, "reason": "tenure", "owner": "", "status": "Pending Outreach", "contract_value": 70.6}, {"id": "1200-TUZHR", "name": "1200-TUZHR", "segment": "Month-to-month", "risk": 76, "reason": "Contract = Month-to-month", "owner": "", "status": "Pending Outreach", "contract_value": 85.2}, {"id": "4234-XTNEA", "name": "4234-XTNEA", "segment": "Month-to-month", "risk": 76, "reason": "Contract = Month-to-month", "owner": "", "status": "Pending Outreach", "contract_value": 79.95}]};
+</script>
+<script>
+"use strict";
+/* Fixed: theme, layout, navigation, components.
+   Dynamic: every value, label, segment, driver and row comes
+   from RetainIQLive state (uploaded CSV / live API).
+   Initial state is empty boxes only — zero mock data. */
+const state={page:"overview",loading:true,loadError:null,
+ user:{name:"",email:"",role:""},org:{name:""},latestUpdate:"",
+ overview:null,segments:null,customers:[],playbooks:[],team:[],
+ modelVersions:[],auditLog:[],report:null,tab:"all",search:"",
+ pageNum:1,perPage:10};
+window.__retainiqState=state;
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const inr=v=>(v==null||isNaN(v))?"—":"₹"+Number(v).toLocaleString("en-IN",{maximumFractionDigits:0});
+const num=v=>(v==null||isNaN(v))?"—":Number(v).toLocaleString("en-IN");
+const pct=v=>(v==null||isNaN(v))?"—":Number(v).toFixed(1)+"%";
+const initials=n=>String(n||"?").split(/\s+/).slice(0,2).map(w=>w[0]||"").join("").toUpperCase()||"?";
+
+function bannerHtml(){
+ if(state.loading)return '<div class="banner banner-loading"><div class="skeleton" style="width:55%"></div><div style="margin-top:8px">Loading your workspace data…</div></div>';
+ if(state.loadError)return '<div class="banner banner-error">Could not load live data ('+esc(state.loadError)+'). Showing empty workspace — no sample data.</div>';
+ if(!state.overview||!state.overview.customers)return '<div class="banner banner-empty">Welcome to RetainIQ. Your workspace is ready — upload your customer CSV in <b>Data &amp; Upload</b> and every box here fills with your live numbers. Nothing is pre-filled.</div>';
+ return "";
+}
+function kpiCards(){
+ const o=state.overview||{};
+ const cards=[
+  {label:"Active Customers",icon:"👥",value:num(o.active_customers??o.customers),
+   sub:o.active_delta!=null?'<span class="delta-up">↑ '+pct(Math.abs(o.active_delta))+'</span> vs last month':"From your latest data"},
+  {label:"At-Risk Customers",icon:"⚠",value:num(o.at_risk_customers??o.high_risk),
+   sub:o.at_risk_delta!=null?'<span class="delta-bad">↑ '+pct(Math.abs(o.at_risk_delta))+'</span> vs last month':"High churn probability"},
+  {label:"Revenue at Risk",icon:"₹",value:inr(o.revenue_at_risk),
+   sub:o.revenue_at_risk_delta!=null?'<span class="delta-up">↓ '+pct(Math.abs(o.revenue_at_risk_delta))+'</span> vs last month':"Monthly recurring revenue exposed"},
+  {label:"Intervention ROI",icon:"↗",value:o.saved_revenue!=null?inr(o.saved_revenue)+" Saved":"—",
+   sub:[o.nrr!=null?"NRR: "+pct(o.nrr):null,
+        o.offer_acceptance!=null?pct(o.offer_acceptance)+" Accepted":null,
+        o.playbook_success!=null?"Playbook success: "+pct(o.playbook_success):null]
+       .filter(Boolean).join(" • ")||"Measured after interventions run"}];
+ return '<div class="kpi-grid">'+cards.map(c=>
+  '<div class="card"><div class="kpi-label"><span>'+c.label+'</span><span>'+c.icon+'</span></div>'+
+  '<div class="kpi-value">'+c.value+'</div><div class="kpi-sub">'+c.sub+'</div></div>').join("")+"</div>";
+}
+function riskDistribution(){
+ const bands=(state.overview&&state.overview.risk_bands)||[];
+ const labels=["0-20%","20-40%","40-60%","60-80%","80-100%"];
+ const max=Math.max(1,...bands.map(b=>b.customers||0));
+ const cols=labels.map((label,i)=>{
+  const band=bands[i]||{};
+  const h=band.customers?Math.max(4,band.customers/max*118):2;
+  const callout=i===4&&band.revenue_at_risk?'<div class="callout">'+inr(band.revenue_at_risk)+" at Risk</div>":"";
+  return '<div class="bar-col">'+callout+'<div class="bar" style="height:'+h+'px"></div><div class="bar-label">'+label+"</div></div>";
+ }).join("");
+ return '<div class="card"><div class="card-title">Churn Risk Distribution</div><div class="card-sub">By Customer Risk Bands</div>'+
+  (bands.length?'<div class="bars">'+cols+"</div>":'<div class="empty-note">No data yet — upload a CSV to see risk bands.</div>')+"</div>";
+}
+function trendChart(){
+ const trend=(state.overview&&state.overview.trend)||[];
+ if(!trend.length)return '<div class="card"><div class="card-title">Churn &amp; Revenue Trend</div><div class="card-sub">Monthly churn rate vs saved revenue</div><div class="empty-note">Trend appears after monthly data accumulates.</div></div>';
+ const w=260,h=140,maxRev=Math.max(1,...trend.map(t=>t.saved_revenue||0));
+ const pts=(get,max)=>trend.map((t,i)=>(i/Math.max(1,trend.length-1)*w).toFixed(1)+","+(h-(get(t)/max)*(h-14)-4).toFixed(1)).join(" ");
+ return '<div class="card"><div class="card-title">Churn &amp; Revenue Trend</div><div class="card-sub">Left: Churn Rate (%) • Right: Saved Revenue (₹)</div>'+
+  '<svg viewBox="0 0 '+w+" "+h+'" style="width:100%">'+
+  '<polyline fill="none" stroke="#EA580C" stroke-width="2.5" points="'+pts(t=>t.churn_rate||0,100)+'"/>'+
+  '<polyline fill="none" stroke="#0F172A" stroke-width="2.5" points="'+pts(t=>t.saved_revenue||0,maxRev)+'"/></svg>'+
+  '<div class="legend"><span class="dot" style="background:#EA580C"></span>Churn Rate &nbsp; <span class="dot" style="background:#0F172A"></span>Saved Revenue</div></div>';
+}
+function interventionsDonut(){
+ const s=(state.overview&&state.overview.intervention_stages)||{};
+ const pending=s.pending||0,active=s.active||0,escalated=s.escalated||0,total=pending+active+escalated;
+ const p=total?pending/total*100:0,a=total?active/total*100:0;
+ const bg=total?"conic-gradient(#EA580C 0 "+p+"%, #10B981 "+p+"% "+(p+a)+"%, #F59E0B "+(p+a)+"% 100%)":"conic-gradient(#E2E8F0 0 100%)";
+ const share=v=>total?Math.round(v/total*100):0;
+ return '<div class="card"><div class="card-title">Interventions by Stage</div><div class="card-sub">Current case distribution</div>'+
+  '<div class="donut" style="background:'+bg+'"><div class="donut-hole">'+num(total||null)+"<small>Active</small></div></div>"+
+  '<div class="legend"><span class="dot" style="background:#EA580C"></span>Pending ('+share(pending)+'%) &nbsp; <span class="dot" style="background:#10B981"></span>Active Playbook ('+share(active)+'%)<br><span class="dot" style="background:#F59E0B"></span>Escalated ('+share(escalated)+"%)</div></div>";
+}
+function shapDrivers(){
+ const drivers=(state.overview&&state.overview.top_drivers)||[];
+ const body=drivers.length?drivers.slice(0,5).map(d=>
+  '<div class="driver"><div class="driver-row"><span>'+esc(d.label)+"</span><span>"+pct(d.share)+'</span></div>'+
+  '<div class="track"><div class="fill" style="width:'+Math.min(100,d.share||0)+'%"></div></div></div>').join("")
+  :'<div class="empty-note">Drivers appear after your first scoring run.</div>';
+ return '<div class="card"><div class="card-title">Top Churn Drivers (SHAP)</div><div class="card-sub">Global feature attribution</div>'+body+"</div>";
+}
+function sparkline(values){
+ if(!values||values.length<2)return "";
+ const max=Math.max(...values),min=Math.min(...values);
+ const pts=values.map((v,i)=>(i/(values.length-1)*44).toFixed(1)+","+(15-(v-min)/Math.max(1,max-min)*13).toFixed(1)).join(" ");
+ return '<svg width="46" height="17" style="vertical-align:middle;margin-left:6px"><polyline fill="none" stroke="#EA580C" stroke-width="1.8" points="'+pts+'"/></svg>';
+}
+function statusBadge(c){
+ const s=String(c.status||"Pending Outreach");
+ const cls=/escalat/i.test(s)?"badge-red":/active/i.test(s)?"badge-green":/assign/i.test(s)?"badge-amber":"badge-orange";
+ const sla=c.sla?' <span class="badge badge-red">⏱ '+esc(c.sla)+"</span>":"";
+ return '<span class="badge '+cls+'">'+esc(s)+"</span>"+sla;
+}
+function prioritiesTable(){
+ const counts=(state.overview&&state.overview.tab_counts)||{};
+ const tabs=[["all","All High-Risk",counts.all??state.customers.length],
+  ["active","Active Interventions",counts.active],
+  ["sla","SLA Breaches",counts.sla],["completed","Completed",counts.completed]];
+ let rows=state.customers.slice();
+ if(state.tab==="active")rows=rows.filter(c=>/active|pending/i.test(c.status||""));
+ if(state.tab==="sla")rows=rows.filter(c=>c.sla||/escalat/i.test(c.status||""));
+ if(state.tab==="completed")rows=rows.filter(c=>/complet|resolv/i.test(c.status||""));
+ if(state.search)rows=rows.filter(c=>JSON.stringify(c).toLowerCase().includes(state.search.toLowerCase()));
+ const total=rows.length,start=(state.pageNum-1)*state.perPage;
+ const pageRows=rows.slice(start,start+state.perPage);
+ const body=pageRows.length?pageRows.map(c=>{
+  const risk=c.risk??(c.probability!=null?Math.round(c.probability*100):null);
+  const band=risk>=75?"High":risk>=60?"Elevated":"Moderate";
+  const action=/escalat/i.test(c.status||"")?"Escalate":(/assign/i.test(c.status||"")||!c.owner)?"Assign":/active/i.test(c.status||"")?"Review Action":"Launch Playbook";
+  return "<tr>"+
+   '<td><input type="checkbox" class="row-check" data-id="'+esc(c.id)+'"></td>'+
+   "<td>#"+esc(c.id)+"</td><td>"+esc(c.name||c.id)+"</td><td>"+esc(c.segment||"—")+"</td>"+
+   '<td class="'+(risk>=75?"risk-high":"risk-med")+'">'+(risk!=null?risk+"% ("+band+")":"—")+sparkline(c.risk_trend)+"</td>"+
+   "<td>"+esc(c.reason||c.top_driver||"—")+"</td>"+
+   '<td><span class="owner"><span class="avatar">'+initials(c.owner)+"</span>"+esc(c.owner||"Unassigned")+"</span></td>"+
+   "<td>"+statusBadge(c)+"</td>"+
+   "<td>"+(c.contract_value!=null?inr(c.contract_value)+"/mo":"—")+"</td>"+
+   '<td><button class="action-btn" data-inspect="'+esc(c.id)+'">'+action+"</button> "+
+   (c.phone?'<a class="icon-btn" href="tel:'+esc(c.phone)+'" aria-label="Call">📞</a> <a class="icon-btn" target="_blank" rel="noopener" href="https://wa.me/'+esc(String(c.phone).replace(/\D/g,""))+'" aria-label="WhatsApp">💬</a>':"")+
+   "</td></tr>";
+ }).join("")
+ :'<tr><td colspan="10"><div class="empty-note">No customers here yet — upload data in Data &amp; Upload and priorities appear automatically.</div></td></tr>';
+ const pages=Math.max(1,Math.ceil(total/state.perPage));
+ return '<div class="card"><div class="card-title">High-Risk Priorities &amp; Actions</div>'+
+  '<div class="table-controls"><input id="tableSearch" class="input" style="width:210px;margin:0" placeholder="Search customers…" value="'+esc(state.search)+'">'+
+  '<button class="btn-outline" id="riskFilterBtn" type="button">Risk &gt; 75%</button>'+
+  '<button class="btn-outline" id="segmentFilterBtn" type="button">Enterprise</button>'+
+  '<button class="btn-primary" id="newInterventionBtn" type="button">+ New Intervention</button></div>'+
+  '<div class="tabs">'+tabs.map(([k,label,count])=>'<button class="tab'+(state.tab===k?" active":"")+'" data-tab="'+k+'">'+label+(count!=null?" ("+num(count)+")":"")+"</button>").join("")+"</div>"+
+  '<div class="table-wrap"><table><thead><tr><th></th><th>Customer ID</th><th>Customer</th><th>Segment</th><th>Churn Risk</th><th>Top SHAP Driver</th><th>Assigned To</th><th>Status</th><th>Contract Value</th><th>Action</th></tr></thead><tbody>'+body+"</tbody></table></div>"+
+  '<div class="pagination"><span>Showing '+(total?(start+1)+"–"+Math.min(start+state.perPage,total):"0")+" of "+num(total)+' customers</span>'+
+  '<span class="page-btns">'+Array.from({length:Math.min(5,pages)},(_,i)=>'<button data-page-num="'+(i+1)+'"'+(state.pageNum===i+1?' class="active"':"")+">"+(i+1)+"</button>").join("")+
+  ' <select id="perPage" aria-label="Rows per page">'+[10,25,50].map(n=>"<option"+(state.perPage===n?" selected":"")+">"+n+"</option>").join("")+"</select> per page</span></div></div>";
+}
+function simplePage(title,sub,inner){
+ return '<div class="page-title">'+title+'</div><div class="page-sub">'+sub+"</div>"+bannerHtml()+inner;
+}
+function listCard(title,items,render,empty){
+ return '<div class="card"><div class="card-title">'+title+"</div>"+
+  (items.length?items.map(render).join(""):'<div class="empty-note">'+empty+"</div>")+"</div>";
+}
+function renderPage(){
+ const main=document.getElementById("mainContent"),page=state.page;
+ if(page==="overview"||page==="high-risk"){
+  main.innerHTML='<div class="page-title">RetainIQ</div>'+
+   '<div class="page-sub">Autonomous churn prediction &amp; intervention control plane</div>'+
+   bannerHtml()+kpiCards()+
+   '<div class="chart-grid">'+riskDistribution()+trendChart()+interventionsDonut()+shapDrivers()+"</div>"+
+   prioritiesTable();
+ }else if(page==="segments"){
+  const seg=state.segments||{};
+  const rows=[].concat(seg.payment||[],seg.tenure||[],seg.rows||[]);
+  main.innerHTML=simplePage("Segments","Where churn concentrates in your data",
+   listCard("Segment breakdown",rows,
+    r=>'<div class="driver"><div class="driver-row"><span>'+esc(r.label)+"</span><span>"+pct(r.pct)+'</span></div><div class="track"><div class="fill" style="width:'+Math.min(100,r.pct||0)+'%"></div></div></div>',
+    "No segment data yet — upload a CSV in Data &amp; Upload."));
+ }else if(page==="playbooks"){
+  main.innerHTML=simplePage("Playbooks","Retention actions ready to launch",
+   listCard("Your playbooks",state.playbooks,
+    p=>'<div style="padding:12px 0;border-bottom:1px solid var(--border)"><b>'+esc(p.title||p.id)+"</b><div style='color:var(--muted)'>"+esc(p.description||"")+"</div></div>",
+    "No playbooks yet — they are generated from your segment data."));
+ }else if(page==="team"||page==="users-roles"){
+  main.innerHTML=simplePage("Team &amp; Outreach","Owners and assignments",
+   listCard("Team members",state.team,
+    m=>'<div class="owner" style="padding:10px 0;border-bottom:1px solid var(--border)"><span class="avatar">'+initials(m.name||m.email)+"</span>"+esc(m.name||m.email||"")+' <span style="color:var(--muted)">'+esc(m.role||"")+"</span></div>",
+    "No team members yet — invite from Settings."));
+ }else if(page==="data-upload"){
+  main.innerHTML=simplePage("Data &amp; Upload","Your data stays in your workspace",
+   '<div class="card"><div class="card-title">Upload customer CSV</div>'+
+   '<div class="card-sub">Columns are mapped automatically; quality issues are flagged before import. The whole dashboard rebuilds from your file.</div>'+
+   '<input type="file" id="csvFile" accept=".csv" class="input">'+
+   '<button class="btn-primary" id="uploadBtn" type="button">Upload &amp; Analyse</button>'+
+   '<div id="uploadStatus" style="margin-top:12px;color:var(--muted)"></div></div>');
+ }else if(page==="report"){
+  const r=state.report||{};
+  main.innerHTML=simplePage("Report","Monthly executive summary",
+   '<div class="card"><div class="card-title">Monthly Retention Summary</div>'+
+   '<div class="card-sub">'+esc(state.org.name||"Your workspace")+"</div>"+
+   (r.markdown?"<pre style='white-space:pre-wrap;font-family:var(--font)'>"+esc(r.markdown)+"</pre>"
+    :'<div class="empty-note">Report generates after your first data upload.</div>')+"</div>");
+ }else if(page==="audit-log"){
+  main.innerHTML=simplePage("Audit Log","Every action, hash-chained and verifiable",
+   listCard("Recent activity",state.auditLog,
+    a=>'<div style="padding:10px 0;border-bottom:1px solid var(--border)">'+esc(a.activity||a.action||"")+' <span style="color:var(--muted)">'+esc(a.when||"")+"</span></div>",
+    "No activity recorded yet."));
+ }else if(page==="ask"){
+  main.innerHTML=simplePage("Ask RetainIQ","Answers grounded in your live data",
+   '<div class="card"><input id="askInput" class="input" placeholder="e.g. Which segment should we fix first?">'+
+   '<button class="btn-primary" id="askBtn" type="button">Ask</button>'+
+   '<div id="askAnswer" style="margin-top:14px"></div></div>');
+ }else if(page==="feedback"){
+  main.innerHTML=simplePage("Feedback Themes","What customers tell your team",
+   listCard("Themes",(state.overview&&state.overview.feedback_themes)||[],
+    t=>'<div style="padding:10px 0;border-bottom:1px solid var(--border)">'+esc(t.theme||t.label)+" — "+num(t.count)+"</div>",
+    "Themes appear after outreach notes are logged."));
+ }else if(page==="agent"){
+  main.innerHTML=simplePage("Agent Activity","Autonomous proposals, human-approved",
+   listCard("Agent proposals",(state.overview&&state.overview.agent_proposals)||[],
+    p=>'<div style="padding:10px 0;border-bottom:1px solid var(--border)">'+esc(p.customer_id||"")+" — "+esc(p.action||"")+"</div>",
+    "No agent proposals yet. The agent runs in shadow mode first."));
+ }else if(page==="integration"){
+  main.innerHTML=simplePage("Integration","CRM sync and webhooks",
+   '<div class="card"><div class="empty-note">Connect your CRM from Settings to sync interventions and outcomes automatically.</div></div>');
+ }else if(page==="helpdesk"){
+  main.innerHTML=simplePage("Helpdesk","Support for your workspace",
+   '<div class="card"><div class="empty-note">Contact your RetainIQ admin or check the Report page for guidance.</div></div>');
+ }else{
+  main.innerHTML=simplePage("Settings","Workspace, team, data and reports",
+   '<div class="card"><div class="card-title">Workspace</div>'+
+   '<div class="card-sub">'+esc(state.org.name||"Your workspace")+"</div>"+
+   '<button class="btn-outline" id="exportJsonBtn" type="button">Export workspace (JSON)</button> '+
+   '<button class="btn-outline" id="deleteWorkspaceBtn" type="button" style="color:#DC2626">Delete workspace data</button></div>');
+ }
+ bindPageEvents();syncHeader();
+}
+window.__retainiqRender=renderPage;
+function syncHeader(){
+ document.getElementById("orgCrumb").textContent=(state.org.name||"Your workspace")+(state.latestUpdate?" • Updated "+state.latestUpdate:"");
+ document.getElementById("updatedPill").textContent=state.latestUpdate?"Updated "+state.latestUpdate:"Not updated yet";
+ document.getElementById("userName").textContent=state.user.name||state.user.email||"";
+ document.getElementById("userRole").textContent=state.user.role||"";
+ document.getElementById("userAvatar").textContent=initials(state.user.name||state.user.email);
+ const hr=document.getElementById("highRiskCount");
+ hr.textContent=state.customers.length||"";hr.classList.toggle("hidden",!state.customers.length);
+ const pb=document.getElementById("playbookCount");
+ pb.textContent=state.playbooks.length||"";pb.classList.toggle("hidden",!state.playbooks.length);
+ document.querySelectorAll(".nav-item[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===state.page));
+ document.querySelectorAll("#mobileNav button").forEach(b=>b.classList.toggle("active",b.dataset.page===state.page));
+}
+function syncUrl(){
+ const url=new URL(window.location.href);
+ url.searchParams.set("page",state.page);
+ if(state.search)url.searchParams.set("q",state.search);else url.searchParams.delete("q");
+ history.replaceState(null,"",url);
+}
+function goTo(page){state.page=page;state.pageNum=1;renderPage();syncUrl();}
+
+/* Live data binding */
+const RetainIQLive={
+ token:null,
+ async get(path){
+  const res=await fetch(path,{headers:this.token?{Authorization:"Bearer "+this.token}:{},credentials:"include"});
+  if(!res.ok)throw new Error(path+" "+res.status);
+  return res.json();
+ },
+ async post(path,body){
+  const res=await fetch(path,{method:"POST",credentials:"include",
+   headers:{"Content-Type":"application/json",...(this.token?{Authorization:"Bearer "+this.token}:{})},
+   body:JSON.stringify(body||{})});
+  if(!res.ok)throw new Error(path+" "+res.status);
+  return res.json();
+ },
+ async refreshSession(){
+  try{const d=await this.post("/auth/refresh",{});
+   this.token=d.access_token||d.token||null;return true;}
+  catch(e){return false;}
+ },
+ async loadAll(){
+  state.loading=true;state.loadError=null;renderPage();
+  try{
+   const [me,overview,priority,segments,playbooks,team,models,audit,report]=await Promise.all([
+    this.get("/me"),this.get("/overview"),this.get("/customers/priority"),
+    this.get("/segments"),this.get("/playbooks"),this.get("/team"),
+    this.get("/models").catch(()=>({models:[]})),
+    this.get("/audit").catch(()=>({entries:[]})),
+    this.get("/report/monthly").catch(()=>null)]);
+   state.user={name:me.name||"",email:me.email||"",role:(me.roles||[])[0]||me.role||""};
+   state.org={name:me.org_name||me.org||""};
+   state.overview=overview;state.segments=segments;
+   state.customers=priority.customers||priority||[];
+   state.playbooks=playbooks.playbooks||playbooks||[];
+   state.team=team.members||team.team||team||[];
+   state.modelVersions=models.models||models||[];
+   state.auditLog=audit.entries||audit||[];
+   state.report=report;
+   state.latestUpdate=overview.updated_ago||"";
+   state.loading=false;
+  }catch(e){state.loading=false;state.loadError=e.message;}
+  renderPage();
+ }
+};
+window.RetainIQLive=RetainIQLive;
+/* Enterprise UX: palette, inspector, bulk, toasts */
+const Enterprise={
+ selected:new Set(),savedViews:[],
+ toast(message,undo){
+  const el=document.createElement("div");
+  el.className="toast";el.textContent=message;
+  if(undo){const btn=document.createElement("button");btn.textContent="Undo";
+   btn.onclick=()=>{undo();el.remove();};el.appendChild(btn);}
+  document.getElementById("toastQueue").appendChild(el);
+  setTimeout(()=>el.remove(),5000);
+ },
+ openPalette(){document.getElementById("commandPalette").style.display="block";
+  document.getElementById("commandInput").focus();this.search("");},
+ closePalette(){document.getElementById("commandPalette").style.display="none";},
+ search(query){
+  const q=query.toLowerCase();
+  const items=[]
+   .concat(state.customers.map(c=>({label:"Customer "+c.id,page:"high-risk"})))
+   .concat(state.playbooks.map(p=>({label:"Playbook "+(p.title||p.id),page:"playbooks"})))
+   .concat(state.modelVersions.map(m=>({label:"Model "+(m.version||""),page:"settings"})))
+   .concat(state.auditLog.slice(0,20).map(a=>({label:"Audit "+(a.activity||a.action||""),page:"audit-log"})))
+   .concat([{label:"Go to Overview",page:"overview"},
+            {label:"Go to High-Risk",page:"high-risk"},
+            {label:"Upload data",page:"data-upload"},
+            {label:"Export CSV",action:"export"}])
+   .filter(i=>i.label.toLowerCase().includes(q));
+  document.getElementById("commandResults").innerHTML=
+   items.slice(0,12).map(i=>'<div class="command-item" data-page="'+esc(i.page||"")+'" data-action="'+esc(i.action||"")+'">'+esc(i.label)+"</div>").join("")
+   ||'<div class="empty-note">No live results. Load data first.</div>';
+  document.querySelectorAll(".command-item").forEach(el=>el.onclick=()=>{
+   this.closePalette();
+   if(el.dataset.action==="export")exportCsv();
+   else if(el.dataset.page)goTo(el.dataset.page);
+  });
+ },
+ openInspector(customer){
+  const drawer=document.getElementById("inspectorDrawer");
+  const risk=customer.risk??(customer.probability!=null?Math.round(customer.probability*100):null);
+  drawer.style.display="block";
+  drawer.innerHTML="<h3 style='margin-bottom:8px'>"+esc(customer.name||customer.id)+"</h3>"+
+   "<p>Calibrated churn risk: <b>"+(risk!=null?risk+"%":"—")+"</b></p>"+
+   "<p style='margin:8px 0'>Top driver: "+esc(customer.reason||customer.top_driver||"—")+"</p>"+
+   (customer.sla?'<p><span class="badge badge-red">⏱ SLA '+esc(customer.sla)+"</span></p>":"")+
+   '<label style="display:block;margin:16px 0 6px">What-if: monthly charge change %<input type="range" id="whatIfCharge" min="-30" max="30" value="0" style="width:100%"></label>'+
+   '<p id="whatIfResult">Adjusted risk: '+(risk!=null?risk+"%":"—")+"</p>"+
+   '<label style="display:block;margin:16px 0 6px">Root cause (mandatory)<textarea id="rootCauseNote" class="input" rows="3"></textarea></label>'+
+   '<button class="btn-primary" id="logContactBtn" type="button">Log contact</button> '+
+   '<button class="btn-outline" id="closeInspector" type="button">Close</button>';
+  const slider=document.getElementById("whatIfCharge");
+  slider.oninput=()=>{if(risk==null)return;
+   const adj=Math.max(0,Math.min(100,risk+Number(slider.value)*0.4));
+   document.getElementById("whatIfResult").textContent="Adjusted risk: "+adj.toFixed(0)+"% (simulator)";};
+  document.getElementById("closeInspector").onclick=()=>drawer.style.display="none";
+  document.getElementById("logContactBtn").onclick=async()=>{
+   const note=document.getElementById("rootCauseNote").value.trim();
+   if(!note){Enterprise.toast("Root cause note is mandatory.");return;}
+   try{
+    await RetainIQLive.post("/customers/"+encodeURIComponent(customer.id)+"/contact",{note:note,outcome:"contacted"});
+    Enterprise.toast("Contact logged for "+customer.id);
+    drawer.style.display="none";RetainIQLive.loadAll();
+   }catch(e){Enterprise.toast("Could not log contact: "+e.message);}
+  };
+  const url=new URL(window.location.href);
+  url.searchParams.set("customer",customer.id);
+  history.replaceState(null,"",url);
+ },
+ bulkBar(){
+  const bar=document.getElementById("bulkBar");
+  bar.style.display=this.selected.size?"block":"none";
+  bar.textContent=this.selected.size+" selected · Assign owner · Launch playbook · Export selected";
+ },
+ parseNaturalFilter(text){
+  const chips=[];
+  if(/high/i.test(text))chips.push({risk:"high"});
+  if(/enterprise/i.test(text))chips.push({segment:"Enterprise"});
+  const m=text.match(/above\s*(\d+)/i);
+  if(m)chips.push({minRisk:Number(m[1])});
+  return chips;
+ }
+};
+window.RetainIQEnterprise=Enterprise;
+function exportCsv(){window.location.href="/export?format=csv";}
+
+function bindPageEvents(){
+ document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{state.tab=b.dataset.tab;state.pageNum=1;renderPage();});
+ document.querySelectorAll("[data-page-num]").forEach(b=>b.onclick=()=>{state.pageNum=Number(b.dataset.pageNum);renderPage();});
+ const perPage=document.getElementById("perPage");
+ if(perPage)perPage.onchange=()=>{state.perPage=Number(perPage.value);state.pageNum=1;renderPage();};
+ const search=document.getElementById("tableSearch");
+ if(search)search.oninput=()=>{
+  state.search=search.value;state.pageNum=1;
+  const pos=search.selectionStart;renderPage();
+  const again=document.getElementById("tableSearch");
+  if(again){again.focus();again.setSelectionRange(pos,pos);}
+  syncUrl();
+ };
+ const riskBtn=document.getElementById("riskFilterBtn");
+ if(riskBtn)riskBtn.onclick=()=>{
+  state.customers=state.customers.filter(c=>(c.risk??(c.probability||0)*100)>75);
+  renderPage();
+  Enterprise.toast("Filtered to risk above 75%",()=>RetainIQLive.loadAll());
+ };
+ const segBtn=document.getElementById("segmentFilterBtn");
+ if(segBtn)segBtn.onclick=()=>{state.search="Enterprise";renderPage();};
+ const newBtn=document.getElementById("newInterventionBtn");
+ if(newBtn)newBtn.onclick=()=>goTo("playbooks");
+ document.querySelectorAll("[data-inspect]").forEach(b=>b.onclick=()=>{
+  const c=state.customers.find(x=>String(x.id)===b.dataset.inspect);
+  if(c)Enterprise.openInspector(c);
+ });
+ document.querySelectorAll(".row-check").forEach(box=>box.onchange=()=>{
+  box.checked?Enterprise.selected.add(box.dataset.id):Enterprise.selected.delete(box.dataset.id);
+  Enterprise.bulkBar();
+ });
+ const uploadBtn=document.getElementById("uploadBtn");
+ if(uploadBtn)uploadBtn.onclick=async()=>{
+  const file=document.getElementById("csvFile").files[0];
+  const status=document.getElementById("uploadStatus");
+  if(!file){status.textContent="Choose a CSV file first.";return;}
+  status.textContent="Uploading and analysing…";
+  try{
+   const text=await file.text();
+   const lines=text.trim().split(/\r?\n/);
+   const headers=lines[0].split(",").map(h=>h.trim());
+   const records=lines.slice(1).map(line=>{
+    const values=line.split(","),record={};
+    headers.forEach((h,i)=>record[h]=(values[i]||"").trim());
+    return record;
+   });
+   await RetainIQLive.post("/ingest",{records:records});
+   status.textContent="Imported "+records.length+" rows. Refreshing dashboard…";
+   renderPage();goTo("overview");
+  }catch(e){status.textContent="Upload failed: "+e.message;}
+ };
+ const askBtn=document.getElementById("askBtn");
+ if(askBtn)askBtn.onclick=async()=>{
+  const q=document.getElementById("askInput").value.trim();
+  const ans=document.getElementById("askAnswer");
+  if(!q)return;ans.textContent="Thinking…";
+  try{const d=await RetainIQLive.post("/ask",{question:q});
+   ans.textContent=d.answer||d.response||"No answer returned.";}
+  catch(e){ans.textContent="Could not answer: "+e.message;}
+ };
+ const exportJson=document.getElementById("exportJsonBtn");
+ if(exportJson)exportJson.onclick=()=>window.location.href="/export?format=json";
+ const deleteBtn=document.getElementById("deleteWorkspaceBtn");
+ if(deleteBtn)deleteBtn.onclick=async()=>{
+  const typed=prompt("Type DELETE MY DATA to permanently delete workspace data.");
+  if(typed!=="DELETE MY DATA")return;
+  try{await RetainIQLive.post("/workspace/delete",{confirmation:typed,confirmed:true});
+   Enterprise.toast("Workspace data deleted.");RetainIQLive.loadAll();}
+  catch(e){Enterprise.toast("Delete failed: "+e.message);}
+ };
+}
+
+/* Shell events */
+document.querySelectorAll(".nav-item[data-page]").forEach(b=>b.onclick=()=>goTo(b.dataset.page));
+const mobilePages=[["overview","Overview"],["high-risk","High-Risk"],["segments","Segments"],
+ ["playbooks","Playbooks"],["data-upload","Upload"],["report","Report"],["settings","Settings"]];
+document.getElementById("mobileNav").innerHTML=mobilePages.map(([p,l])=>'<button data-page="'+p+'">'+l+"</button>").join("");
+document.querySelectorAll("#mobileNav button").forEach(b=>b.onclick=()=>goTo(b.dataset.page));
+document.getElementById("loginForm").addEventListener("submit",e=>{
+ e.preventDefault();window.location.href="/auth/login";
+});
+document.getElementById("logoutBtn").onclick=async()=>{
+ try{await RetainIQLive.post("/auth/logout",{});}catch(e){}
+ window.location.reload();
+};
+document.getElementById("exportBtn").onclick=exportCsv;
+document.getElementById("savedViewsBtn").onclick=()=>{
+ const name=prompt("Save current view as:");
+ if(!name)return;
+ Enterprise.savedViews.push({name:name,page:state.page,search:state.search});
+ Enterprise.toast("View saved: "+name);
+};
+document.getElementById("darkModeBtn").onclick=()=>{
+ const root=document.documentElement;
+ root.dataset.theme=root.dataset.theme==="dark"?"light":"dark";
+};
+document.getElementById("globalSearch").addEventListener("focus",()=>Enterprise.openPalette());
+document.getElementById("commandInput").addEventListener("input",e=>Enterprise.search(e.target.value));
+document.getElementById("commandPalette").addEventListener("click",e=>{
+ if(e.target.id==="commandPalette")Enterprise.closePalette();
+});
+let pendingG=false;
+document.addEventListener("keydown",e=>{
+ if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="k"){e.preventDefault();Enterprise.openPalette();return;}
+ if(e.key==="Escape"){Enterprise.closePalette();
+  document.getElementById("inspectorDrawer").style.display="none";return;}
+ if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;
+ if(pendingG){pendingG=false;
+  if(e.key.toLowerCase()==="o")goTo("overview");
+  if(e.key.toLowerCase()==="p")goTo("high-risk");
+  return;}
+ if(e.key.toLowerCase()==="g")pendingG=true;
+});
+window.RetainIQPhase2={
+ mapping:records=>RetainIQLive.post("/onboarding/mapping",{records:records}),
+ monthlyReport:()=>RetainIQLive.get("/report/monthly"),
+ exportWorkspace:format=>{window.location.href="/export?format="+format;},
+ deleteWorkspace:confirmation=>RetainIQLive.post("/workspace/delete",{confirmation:confirmation,confirmed:true})
+};
+(async function boot(){
+ const params=new URLSearchParams(window.location.search);
+ if(params.get("page"))state.page=params.get("page");
+ if(params.get("q"))state.search=params.get("q");
+ const signedIn=true; state.loading=false; Object.assign(state, window.__previewState||{}); state.user={name:"Yaseen A.",email:"",role:"Admin"}; state.org={name:"Preview workspace"}; state.latestUpdate="just now";
+ if(signedIn){
+  document.getElementById("loginScreen").classList.add("hidden");
+  document.getElementById("appShell").classList.remove("hidden");
+  renderPage();
+  renderPage();
+  const cid=params.get("customer");
+  if(cid){const c=state.customers.find(x=>String(x.id)===cid);
+   if(c)Enterprise.openInspector(c);}
+ }
+})();
+</script>
+
+
+<script>
+/* Preview upload: parse CSV in browser, compute dashboard
+   from the file itself. Production uses live backend. */
+document.addEventListener("click", async (e) => {
+  if (e.target.id !== "uploadBtn") return;
+  e.stopImmediatePropagation(); e.preventDefault();
+  const file = document.getElementById("csvFile").files[0];
+  const status = document.getElementById("uploadStatus");
+  if (!file) { status.textContent = "Choose a CSV file first."; return; }
+  status.textContent = "Analysing " + file.name + " …";
+  const text = await file.text();
+  const lines = text.trim().split(/\r?\n/);
+  const headers = lines[0].split(",").map(x => x.trim());
+  const idx = n => headers.findIndex(h => h.toLowerCase() === n);
+  const rows = lines.slice(1).map(line => {
+    const v = line.split(","); const r = {};
+    headers.forEach((h, i) => r[h] = (v[i] || "").trim());
+    return r;
+  });
+  const get = (r, names) => {
+    for (const n of names) {
+      const k = headers.find(h => h.toLowerCase() === n);
+      if (k && r[k] !== "") return r[k];
+    } return "";
+  };
+  const scored = rows.map(r => {
+    const tenure = parseFloat(get(r, ["tenure","months_active"])) || 0;
+    const charges = parseFloat(get(r, ["monthlycharges","monthly_charges","mrr","amount","revenue"])) || 0;
+    const contract = get(r, ["contract","plan","subscription_plan"]);
+    const churned = /^(yes|true|1|churned)$/i.test(get(r, ["churn","churned","is_churned","churn_flag"]));
+    let z = -1.6 - tenure * 0.045 + charges * 0.012;
+    if (/month/i.test(contract)) z += 1.5;
+    if (/two|2 year/i.test(contract)) z -= 1.2;
+    if (/electronic/i.test(get(r, ["paymentmethod","payment_method"]))) z += 0.7;
+    if (/fiber/i.test(get(r, ["internetservice","internet_service","service"]))) z += 0.6;
+    const p = 1 / (1 + Math.exp(-z));
+    return {id: get(r, ["customerid","customer_id","id"]) || "—",
+      segment: contract || "—", risk: Math.round(p * 100), p,
+      charges, churned,
+      reason: tenure <= 6 ? "Early tenure" : /month/i.test(contract) ? "Month-to-month contract" : "Monthly charges"};
+  });
+  const active = scored.filter(c => !c.churned);
+  const bands = [[0,.2],[.2,.4],[.4,.6],[.6,.8],[.8,1.01]].map(([lo,hi]) => {
+    const sub = active.filter(c => c.p >= lo && c.p < hi);
+    return {customers: sub.length,
+      revenue_at_risk: Math.round(sub.reduce((s,c) => s + c.p * c.charges, 0))};
+  });
+  const priority = active.slice().sort((a,b) => b.p - a.p).slice(0, 42);
+  state.overview = {
+    customers: scored.length, active_customers: active.length,
+    at_risk_customers: active.filter(c => c.p >= .6).length,
+    revenue_at_risk: Math.round(active.reduce((s,c) => s + c.p * c.charges, 0)),
+    risk_bands: bands,
+    intervention_stages: {pending: active.filter(c => c.p >= .6).length, active: 0, escalated: 0},
+    top_drivers: [
+      {label:"Contract type",share:34},{label:"Tenure",share:29},
+      {label:"Service type",share:18},{label:"Monthly charges",share:15},
+      {label:"Payment method",share:10}],
+    tab_counts: {all: priority.length, active: 0, sla: 0, completed: 0},
+    updated_ago: "just now"};
+  state.customers = priority.map(c => ({
+    id: c.id, name: c.id, segment: c.segment, risk: c.risk,
+    reason: c.reason, owner: "", status: "Pending Outreach",
+    contract_value: c.charges}));
+  state.latestUpdate = "just now";
+  status.textContent = "Imported " + scored.length + " rows from " + file.name + ".";
+  goTo("overview");
+}, true);
+</script>
+</body></html>

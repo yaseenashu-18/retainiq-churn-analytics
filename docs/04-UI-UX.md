@@ -1,4 +1,4 @@
-# UI/UX Document — RetainIQ Retention Analytics Platform
+# UI/UX Document — RetainAI Retention Analytics Platform
 
 **Version:** 2.0 (client product) · **Date:** 29 Dec 2026
 Goal: a client manager understands churn risk and the next action in

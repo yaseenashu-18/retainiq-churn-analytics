@@ -1,0 +1,154 @@
+{
+	email {$ACME_EMAIL}
+}
+
+retainai.duckdns.org {
+	encode gzip
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+		X-Content-Type-Options nosniff
+		X-Frame-Options SAMEORIGIN
+		Referrer-Policy strict-origin-when-cross-origin
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+		Cross-Origin-Opener-Policy same-origin-allow-popups
+		Content-Security-Policy-Report-Only "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
+		-Server
+	}
+	# Keycloak under /kc
+	handle /.well-known/* {
+		reverse_proxy dashboard:80
+	}
+	handle /assets/* {
+		reverse_proxy dashboard:80
+	}
+	handle /error*.html {
+		reverse_proxy dashboard:80
+	}
+	handle /kc/* {
+		reverse_proxy keycloak:8080
+	}
+	# FastAPI routes
+	handle /auth/* {
+		reverse_proxy api:8000
+	}
+	handle /contact-api {
+		rewrite * /contact
+		reverse_proxy api:8000
+	}
+	handle /health {
+		reverse_proxy api:8000
+	}
+	handle /me {
+		reverse_proxy api:8000
+	}
+	handle /overview {
+		reverse_proxy api:8000
+	}
+	handle /customers/* {
+		reverse_proxy api:8000
+	}
+	handle /segments* {
+		reverse_proxy api:8000
+	}
+	handle /agent* {
+		reverse_proxy api:8000
+	}
+	handle /outreach* {
+		reverse_proxy api:8000
+	}
+	handle /ai* {
+		reverse_proxy api:8000
+	}
+	handle /ask* {
+		reverse_proxy api:8000
+	}
+	handle /settings* {
+		reverse_proxy api:8000
+	}
+	handle /playbooks* {
+		reverse_proxy api:8000
+	}
+	handle /report* {
+		reverse_proxy api:8000
+	}
+	handle /audit {
+		reverse_proxy api:8000
+	}
+	handle /team* {
+		reverse_proxy api:8000
+	}
+	handle /models {
+		reverse_proxy api:8000
+	}
+	handle /ingest {
+		reverse_proxy api:8000
+	}
+	handle /train {
+		reverse_proxy api:8000
+	}
+	handle /score {
+		reverse_proxy api:8000
+	}
+	handle /jobs* {
+		reverse_proxy api:8000
+	}
+	handle /events {
+		reverse_proxy api:8000
+	}
+	handle /mapping/* {
+		reverse_proxy api:8000
+	}
+	handle /onboarding/* {
+		reverse_proxy api:8000
+	}
+	handle /ask {
+		reverse_proxy api:8000
+	}
+	handle /recommendations {
+		reverse_proxy api:8000
+	}
+	handle /mlops/* {
+		reverse_proxy api:8000
+	}
+	handle /data-profile {
+		reverse_proxy api:8000
+	}
+	handle /uploads* {
+		reverse_proxy api:8000
+	}
+	handle /export* {
+		reverse_proxy api:8000
+	}
+	handle /workspace/* {
+		reverse_proxy api:8000
+	}
+	handle /webhook/* {
+		reverse_proxy api:8000
+	}
+	handle /crm/* {
+		reverse_proxy api:8000
+	}
+	handle /admin/* {
+		reverse_proxy api:8000
+	}
+	# Dashboard everything else
+	handle {
+		reverse_proxy dashboard:80
+	}
+	handle_errors {
+		@404 expression {err.status_code} == 404
+		@403 expression {err.status_code} == 403
+		handle @404 {
+			rewrite * /error-404.html
+			reverse_proxy dashboard:80
+		}
+		handle @403 {
+			rewrite * /error-403.html
+			reverse_proxy dashboard:80
+		}
+		handle {
+			rewrite * /error-500.html
+			reverse_proxy dashboard:80
+		}
+	}
+}

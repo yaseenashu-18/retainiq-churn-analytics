@@ -1,4 +1,4 @@
-# RetainIQ — Three-Phase Enterprise Deployment Roadmap
+# RetainAI — Three-Phase Enterprise Deployment Roadmap
 
 **Goal:** transition the local ML retention platform (SQLite feature
 store, browser demo dashboard, silent in-browser training) to a live,

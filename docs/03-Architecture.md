@@ -1,4 +1,4 @@
-# System Architecture — RetainIQ Retention Analytics Platform
+# System Architecture — RetainAI Retention Analytics Platform
 
 **Version:** 2.0 (client product) · **Date:** 29 Dec 2026
 Principle: smallest architecture that can be sold to a pilot client

@@ -1,4 +1,4 @@
-# Power BI Build Guide — RetainIQ Dashboard
+# Power BI Build Guide — RetainAI Dashboard
 
 Use this on a Windows laptop with Power BI Desktop to recreate the
 web dashboard (`dashboard/index.html`) as a `.pbix` for Data Analyst

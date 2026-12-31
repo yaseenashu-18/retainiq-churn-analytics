@@ -1,4 +1,4 @@
-# Development Plan — RetainIQ Retention Analytics Platform
+# Development Plan — RetainAI Retention Analytics Platform
 
 **Version:** 2.0 (client product) · **Date:** 29 Dec 2026
 Based on: 01-PRD.md, 02-SRS.md, 03-Architecture.md, 04-UI-UX.md,

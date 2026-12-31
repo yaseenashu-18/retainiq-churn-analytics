@@ -11,7 +11,9 @@ import redis
 
 
 def make_redis(url="redis://localhost:6379/0"):
-    return redis.Redis.from_url(url, decode_responses=True)
+    return redis.Redis.from_url(url, decode_responses=True,
+                                socket_timeout=None,
+                                socket_connect_timeout=10)
 
 
 class OrgCache:

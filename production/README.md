@@ -1,4 +1,4 @@
-# RetainIQ Production Components
+# RetainAI Production Components
 
 ## 1. Multi-tenant auth — `app/auth.py`
 Org/User/Role models, JWT validation (JWKS RS256 in production,

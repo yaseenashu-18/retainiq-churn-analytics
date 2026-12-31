@@ -1,4 +1,4 @@
-# RetainIQ Code-Verified Audit — 29 Dec 2026
+# RetainAI Code-Verified Audit — 29 Dec 2026
 
 Method: inspected actual files/routes/tests; ran full suite:
 46 tests, 43 passed, 3 skipped (PostgreSQL/Redis integration,
@@ -85,7 +85,7 @@ library), src/01-09 analysis/training scripts, tests/ (12 files).
   auth/me/overview + Phase2 calls hit the API. Pages do not yet
   render live /customers/priority, /segments, /playbooks,
   /team, /audit, /models responses.
-- dashboard/retainiq-app.html: standalone dynamic CSV demo app
+- dashboard/retainai-app.html: standalone dynamic CSV demo app
   (browser training) — demo, not production frontend.
 ### Reporting & Governance
 - Monthly report, export CSV/JSON, typed deletion:

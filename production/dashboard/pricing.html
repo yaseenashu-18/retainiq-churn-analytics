@@ -1,0 +1,326 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pricing — RetainAI</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,system-ui,-apple-system,sans-serif;color:#0F172A;background:#fff;-webkit-font-smoothing:antialiased}
+a{text-decoration:none;color:inherit}
+.nav{position:sticky;top:0;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-bottom:1px solid #EEF2F7;z-index:50}
+.nav-in{max-width:1240px;margin:0 auto;padding:14px 28px;display:flex;align-items:center;gap:36px}
+.logo{font-size:21px;font-weight:800;display:flex;align-items:center;gap:8px}
+.logo b{color:#0F172A}.logo span{color:#FF5A1F}
+.logo svg{flex:none}
+.menu{display:flex;gap:30px;margin:0 auto;font-size:14.5px;color:#334155;font-weight:500}
+.menu a:hover{color:#FF5A1F}
+.nav-cta{display:flex;gap:10px;align-items:center}
+.btn{display:inline-block;padding:11px 22px;border-radius:999px;font-weight:600;font-size:14.5px;cursor:pointer;border:0}
+.btn-orange{background:#FF5A1F;color:#fff}
+.btn-orange:hover{background:#E64A12}
+.btn-outline{background:#fff;border:1.5px solid #CBD5E1;color:#0F172A}
+.btn-outline:hover{border-color:#FF5A1F;color:#FF5A1F}
+.wrap{max-width:1240px;margin:0 auto;padding:0 28px}
+.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center;padding:72px 0 64px}
+.tag{font-size:12.5px;font-weight:800;letter-spacing:.14em;color:#FF5A1F;text-transform:uppercase;margin-bottom:18px}
+h1{font-size:52px;line-height:1.08;letter-spacing:-.025em;font-weight:800;margin-bottom:20px}
+.sub{font-size:16.5px;line-height:1.65;color:#475569;max-width:540px;margin-bottom:30px}
+.hero-cta{display:flex;gap:12px;flex-wrap:wrap}
+.visual{position:relative;background:linear-gradient(150deg,#FFF7ED,#FFEDD5);border-radius:24px;padding:26px;min-height:380px}
+.cust-card{background:#fff;border-radius:18px;box-shadow:0 18px 44px rgba(15,23,42,.12);padding:20px;max-width:330px;position:relative;z-index:2}
+.cust-head{display:flex;gap:12px;align-items:center;margin-bottom:14px}
+.avatar{width:44px;height:44px;border-radius:50%;background:#FF5A1F;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;flex:none}
+.cust-name{font-weight:700;font-size:15.5px}
+.cust-role{color:#64748B;font-size:12.5px}
+.risk{display:inline-block;background:#FEF2F2;color:#DC2626;font-weight:700;font-size:12.5px;padding:5px 11px;border-radius:999px;margin-bottom:12px}
+.kv{font-size:13.5px;color:#475569;line-height:1.55;margin-bottom:10px}
+.kv b{color:#0F172A}
+.playbook{background:#FFF7ED;border:1px solid #FDE8D7;border-radius:12px;padding:11px 13px;font-size:13.5px;margin-bottom:10px}
+.done{font-size:13.5px;color:#334155;margin-bottom:12px}
+.pill-green{display:inline-block;background:#ECFDF5;color:#059669;font-weight:700;font-size:12.5px;padding:5px 11px;border-radius:999px}
+.spark{position:absolute;right:22px;bottom:22px;background:#fff;border-radius:16px;box-shadow:0 14px 36px rgba(15,23,42,.12);padding:14px 16px;width:210px;z-index:3}
+.spark h4{font-size:12px;color:#64748B;font-weight:600;margin-bottom:8px}
+.section{padding:64px 0;border-top:1px solid #F1F5F9}
+.sec-tag{text-align:center;font-size:12.5px;font-weight:800;letter-spacing:.14em;color:#94A3B8;text-transform:uppercase;margin-bottom:14px}
+.sec-h{text-align:center;font-size:34px;font-weight:800;letter-spacing:-.02em;margin-bottom:48px}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:36px}
+.col .ic{width:46px;height:46px;border-radius:13px;background:#FFF7ED;display:flex;align-items:center;justify-content:center;margin-bottom:16px;color:#FF5A1F}
+.col h3{font-size:18px;font-weight:700;margin-bottom:9px}
+.col p{font-size:14.5px;line-height:1.65;color:#475569}
+.industries{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 36px;max-width:900px;margin:0 auto}
+.ind{display:flex;align-items:center;gap:12px;padding:15px 6px;font-weight:600;font-size:15.5px;border-bottom:1px solid #F8FAFC}
+.ind:hover{color:#FF5A1F}
+.ind .ic{color:#FF5A1F;display:flex}
+.contact-sales{position:fixed;right:22px;bottom:22px;background:#FF5A1F;color:#fff;font-weight:700;font-size:14.5px;padding:13px 22px;border-radius:999px;box-shadow:0 12px 30px rgba(255,90,31,.35);z-index:60;display:flex;gap:8px;align-items:center}
+.footer{border-top:1px solid #F1F5F9;padding:34px 0;color:#94A3B8;font-size:13.5px;text-align:center}
+@media(max-width:900px){
+ .menu{display:none}
+ h1{font-size:36px}
+ .hero{grid-template-columns:1fr;padding:44px 0}
+ .cols{grid-template-columns:1fr}
+ .industries{grid-template-columns:1fr 1fr}
+ .spark{position:static;margin-top:16px;width:100%}
+ .nav-in{padding:12px 16px;gap:14px}
+ .wrap{padding:0 18px}
+}
+
+.menu-item{position:relative;padding:8px 4px}
+.mega{position:absolute;top:calc(100% + 14px);left:50%;transform:translate(-50%,8px);width:780px;max-width:92vw;background:#fff;border:1px solid #EEF2F7;border-radius:20px;box-shadow:0 28px 70px rgba(15,23,42,.16);padding:28px 32px;display:grid;grid-template-columns:1fr 1fr;gap:8px 44px;opacity:0;visibility:hidden;transition:all .18s ease;z-index:80}
+.menu-item:hover .mega,.menu-item:focus-within .mega{opacity:1;visibility:visible;transform:translate(-50%,0)}
+.mega h5{font-size:11.5px;letter-spacing:.12em;color:#94A3B8;text-transform:uppercase;margin-bottom:14px;font-weight:800}
+.mega a{display:block;padding:10px 12px;border-radius:12px}
+.mega a:hover{background:#FFF7ED}
+.mega a b{display:block;font-size:14.5px;color:#0F172A;margin-bottom:2px}
+.mega a span{font-size:13px;color:#64748B;font-weight:400}
+.menu-item>a{color:#334155}
+.menu-item:hover>a{color:#FF5A1F}
+
+.price-toggle{display:flex;justify-content:center;align-items:center;gap:16px;margin:36px 0 8px;flex-wrap:wrap}
+.toggle-pill{background:#F8FAFC;border:1px solid #EEF2F7;border-radius:999px;padding:5px;display:flex;gap:4px}
+.toggle-pill button{border:0;background:transparent;padding:10px 22px;border-radius:999px;font:inherit;font-weight:600;font-size:14px;color:#475569;cursor:pointer}
+.toggle-pill button.on{background:#fff;color:#0F172A;box-shadow:0 2px 10px rgba(15,23,42,.08)}
+.plans{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;padding:44px 0 80px}
+.plan{background:#FAFAF9;border-radius:26px;padding:30px 26px;position:relative}
+.plan.popular{background:#fff;border:2px solid #0F172A}
+.pop-badge{position:absolute;top:-14px;left:50%;transform:translateX(-50%);background:#0F172A;color:#fff;font-size:11px;font-weight:800;letter-spacing:.1em;padding:6px 16px;border-radius:999px;white-space:nowrap}
+.plan h3{font-size:24px;font-weight:700;margin-bottom:16px;min-height:58px}
+.plan .desc{color:#475569;font-size:14px;line-height:1.6;min-height:88px;margin-bottom:18px}
+.plan .price{font-size:15px;margin-bottom:22px;color:#334155}
+.plan .price b{font-size:20px;color:#0F172A}
+.plan .buy{display:block;text-align:center;background:#FF5A1F;color:#fff;font-weight:700;padding:14px;border-radius:999px;margin-bottom:26px}
+.plan .buy:hover{background:#E64A12}
+.plan .plus{font-weight:700;font-size:14px;margin-bottom:14px}
+.plan ul{list-style:none}
+.plan li{font-size:14px;color:#334155;padding:7px 0;border-bottom:1px solid #F1F5F9;display:flex;gap:8px;align-items:center}
+.ai-tag{font-size:10.5px;font-weight:800;border:1.5px solid #0F172A;border-radius:5px;padding:1px 5px;flex:none}
+@media(max-width:1000px){.plans{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.plans{grid-template-columns:1fr}.plan h3,.plan .desc{min-height:0}}
+
+.plan li{cursor:pointer}
+.plan li:hover{color:#FF5A1F;text-decoration:underline}
+.modal-back{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:100;display:none;align-items:center;justify-content:center;padding:22px}
+.modal-back.open{display:flex}
+.modal{background:#FAFAF9;border-radius:26px;max-width:980px;width:100%;max-height:92vh;overflow:auto;padding:52px 60px;position:relative}
+.modal h2{font-size:40px;font-weight:700;letter-spacing:-.02em;margin-bottom:18px;line-height:1.15}
+.modal p{font-size:16.5px;line-height:1.65;color:#334155;max-width:820px;margin-bottom:34px}
+.modal-x{position:absolute;top:22px;right:26px;border:0;background:transparent;font-size:26px;cursor:pointer;color:#334155;line-height:1}
+.mock{background:#fff;border:1px solid #EEF2F7;border-radius:16px;box-shadow:0 18px 50px rgba(15,23,42,.10);padding:26px 30px;max-width:760px;margin:0 auto}
+.mock-top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #F1F5F9;padding-bottom:14px;margin-bottom:20px;font-size:13px;color:#64748B}
+.mock h4{font-size:19px;margin-bottom:4px}
+.mock .sub2{color:#64748B;font-size:13.5px;margin-bottom:16px}
+.chips{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:24px}
+.chip{border:1.5px solid #E2E8F0;border-radius:999px;padding:7px 14px;font-size:12.5px;font-weight:600;color:#334155}
+.insights{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:24px}
+.insight{border:1px solid #EEF2F7;border-radius:14px;padding:16px}
+.insight b{display:block;font-size:13.5px;margin:8px 0 5px}
+.insight span{font-size:12.5px;color:#64748B;line-height:1.5;display:block;margin-bottom:12px}
+.insight a{font-size:12.5px;font-weight:700;color:#FF5A1F;cursor:pointer}
+.rec{border:1px solid #EEF2F7;border-radius:14px;padding:16px 18px;display:flex;justify-content:space-between;gap:16px;align-items:center;margin-bottom:12px}
+.rec b{font-size:13.5px;display:block;margin-bottom:3px}
+.rec span{font-size:12.5px;color:#64748B}
+.rec a{font-size:12.5px;font-weight:700;color:#FF5A1F;white-space:nowrap;cursor:pointer}
+@media(max-width:700px){.modal{padding:36px 24px}.modal h2{font-size:28px}.insights{grid-template-columns:1fr}}
+
+/* clean compact pricing cards */
+.plans{gap:16px;padding:36px 0 64px;align-items:start}
+.plan{padding:24px 22px;border-radius:20px}
+.plan h3{font-size:20px;min-height:0;margin-bottom:10px}
+.plan .desc{font-size:13.5px;min-height:0;margin-bottom:14px}
+.plan .price{margin-bottom:16px}
+.plan .price b{font-size:19px}
+.plan .buy{padding:12px;margin-bottom:20px;font-size:14px}
+.plan .plus{font-size:13px;margin-bottom:10px}
+.plan li{font-size:13.5px;padding:6px 0}
+.modal{padding:40px 44px}
+.modal h2{font-size:32px}
+.mock{padding:22px 24px}
+</style></head><body><header class="nav"><div class="nav-in">
+<a class="logo" href="/"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FF5A1F" stroke-width="2"><circle cx="5" cy="6" r="2.6"/><circle cx="19" cy="6" r="2.6"/><circle cx="12" cy="18" r="2.6"/><path d="M7.3 7.2 10 15.8M16.7 7.2 14 15.8M7.6 6h8.8"/></svg><span style="color:#0F172A">Retain</span><span>AI</span></a>
+<nav class="menu">
+<div class="menu-item"><a href="/#platform">Platform ▾</a><div class="mega">
+<div><h5>Platform</h5>
+<a href="/app"><b>Churn Prediction & Scoring</b><span>Predict customer churn before it occurs with AI risk scoring</span></a>
+<a href="/app"><b>High-Risk Customer Alerts</b><span>Real-time triggers and proactive risk detection</span></a>
+<a href="/app"><b>Automated Retention Playbooks</b><span>Trigger automated outreach to at-risk accounts</span></a></div>
+<div><h5>Governance</h5>
+<a href="/app"><b>Audit Log</b><span>Hash-chained, tamper-evident activity record</span></a>
+<a href="/app"><b>Users & Roles</b><span>Organisation-isolated access control</span></a>
+<a href="/contact"><b>Talk to Sales</b><span>Enterprise deployment and pricing</span></a></div>
+</div></div>
+<div class="menu-item"><a href="/#products">Products ▾</a><div class="mega">
+<div><h5>Products</h5>
+<a href="/app"><b>RetainAI Dashboard</b><span>Overview, high-risk customers, segments and reports</span></a>
+<a href="/app"><b>Ask RetainAI</b><span>Answers grounded in your live customer data</span></a>
+<a href="/app"><b>Data & Upload</b><span>CSV in, churn predictions out — columns auto-mapped</span></a></div>
+<div><h5>Outreach</h5>
+<a href="/app"><b>Messaging & Live Chat</b><span>Engage customers in real-time across messaging channels</span></a>
+<a href="/app"><b>Ticketing</b><span>Manage, route, and resolve customer support requests</span></a>
+<a href="/contact"><b>Integrations</b><span>CRM sync and webhooks for your stack</span></a></div>
+</div></div>
+<div class="menu-item"><a href="/solutions/">Solutions ▾</a><div class="mega">
+<div><h5>Common Use Cases</h5>
+<a href="/app"><b>Churn Prediction & Scoring</b><span>Predict customer churn before it occurs with AI risk scoring</span></a>
+<a href="/app"><b>High-Risk Customer Alerts</b><span>Real-time triggers and proactive risk detection</span></a>
+<a href="/app"><b>Automated Retention Playbooks</b><span>Trigger automated outreach to at-risk accounts</span></a>
+<a href="/app"><b>Messaging & Live Chat</b><span>Engage customers in real-time across messaging channels</span></a>
+<a href="/app"><b>Ticketing</b><span>Manage, route, and resolve customer support requests</span></a></div>
+<div><h5>By Industry / Business Type</h5>
+<a href="/solutions/telecommunications"><b>Telecommunications</b><span>Manage subscriber churn at scale with predictive AI</span></a>
+<a href="/solutions/saas"><b>SaaS & Technology</b><span>Contract renewals, health tracking, and expansion signals</span></a>
+<a href="/solutions/financial-services"><b>Financial Services</b><span>Compliant retention intelligence for banking & fintech</span></a>
+<a href="/solutions/retail"><b>Retail & E-commerce</b><span>Customer lifecycle value and proactive re-engagement</span></a>
+<a href="/solutions/startups"><b>Startups & High-Growth</b><span>Fast setup, automated risk scoring, and retention</span></a>
+<a href="/solutions/"><b>View all business types →</b><span></span></a></div>
+</div></div>
+<div class="menu-item"><a href="/#resources">Resources ▾</a><div class="mega">
+<div><h5>Resources</h5>
+<a href="/solutions/"><b>Industry Solutions</b><span>Retention playbooks for every industry</span></a>
+<a href="/contact"><b>Contact Sales</b><span>Get in touch with our team</span></a>
+<a href="/app"><b>View Demo</b><span>See the live dashboard</span></a></div>
+<div><h5>Company</h5>
+<a href="/contact"><b>About RetainAI</b><span>Predict churn before it happens</span></a>
+<a href="/contact"><b>Support</b><span>Help for your workspace</span></a></div>
+</div></div>
+<a href="/pricing" style="padding:8px 4px">Pricing</a>
+</nav>
+<div class="nav-cta"><a class="btn btn-orange" href="/app">Start for free</a><a class="btn btn-outline" href="/app">View demo</a></div>
+</div></header><section class="wrap">
+<div class="price-toggle"><span style="font-weight:600;color:#334155">View pricing for:</span>
+<div class="toggle-pill"><button class="on" id="tabCustomer">Customer Retention</button><button id="tabEmployee">Employee Retention</button></div></div>
+<h1 id="priceHeadline" style="text-align:center;font-size:44px;margin-top:34px">Pricing for the <span style="color:#FF5A1F">#1 AI customer retention solution</span></h1>
+<div class="plans" id="customerPlans"><div class="plan">
+<h3>Starter</h3><p class="desc">For small businesses and teams that have outgrown spreadsheets and need core retention essentials</p>
+<p class="price"><b>₹0</b> free forever</p>
+<a class="buy" href="/app">Start for free</a>
+<p class="plus">Starting with the basics</p><ul><li>CSV upload & churn scoring</li><li>High-risk customer list</li><li>Risk segments</li><li>Monthly report</li><li>1 workspace, 2 seats</li></ul></div><div class="plan">
+<h3>Growth Team</h3><p class="desc">For teams ready to unify customer data and automate win-backs with AI playbooks</p>
+<p class="price"><b>₹999</b> /month paid yearly</p>
+<a class="buy" href="/app">Buy now</a>
+<p class="plus">Starter features, plus:</p><ul><li><span class=ai-tag>✦ AI</span>Automated retention playbooks</li><li><span class=ai-tag>✦ AI</span>Ask RetainAI insights</li><li>Team invites & roles</li><li>Audit log</li><li>Export & CRM sync</li></ul></div><div class="plan popular"><span class="pop-badge">MOST POPULAR</span>
+<h3>Professional</h3><p class="desc">For teams optimising retention operations with advanced automation and AI-driven insights</p>
+<p class="price"><b>₹2,999</b> /month paid yearly</p>
+<a class="buy" href="/app">Buy now</a>
+<p class="plus">Growth Team features, plus:</p><ul><li><span class=ai-tag>✦ AI</span>Admin copilot</li><li><span class=ai-tag>✦ AI</span>Feedback themes</li><li><span class=ai-tag>✦ AI</span>Agent activity</li><li>WhatsApp & email outreach</li><li>Priority support</li></ul></div><div class="plan">
+<h3>Enterprise + Copilot</h3><p class="desc">For organisations needing advanced security, governance and the most proactive AI assistant</p>
+<p class="price">Custom pricing</p>
+<a class="buy" href="/contact">Contact us</a>
+<p class="plus">Professional features, plus:</p><ul><li><span class=ai-tag>✦ AI</span>Intelligent triage</li><li><span class=ai-tag>✦ AI</span>Auto assist</li><li>Approval workflows</li><li>Sandbox environment</li><li>Custom roles & SSO</li><li>Dedicated success manager</li></ul></div></div></div><div class="plans" id="employeePlans" style="display:none"><div class="plan">
+<h3>People Starter</h3><p class="desc">For small teams that have outgrown spreadsheets and need core people-retention essentials</p>
+<p class="price"><b>₹0</b> free forever</p>
+<a class="buy" href="/app">Start for free</a>
+<p class="plus">Starting with the basics</p><ul><li>Employee CSV upload & attrition scoring</li><li>High-risk employee list</li><li>Team & tenure segments</li><li>Monthly people report</li><li>1 workspace, 2 seats</li></ul></div><div class="plan">
+<h3>People Growth</h3><p class="desc">For HR teams ready to unify employee data and automate stay-conversations with AI</p>
+<p class="price"><b>₹149</b> employee/month paid yearly</p>
+<a class="buy" href="/app">Buy now</a>
+<p class="plus">People Starter features, plus:</p><ul><li><span class=ai-tag>✦ AI</span>Attrition risk alerts</li><li><span class=ai-tag>✦ AI</span>Ask RetainAI for HR</li><li>Manager invites & roles</li><li>Audit log</li><li>HRIS export</li></ul></div><div class="plan popular"><span class="pop-badge">MOST POPULAR</span>
+<h3>People Professional</h3><p class="desc">For people teams optimising retention with advanced automation and AI-driven insights</p>
+<p class="price"><b>₹349</b> employee/month paid yearly</p>
+<a class="buy" href="/app">Buy now</a>
+<p class="plus">People Growth features, plus:</p><ul><li><span class=ai-tag>✦ AI</span>Admin copilot</li><li><span class=ai-tag>✦ AI</span>Feedback themes</li><li><span class=ai-tag>✦ AI</span>Agent activity</li><li>Stay-interview playbooks</li><li>Priority support</li></ul></div><div class="plan">
+<h3>People Enterprise + Copilot</h3><p class="desc">For organisations needing advanced security, governance and the most proactive AI assistant</p>
+<p class="price">Custom pricing</p>
+<a class="buy" href="/contact">Contact us</a>
+<p class="plus">People Professional features, plus:</p><ul><li><span class=ai-tag>✦ AI</span>Intelligent triage</li><li><span class=ai-tag>✦ AI</span>Auto assist</li><li>Approval workflows</li><li>Sandbox environment</li><li>Custom roles & SSO</li><li>Dedicated success manager</li></ul></div></div></section>
+<script>
+const HEADLINES={customer:'Pricing for the <span style="color:#FF5A1F">#1 AI customer retention solution</span>',
+ employee:'Pricing for the <span style="color:#FF5A1F">#1 AI employee retention solution</span>'};
+function setTab(which){
+ document.getElementById("tabCustomer").classList.toggle("on",which==="customer");
+ document.getElementById("tabEmployee").classList.toggle("on",which==="employee");
+ document.getElementById("customerPlans").style.display=which==="customer"?"grid":"none";
+ document.getElementById("employeePlans").style.display=which==="employee"?"grid":"none";
+ document.getElementById("priceHeadline").innerHTML=HEADLINES[which];
+}
+document.getElementById("tabCustomer").onclick=()=>setTab("customer");
+document.getElementById("tabEmployee").onclick=()=>setTab("employee");
+</script><a class="contact-sales" href="/contact"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>Contact Sales</a>
+
+<div class="modal-back" id="featModal"><div class="modal">
+<button class="modal-x" id="featClose">×</button>
+<h2 id="featTitle"></h2><p id="featDesc"></p>
+<div class="mock">
+<div class="mock-top"><span><b style="color:#0F172A">RetainAI</b> &nbsp;Admin center ▾</span><span>Search admin center… &nbsp;✦ ⚙</span></div>
+<h4>Good morning</h4><div class="sub2">Get help from admin copilot</div>
+<div class="chips"><span class="chip">✦ What can copilot do?</span><span class="chip">✦ Create a view of high-risk customers</span><span class="chip">✦ Learn about admin copilot</span></div>
+<div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:14px">Latest insights</b><a style="font-size:12.5px;color:#FF5A1F;font-weight:700">Give feedback</a></div>
+<div class="sub2" id="featRange"></div>
+<div class="insights" id="featInsights"></div>
+<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px"><b style="font-size:14px">Recommendations</b><a style="font-size:12.5px;color:#FF5A1F;font-weight:700">View all recommendations</a></div>
+<div id="featRecs"></div>
+</div></div></div>
+<script>
+const FEATS={
+"Admin copilot":{t:"Run your operations with an AI assistant",
+ d:"Admin copilot proactively surfaces personalised insights and recommends workflow and set-up improvements. Admins can ask questions and apply approved changes, optimising operations without the busywork.",
+ ins:[["✓","Churn risk steady","High-risk customers held at 986 this week, the same as last week.","View dashboard"],
+      ["↗","Revenue at risk increase","₹1,38,718/month is now exposed across high-risk accounts.","Check the reasons"],
+      ["⚠","Response time increase","Outreach to high-risk customers is 20 minutes slower on average.","View latest trends"]],
+ rec:[["Route high-risk customers to assignee: Retention Team","Save rate could improve by 18%"],
+      ["Change playbook status for segment: Month-to-month","Revenue protected could improve by ₹42,000/month"]]},
+"Automated retention playbooks":{t:"Playbooks that run themselves",
+ d:"When risk crosses your threshold, RetainAI triggers the right playbook automatically — win-back offers, check-ins and escalations — and tracks whether it worked.",
+ ins:[["✓","986 customers queued","High-risk customers ready for this week's save playbook.","View playbooks"],
+      ["↗","Save rate up 12%","Personalised offers are outperforming generic discounts.","Check the reasons"],
+      ["⚠","42 offers unopened","Follow-up reminders could recover these customers.","View latest trends"]],
+ rec:[["Send win-back offer to segment: Electronic check","Revenue protected could improve by ₹18,500/month"],
+      ["Escalate unresponsive high-risk accounts to CSM","Save rate could improve by 9%"]]},
+"Ask RetainAI insights":{t:"Ask anything about your customers",
+ d:"Ask RetainAI answers questions grounded in your live customer data — who is at risk, why, and what to do next — in plain language.",
+ ins:[["✓","Answers from live data","Every answer cites your current scores and segments.","Try a question"],
+      ["↗","Top driver identified","Contract type drives 34% of churn risk this month.","Check the reasons"],
+      ["⚠","New segment emerging","Fiber optic customers under 6 months are spiking in risk.","View latest trends"]],
+ rec:[["Create segment view: New fiber customers","Earlier intervention could cut churn by 11%"],
+      ["Schedule weekly risk digest for leadership","Decision time could improve by 2 days"]]},
+"Feedback themes":{t:"Hear why customers really leave",
+ d:"RetainAI clusters feedback, tickets and survey text into themes, so you fix the root causes behind churn — not just the symptoms.",
+ ins:[["✓","Billing theme shrinking","Billing complaints down 23% after the new invoice format.","View themes"],
+      ["↗","Speed theme growing","Network speed mentions up 31% in fiber segment.","Check the reasons"],
+      ["⚠","Support wait flagged","Long waits now correlate with 2.1x churn odds.","View latest trends"]],
+ rec:[["Route speed complaints to network team","Resolution time could improve by 1 day"],
+      ["Add proactive outage updates for fiber segment","Churn could improve by 7%"]]},
+"Agent activity":{t:"See every AI action, governed",
+ d:"Every score, playbook and outreach the AI runs is logged with who approved it — full transparency for regulated teams.",
+ ins:[["✓","All actions audited","Hash-chained log verified for the last 30 days.","View audit log"],
+      ["↗","Automation rate 80%","Four of five interventions now run without manual work.","Check the reasons"],
+      ["⚠","3 approvals pending","Enterprise playbooks waiting on admin approval.","Review now"]],
+ rec:[["Auto-approve low-value win-back offers","Cycle time could improve by 6 hours"],
+      ["Add second approver for enterprise accounts","Governance coverage could reach 100%"]]},
+"Intelligent triage":{t:"Every customer routed to the right action",
+ d:"Intelligent triage reads risk, value and context to route each customer to the right team, offer and channel automatically.",
+ ins:[["✓","Routing accuracy 94%","High-value accounts reaching senior CSMs first.","View routing"],
+      ["↗","Time-to-action down 40%","Triage removes manual queue sorting.","Check the reasons"],
+      ["⚠","VIP queue growing","12 enterprise accounts need attention today.","View queue"]],
+ rec:[["Prioritise VIP accounts in morning queue","Save rate could improve by 14%"],
+      ["Route billing-risk customers to finance desk","Resolution could improve by 1 day"]]},
+"Auto assist":{t:"AI drafts, humans approve",
+ d:"Auto assist drafts outreach, summaries and next steps for your team — your people review and send in one click.",
+ ins:[["✓","Draft quality high","92% of AI drafts sent without edits this week.","View drafts"],
+      ["↗","Handle time down 35%","Reps spend time on customers, not typing.","Check the reasons"],
+      ["⚠","Tone check flagged 4 drafts","Review before sending to enterprise accounts.","Review now"]],
+ rec:[["Enable auto assist for win-back emails","Outreach volume could improve by 3x"],
+      ["Add brand voice examples for drafts","Edit rate could improve by 18%"]]}
+};
+const DEFAULT={t:"",d:"Included in your RetainAI plan — live in your workspace from day one, with your own customer data.",
+ ins:FEATS["Admin copilot"].ins,rec:FEATS["Admin copilot"].rec};
+function openFeat(name){
+ const f=FEATS[name]||{...DEFAULT,t:name};
+ document.getElementById("featTitle").textContent=f.t;
+ document.getElementById("featDesc").textContent=f.d;
+ const now=new Date(),then=new Date(now-7*864e5);
+ const fmt=d=>d.toLocaleDateString("en-IN",{day:"numeric",month:"short"});
+ document.getElementById("featRange").textContent=fmt(then)+" – "+fmt(now)+", "+now.getFullYear();
+ document.getElementById("featInsights").innerHTML=f.ins.map(i=>
+  `<div class="insight"><span style="font-size:16px">${i[0]}</span><b>${i[1]}</b><span>${i[2]}</span><a>${i[3]} ✦</a></div>`).join("");
+ document.getElementById("featRecs").innerHTML=f.rec.map(r=>
+  `<div class="rec"><div><b>${r[0]}</b><span>${r[1]}</span></div><a>View details</a></div>`).join("");
+ document.getElementById("featModal").classList.add("open");
+ document.body.style.overflow="hidden";
+}
+document.querySelectorAll(".plan li").forEach(li=>{
+ li.title="Click to preview";
+ li.onclick=()=>openFeat(li.textContent.replace("✦ AI","").trim());
+});
+const close=()=>{document.getElementById("featModal").classList.remove("open");document.body.style.overflow="";};
+document.getElementById("featClose").onclick=close;
+document.getElementById("featModal").addEventListener("click",e=>{if(e.target.id==="featModal")close();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")close();});
+</script><footer class="footer">RetainAI — Predict churn before it happens. Retain every customer.</footer></body></html>

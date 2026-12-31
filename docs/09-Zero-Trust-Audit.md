@@ -1,4 +1,4 @@
-# RetainIQ Zero-Trust Audit — 29 Dec 2026
+# RetainAI Zero-Trust Audit — 29 Dec 2026
 
 Scope: production/ stack (API, auth, DB schema, workers, storage,
 webhooks, compose). Prototype code (backend/retainiq/api.py,

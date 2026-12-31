@@ -1,0 +1,32 @@
+# Single-domain override for retainai.duckdns.org
+services:
+  caddy:
+    volumes:
+      - ./caddy/Caddyfile.duckdns:/etc/caddy/Caddyfile:ro
+  keycloak:
+    environment:
+      KC_HOSTNAME: https://retainai.duckdns.org/kc
+      KC_HTTP_RELATIVE_PATH: /kc
+  api:
+    networks: [internal, edge]
+    extra_hosts:
+      - "retainai.duckdns.org:host-gateway"
+    environment:
+      ALLOW_SIGNUP: "1"
+      SYSTEM_SMTP_EMAIL: ${SYSTEM_SMTP_EMAIL:-}
+      SYSTEM_SMTP_APP_PASSWORD: ${SYSTEM_SMTP_APP_PASSWORD:-}
+      APP_BASE_URL: https://retainai.duckdns.org
+      OIDC_ISSUER: https://retainai.duckdns.org/kc/realms/retainiq
+      OIDC_REDIRECT_URI: https://retainai.duckdns.org/auth/callback
+      AUTH_ISSUER: https://retainai.duckdns.org/kc/realms/retainiq
+      AUTH_JWKS_URL: https://retainai.duckdns.org/kc/realms/retainiq/protocol/openid-connect/certs
+  worker-ingest:
+    environment:
+      OIDC_ISSUER: https://retainai.duckdns.org/kc/realms/retainiq
+      AUTH_ISSUER: https://retainai.duckdns.org/kc/realms/retainiq
+      AUTH_JWKS_URL: https://retainai.duckdns.org/kc/realms/retainiq/protocol/openid-connect/certs
+  worker-train:
+    environment:
+      OIDC_ISSUER: https://retainai.duckdns.org/kc/realms/retainiq
+      AUTH_ISSUER: https://retainai.duckdns.org/kc/realms/retainiq
+      AUTH_JWKS_URL: https://retainai.duckdns.org/kc/realms/retainiq/protocol/openid-connect/certs

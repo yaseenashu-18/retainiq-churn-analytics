@@ -31,7 +31,7 @@ ON CONFLICT DO NOTHING;
 
 CREATE TABLE user_roles (
   org_id UUID NOT NULL REFERENCES orgs(id),
-  user_id UUID NOT NULL REFERENCES users(id),
+  user_id TEXT NOT NULL,
   role TEXT NOT NULL REFERENCES roles(name),
   PRIMARY KEY (org_id, user_id, role)
 );
@@ -195,13 +195,13 @@ BEGIN
     EXECUTE format('ALTER TABLE %I FORCE ROW LEVEL SECURITY', t);
     EXECUTE format(
       'CREATE POLICY tenant_isolation ON %I '
-      'USING (org_id = current_setting(''app.org_id'', true)::uuid) '
-      'WITH CHECK (org_id = current_setting(''app.org_id'', true)::uuid)', t);
+      'USING (org_id = nullif(current_setting(''app.org_id'', true),'')::uuid) '
+      'WITH CHECK (org_id = nullif(current_setting(''app.org_id'', true),'')::uuid)', t);
   END LOOP;
 END $$;
 
 GRANT SELECT, INSERT, UPDATE, DELETE ON
-  users, user_roles, identities, feature_events, feature_latest,
+  orgs, users, user_roles, identities, feature_events, feature_latest,
   model_versions, model_artifacts, scores, crm_outcomes, jobs,
   org_secrets, webhook_nonces
   TO retainiq_app;
@@ -237,9 +237,9 @@ ALTER TABLE interventions FORCE ROW LEVEL SECURITY;
 ALTER TABLE alerts_sent ENABLE ROW LEVEL SECURITY;
 ALTER TABLE alerts_sent FORCE ROW LEVEL SECURITY;
 CREATE POLICY interventions_tenant ON interventions
-  USING (org_id = current_setting('app.org_id')::uuid);
+  USING (org_id = nullif(current_setting('app.org_id', true),'')::uuid);
 CREATE POLICY alerts_tenant ON alerts_sent
-  USING (org_id = current_setting('app.org_id')::uuid);
+  USING (org_id = nullif(current_setting('app.org_id', true),'')::uuid);
 GRANT SELECT, INSERT, UPDATE, DELETE ON interventions, alerts_sent
   TO retainiq_app;
 
@@ -258,8 +258,8 @@ ALTER TABLE relation_tuples FORCE ROW LEVEL SECURITY;
 ALTER TABLE usage_daily ENABLE ROW LEVEL SECURITY;
 ALTER TABLE usage_daily FORCE ROW LEVEL SECURITY;
 CREATE POLICY tuples_tenant ON relation_tuples
-  USING (org_id = current_setting('app.org_id')::uuid);
+  USING (org_id = nullif(current_setting('app.org_id', true),'')::uuid);
 CREATE POLICY usage_tenant ON usage_daily
-  USING (org_id = current_setting('app.org_id')::uuid);
+  USING (org_id = nullif(current_setting('app.org_id', true),'')::uuid);
 GRANT SELECT, INSERT, UPDATE ON relation_tuples TO retainiq_app;
 GRANT SELECT, INSERT, UPDATE ON usage_daily TO retainiq_app;

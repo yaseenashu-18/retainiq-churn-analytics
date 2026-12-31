@@ -1,7 +1,7 @@
 # Client Product Vision — Retention Analytics Platform
 
 **Version:** 1.0 · **Date:** 29 Dec 2026
-**Working name:** RetainIQ (alternatives: ChurnGuard, Retainly Analytics)
+**Working name:** RetainAI (alternatives: ChurnGuard, Retainly Analytics)
 **Idea:** Grow the telecom churn portfolio project into a sellable,
 multi-industry customer retention application that a client can log
 into, connect their data to, and see live churn risk, revenue at risk

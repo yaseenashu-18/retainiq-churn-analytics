@@ -67,7 +67,7 @@ class OIDCClient:
             self._jwks = PyJWKClient(self.discovery["jwks_uri"])
         return self._jwks
 
-    def login_url(self, store):
+    def login_url(self, store, action=None):
         """store: Redis-like client for state/verifier/nonce."""
         verifier, challenge = pkce_pair()
         state, nonce = secrets.token_urlsafe(32), secrets.token_urlsafe(32)
@@ -79,6 +79,8 @@ class OIDCClient:
             "state": state, "nonce": nonce,
             "code_challenge": challenge, "code_challenge_method": "S256",
         }
+        if action:
+            params["kc_action"] = action
         return f"{self.discovery['authorization_endpoint']}?{urlencode(params)}"
 
     def _token_request(self, data):

@@ -1,4 +1,4 @@
-# RetainIQ Zero-Trust Autonomous Platform — Technical Specification
+# RetainAI Zero-Trust Autonomous Platform — Technical Specification
 
 Scope: structural patterns and specifications. Existing controls
 (Keycloak OIDC PKCE RS256, PostgreSQL RLS, hash-chained audit,

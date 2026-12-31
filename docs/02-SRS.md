@@ -1,4 +1,4 @@
-# SRS — RetainIQ: Customer Retention Analytics Platform
+# SRS — RetainAI: Customer Retention Analytics Platform
 
 **Version:** 2.0 (client product) · **Date:** 29 Dec 2026
 Every requirement is testable. Phase tags: [P1] portfolio foundation,
@@ -7,7 +7,7 @@ Every requirement is testable. Phase tags: [P1] portfolio foundation,
 ## 1. User roles and permissions
 | Role | Permissions |
 |---|---|
-| Super Admin (RetainIQ owner) | Platform config, templates, client workspaces support access (logged) |
+| Super Admin (RetainAI owner) | Platform config, templates, client workspaces support access (logged) |
 | Client Admin | Workspace settings, users/roles, data connections, billing, delete/export data |
 | Manager | Dashboard, high-risk lists, playbooks, alerts, reports, exports |
 | Viewer | Dashboard and reports only; no export, no settings |

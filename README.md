@@ -1,4 +1,4 @@
-# RetainIQ — Customer Churn & Revenue Retention Analytics
+# RetainAI — Customer Churn & Revenue Retention Analytics
 
 **Which customers will leave, why, how much revenue is at risk, and
 what should the business do first?**
@@ -7,7 +7,7 @@ A Data Analyst + AIML portfolio project on the IBM Telco Customer
 Churn dataset (7,043 customers), built end to end: SQL KPIs, Python
 EDA, an interactive dashboard, an XGBoost churn model with SHAP
 explanations, and retention playbooks with revenue impact estimates.
-It is also Phase 1 of **RetainIQ**, a planned multi-industry retention
+It is also Phase 1 of **RetainAI**, a planned multi-industry retention
 analytics product (see `docs/06-Client-Product-Vision.md`).
 
 ![Dashboard overview](reports/charts/00_dashboard_overview.png)

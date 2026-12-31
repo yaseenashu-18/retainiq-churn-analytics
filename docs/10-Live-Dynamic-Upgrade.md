@@ -1,4 +1,4 @@
-# RetainIQ Live Dynamic Upgrade — Migration Plan
+# RetainAI Live Dynamic Upgrade — Migration Plan
 
 Audit basis: production/app/main.py routes, db.py repositories,
 schema.sql (RLS/audit), model_service UBJSON/S3, workers, dashboard

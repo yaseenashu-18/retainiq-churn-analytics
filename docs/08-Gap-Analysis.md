@@ -1,4 +1,4 @@
-# RetainIQ — Gap Analysis: Active Code vs Target Architecture
+# RetainAI — Gap Analysis: Active Code vs Target Architecture
 
 **Date:** 29 Dec 2026 · **Method:** direct inspection of
 `backend/retainiq/`, `dashboard/`, `src/`, `tests/` against

@@ -12,6 +12,7 @@ and SHAP values from the loaded booster.
 import hashlib
 import json
 import math
+import re
 import sys
 from pathlib import Path
 
@@ -21,7 +22,37 @@ import shap
 import xgboost as xgb
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from backend.retainiq.models import CalibratedChurnModel
+from .calibrated import CalibratedChurnModel
+
+
+TARGET_RE = re.compile(r"churn|attrition|exit|left|cancel", re.I)
+ID_RE = re.compile(r"(_id$|^id$|customer_?id|user|member|clientnum|account_?id)", re.I)
+DATE_RE = re.compile(r"date|time|_at$", re.I)
+
+
+def detect_column(columns, pattern, fallback=None):
+    for c in columns:
+        if pattern.search(str(c)):
+            return c
+    return fallback
+
+
+def add_temporal_features(df):
+    """Date columns -> Recency (days since activity, relative to the
+    latest date in the file) features for XGBoost."""
+    df = df.copy()
+    for col in list(df.columns):
+        if not DATE_RE.search(str(col)):
+            continue
+        parsed = pd.to_datetime(df[col], errors="coerce")
+        if parsed.notna().mean() < 0.8:
+            continue
+        ref = parsed.max()
+        name = "days_since_" + re.sub(r"[^0-9a-z]+", "_",
+                                      str(col).lower()).strip("_")
+        df[name] = (ref - parsed).dt.days.astype(float)
+        df = df.drop(columns=[col])
+    return df
 
 
 def _sha256(blob: bytes) -> str:
@@ -33,6 +64,7 @@ class LoadedModel:
         self.booster, self.meta = booster, meta
 
     def transform(self, df):
+        df = add_temporal_features(df)
         rows = []
         for _, record in df.iterrows():
             row = []
@@ -55,7 +87,7 @@ class LoadedModel:
     def predict_proba(self, df):
         matrix = xgb.DMatrix(self.transform(df),
                              feature_names=self.meta["feature_names"])
-        raw = self.booster.predict(matrix)
+        raw = self.booster.predict(matrix, output_margin=True)
         a, b = self.meta["calibration"]["a"], self.meta["calibration"]["b"]
         # sklearn sigmoid calibration: p = 1 / (1 + exp(a * raw + b))
         return 1.0 / (1.0 + np.exp(a * raw + b))
@@ -92,11 +124,27 @@ class ModelService:
 
     def train_and_register(self, org_id, df, target_col="Churn",
                            id_col="customerID", actor="system"):
+        # regex target/ID detection (churn|attrition|exit|left,
+        # *_id|user|member) instead of static lists
+        if target_col not in df.columns:
+            target_col = detect_column(df.columns, TARGET_RE,
+                                       target_col)
+        if id_col not in df.columns:
+            id_col = detect_column(df.columns, ID_RE, id_col)
         y_raw = df[target_col].astype(str).str.strip().str.lower()
         y = y_raw.isin(["yes", "true", "1", "dropout",
                          "attrited customer"]).astype(int)
         X = df.drop(columns=[c for c in [id_col, target_col]
-                             if c in df.columns])
+                             if c in df.columns]).copy()
+        X = add_temporal_features(X)
+        # CSV uploads arrive as strings: coerce numeric-looking columns,
+        # drop ID-like high-cardinality text columns
+        for col in list(X.columns):
+            coerced = pd.to_numeric(X[col], errors="coerce")
+            if coerced.notna().mean() >= 0.9:
+                X[col] = coerced
+            elif X[col].nunique(dropna=True) > 50:
+                X = X.drop(columns=[col])
         trained = CalibratedChurnModel().fit(X, y)
         calibrated = trained.model.calibrated_classifiers_[0]
         pipeline = calibrated.estimator
@@ -108,10 +156,14 @@ class ModelService:
         categorical = [c for c in X.columns if c not in numeric]
         # Match ColumnTransformer order: numeric block, categorical block
         feature_names = list(pre.get_feature_names_out())
-        encoder = pre.named_transformers_["cat"].named_steps["oh"]
-        categories = {col: [str(v) for v in cats]
-                      for col, cats in zip(categorical,
-                                           encoder.categories_)}
+        # all-numeric files have no fitted categorical encoder
+        try:
+            encoder = pre.named_transformers_["cat"].named_steps["oh"]
+            categories = {col: [str(v) for v in cats]
+                          for col, cats in zip(
+                              categorical, encoder.categories_)}
+        except Exception:
+            categories = {}
         meta = {
             "format": "xgboost-ubjson",
             "numeric": numeric, "categorical": categorical,
@@ -189,15 +241,31 @@ class ModelService:
                 f"no champion model for org {org_id}; train first")
         df = pd.DataFrame(records)
         prob = model.predict_proba(df)
+        # small-dataset Bayesian shrinkage toward the mean risk
+        if len(records) < 500 and len(records):
+            base = float(prob.mean())
+            weight = len(records) / (len(records) + 50.0)
+            prob = weight * prob + (1 - weight) * base
+        # adaptive High band: >=60% OR top-decile capture (>=25%),
+        # so imbalanced churn is not missed by a static cutoff
+        decile = float(np.quantile(prob, 0.9)) if len(prob) else 1.0
+        high_cut = min(0.6, max(0.25, decile))
         reasons = model.shap_reasons(df)
         out = []
         for i, record in enumerate(records):
             p = float(prob[i])
             out.append({
                 "entity_id": str(record.get("customerID")
-                                 or record.get("id") or ""),
+                                 or record.get("customer_id")
+                                 or record.get("id")
+                                 or record.get("user_id")
+                                 or record.get("account_id")
+                                 or record.get("member_id")
+                                 or record.get("Member_ID")
+                                 or record.get("employee_id")
+                                 or record.get("CLIENTNUM") or ""),
                 "probability": round(p, 4),
-                "band": "High" if p >= 0.6 else "Medium" if p >= 0.3 else "Low",
+                "band": "High" if p >= high_cut else "Medium" if p >= 0.3 else "Low",
                 "reasons": reasons[i],
             })
         return out

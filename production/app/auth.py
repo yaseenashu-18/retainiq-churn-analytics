@@ -51,6 +51,8 @@ class AuthContext:
     org_id: str
     roles: tuple
     scopes: tuple = ()
+    name: str = ""
+    email: str = ""
 
     def require(self, action):
         allowed = set()
@@ -94,14 +96,16 @@ class JWTValidator:
             token, key, algorithms=algorithms,
             audience=self.audience, issuer=self.issuer,
             options={"require": ["exp", "iss", "aud", "sub"]})
-        org_id = claims.get("org_id")
-        if not org_id:
-            raise PermissionError("token missing org_id claim")
+        # org_id/roles come from DB identity mapping (source of truth);
+        # token claims are only a fallback for provisioned test tokens
+        org_id = claims.get("org_id") or ""
         roles = claims.get("roles") or [claims.get("role", "viewer")]
         return AuthContext(
             user_id=claims["sub"], org_id=str(org_id),
             roles=tuple(roles),
-            scopes=tuple(str(claims.get("scope", "")).split()))
+            scopes=tuple(str(claims.get("scope", "")).split()),
+            name=claims.get("name", "") or claims.get("preferred_username", ""),
+            email=claims.get("email", ""))
 
 
 def authenticate(headers: dict, validator: JWTValidator) -> AuthContext:

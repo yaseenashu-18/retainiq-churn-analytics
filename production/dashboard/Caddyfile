@@ -1,5 +1,36 @@
 :80 {
+	header Cache-Control "no-cache, must-revalidate"
 	root * /usr/share/caddy
+	@root path /
+	handle @root {
+		rewrite * /landing.html
+		file_server
+	}
+	@pricing path /pricing
+	handle @pricing {
+		rewrite * /pricing.html
+		file_server
+	}
+	@contact path /contact
+	handle @contact {
+		rewrite * /contact.html
+		file_server
+	}
+	@reset path /reset-password
+	handle @reset {
+		rewrite * /index.html
+		file_server
+	}
+	@app path /app /app/*
+	handle @app {
+		rewrite * /index.html
+		file_server
+	}
+	@solutions path /solutions /solutions/*
+	handle @solutions {
+		try_files {path} {path}.html {path}/index.html /solutions/index.html
+		file_server
+	}
 	file_server
 	header {
 		X-Content-Type-Options nosniff

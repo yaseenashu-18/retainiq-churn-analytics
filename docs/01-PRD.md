@@ -1,11 +1,11 @@
-# PRD — RetainIQ: Customer Retention Analytics Platform
+# PRD — RetainAI: Customer Retention Analytics Platform
 
 **Version:** 2.0 (client product) · **Date:** 29 Dec 2026 · **Owner:** Mohammed Yaseen
 **Status:** Product definition — portfolio MVP is Phase 1, sellable client product is the goal
 **Related:** 02-SRS.md · 03-Architecture.md · 04-UI-UX.md · 05-Development-Plan.md · 06-Client-Product-Vision.md
 
 ## 1. Product summary
-RetainIQ is a multi-industry customer retention platform. A client
+RetainAI is a multi-industry customer retention platform. A client
 connects their customer data and gets a live dashboard answering:
 which customers will leave, why, how much revenue is at risk, and what
 retention action to take first — updated automatically, with alerts
@@ -105,7 +105,7 @@ issuing, guaranteed-outcome claims, on-premise deployment, true streaming.
 | Model quality | ROC-AUC + recall/precision reported per client; beats baseline |
 | Alert usefulness | Alerts only for defined high-value/threshold events; no spam |
 | Pilot success | Agreed metric measured (churn % trend, revenue retained) over pilot |
-| Retention of RetainIQ clients | Pilot converts to monthly plan |
+| Retention of RetainAI clients | Pilot converts to monthly plan |
 
 ## 11. Pricing direction (validate with first pilot)
 Paid pilot (fixed fee, 2–4 weeks: setup + dashboard + recommendations),

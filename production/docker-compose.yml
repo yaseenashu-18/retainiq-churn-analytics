@@ -1,4 +1,4 @@
-# RetainIQ self-hosted production stack — 100% open source.
+# RetainAI self-hosted production stack — 100% open source.
 # Only Caddy publishes host ports (80/443/443udp). PostgreSQL,
 # Valkey, Garage (S3+admin) and the API stay on internal networks.
 #
@@ -57,7 +57,7 @@ services:
       APP_DB_PASSWORD: ${APP_DB_PASSWORD:?}
       KEYCLOAK_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?}
     volumes:
-      - pgdata:/var/lib/postgresql/data
+      - pgdata:/var/lib/postgresql
       - ./db/init/00-roles.sh:/docker-entrypoint-initdb.d/00-roles.sh:ro
       - ./db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
     healthcheck:
@@ -96,12 +96,12 @@ services:
       DATABASE_URL: postgresql+psycopg://retainiq_app:${APP_DB_PASSWORD}@postgres:5432/retainiq
       REDIS_URL: redis://:${VALKEY_PASSWORD}@valkey:6379/0
       OIDC_ISSUER: https://${AUTH_DOMAIN}/realms/retainiq
-      OIDC_CLIENT_ID: ${OIDC_CLIENT_ID:-retainiq-dashboard}
+      OIDC_CLIENT_ID: ${OIDC_CLIENT_ID:-retainai-dashboard}
       OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:?}
       OIDC_REDIRECT_URI: https://${API_DOMAIN}/auth/callback
-      OIDC_AUDIENCE: retainiq-api
+      OIDC_AUDIENCE: retainai-api
       AUTH_ISSUER: https://${AUTH_DOMAIN}/realms/retainiq
-      AUTH_AUDIENCE: retainiq-api
+      AUTH_AUDIENCE: retainai-api
       AUTH_JWKS_URL: https://${AUTH_DOMAIN}/realms/retainiq/protocol/openid-connect/certs
       RETAINIQ_STRICT_IDENTITY: "1"
       SECRETS_ENCRYPTION_KEY: ${SECRETS_ENCRYPTION_KEY:?}
@@ -145,7 +145,7 @@ services:
     environment:
       VITE_API_BASE_URL: https://${API_DOMAIN}
       VITE_AUTH_ISSUER: https://${AUTH_DOMAIN}/realms/retainiq
-      VITE_AUTH_CLIENT_ID: ${OIDC_CLIENT_ID:-retainiq-dashboard}
+      VITE_AUTH_CLIENT_ID: ${OIDC_CLIENT_ID:-retainai-dashboard}
       VITE_DEMO_MODE: "false"
     depends_on: [api]
     networks: [internal]

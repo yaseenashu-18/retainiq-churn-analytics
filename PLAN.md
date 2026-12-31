@@ -51,6 +51,6 @@
   (`reports/testing-security-audit.md`: all stages pass, metrics
   reproduce, no secrets; demo safe with sample data only)
 - [ ] Push to GitHub — blocked: connector cannot create repos (403).
-  Owner to create public empty repo `retainiq-churn-analytics` and
+  Owner to create public empty repo `retainai-churn-analytics` and
   grant Muse GitHub App access; then push text files.
 - [ ] Post on LinkedIn after repo link exists

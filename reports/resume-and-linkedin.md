@@ -1,7 +1,7 @@
 # Resume Bullet + LinkedIn Post (Day 7)
 
 ## Resume project entry
-**RetainIQ — Customer Churn & Revenue Retention Analytics**
+**RetainAI — Customer Churn & Revenue Retention Analytics**
 SQL · Python (Pandas, scikit-learn, XGBoost, SHAP) · Power BI/DAX · GitHub
 
 - Analysed 7,043 telecom customers with SQL and Python; found 26.54%
@@ -22,7 +22,7 @@ on 7,043 customers: 26.54% churn, 30.5% revenue at risk, model ROC-AUC
 0.840, with per-customer risk scores, explanations and retention playbooks."
 
 ## LinkedIn post draft (review before posting)
-I built RetainIQ — a customer churn & revenue retention analytics project.
+I built RetainAI — a customer churn & revenue retention analytics project.
 
 The problem: 26.54% of 7,043 telecom customers churned, and they held
 30.5% of monthly revenue. Churn is a revenue problem, not just a
@@ -47,7 +47,7 @@ GitHub: <repo link after publish>
 #DataAnalytics #MachineLearning #SQL #Python #PowerBI #ChurnAnalysis
 
 ## Interview pitch (60 seconds)
-"I built RetainIQ to answer which customers will leave, why, and how
+"I built RetainAI to answer which customers will leave, why, and how
 much revenue is at risk. On 7,043 telecom customers, churn was 26.54%
 but 30.5% of monthly revenue. I used SQL as the KPI source of truth,
 cross-checked with Python, built a dashboard with segment slicers,

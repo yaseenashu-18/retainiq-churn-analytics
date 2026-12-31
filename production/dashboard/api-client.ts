@@ -1,4 +1,4 @@
-// RetainIQ dashboard production configuration + API client.
+// RetainAI dashboard production configuration + API client.
 // Build-time env (Vite): VITE_API_BASE_URL, VITE_AUTH_ISSUER,
 // VITE_AUTH_CLIENT_ID, VITE_DEMO_MODE. Production: DEMO_MODE=false,
 // no embedded data, no in-browser training; all ingestion, scoring

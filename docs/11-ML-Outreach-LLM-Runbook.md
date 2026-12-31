@@ -1,4 +1,4 @@
-# RetainIQ ML + OSS Outreach + $0 LLM — Runbook
+# RetainAI ML + OSS Outreach + $0 LLM — Runbook
 
 Zero-trust preserved: RLS, hash-chained audit, SHA-256 artifacts,
 org-scoped everything. No DDL change required — anomaly flags,
