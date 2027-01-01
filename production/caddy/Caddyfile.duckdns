@@ -38,6 +38,12 @@ retainai.duckdns.org {
 	handle /health {
 		reverse_proxy api:8000
 	}
+	handle /owner* {
+		reverse_proxy api:8000
+	}
+	handle /my-organisations {
+		reverse_proxy api:8000
+	}
 	handle /me {
 		reverse_proxy api:8000
 	}

@@ -125,11 +125,24 @@ def create_app(database_url=None, validator=None, webhook_secret=None, redis_cli
         except Exception as exc:
             raise HTTPException(status_code=401, detail=str(exc))
         identity = db.resolve_identity(ctx.user_id)
+        owner_email = os.environ.get(
+            "PLATFORM_OWNER_EMAIL", "yaseenashu18@gmail.com").lower()
+        is_owner = (ctx.email or "").lower() == owner_email
         if identity:
-            # DB is RBAC source of truth; token org/roles ignored
+            # DB is RBAC source of truth; token org/roles ignored.
+            # Platform owner (founder) gets owner role on top.
+            roles = tuple(identity["roles"])
+            if not is_owner:
+                _org = db.org_info(identity["org_id"])
+                if _org.get("status") == "suspended":
+                    raise HTTPException(
+                        status_code=403,
+                        detail="organisation suspended by RetainAI")
+            if is_owner and "owner" not in roles:
+                roles = ("owner",) + roles
             return AuthContext(user_id=identity["user_id"],
                                org_id=identity["org_id"],
-                               roles=tuple(identity["roles"]),
+                               roles=roles,
                                scopes=ctx.scopes, name=ctx.name,
                                email=ctx.email)
         strict = strict_identity if strict_identity is not None else \
@@ -652,7 +665,53 @@ def create_app(database_url=None, validator=None, webhook_secret=None, redis_cli
         return {"user_id": ctx.user_id, "org_id": ctx.org_id,
                 "org_name": org.get("name", ""), "roles": list(ctx.roles),
                 "name": ctx.name, "email": ctx.email,
+                "is_owner": "owner" in ctx.roles,
                 "must_change_password": db.must_change_password(ctx.org_id, ctx.user_id)}
+
+    @app.get("/owner/overview")
+    def owner_overview(ctx: AuthContext = Depends(auth)):
+        require(ctx, "platform_owner")
+        return db.platform_overview()
+
+    @app.get("/owner/dashboard")
+    def owner_dashboard(ctx: AuthContext = Depends(auth)):
+        require(ctx, "platform_owner")
+        import shutil as _shutil
+        data = db.owner_dashboard()
+        disk = _shutil.disk_usage("/")
+        data["health"] = {
+            "api": "healthy", "database": "connected",
+            "disk_free_gb": round(disk.free / 1e9, 1),
+            "disk_used_pct": round(disk.used / disk.total * 100, 1)}
+        return data
+
+    @app.post("/owner/org")
+    def owner_org(body: dict, ctx: AuthContext = Depends(auth)):
+        require(ctx, "platform_owner")
+        result = db.owner_set_org(body.get("org_id", ""),
+                                  body.get("status"), body.get("plan"))
+        db.audit(ctx.org_id, ctx.user_id, "owner_org_update",
+                 {"reason": f"Owner updated organisation: {result}"})
+        return result
+
+    @app.post("/owner/announce")
+    def owner_announce(body: dict, ctx: AuthContext = Depends(auth)):
+        require(ctx, "platform_owner")
+        subject = str(body.get("subject", "")).strip()[:160]
+        message = str(body.get("message", "")).strip()[:4000]
+        if not subject or not message:
+            raise HTTPException(status_code=422,
+                                detail="subject and message required")
+        sent = 0
+        for org in db.platform_overview()["organisations"]:
+            for m in org["members"]:
+                if "admin" in (m.get("roles") or []):
+                    r = db.system_send_email(
+                        m["email"], subject, message,
+                        headline=subject, company_name=org["name"])
+                    if r and r.get("sent"):
+                        sent += 1
+        return {"sent": sent}
 
     @app.get("/customers/priority")
     def priority(limit: int = 5000, ctx: AuthContext = Depends(auth)):

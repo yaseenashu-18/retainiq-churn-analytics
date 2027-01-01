@@ -732,7 +732,7 @@ class Database:
                 func.count(), func.max(scores.c.scored_at),
                 func.sum(scores.c.probability))
                 .where(scores.c.org_id == str(org_id))).one()
-        return {"build": "20270101-0208", "version": f"{ev[0]}:{ev[1]}:{sc[0]}:{sc[1]}:"
+        return {"build": "20270101-2328", "version": f"{ev[0]}:{ev[1]}:{sc[0]}:{sc[1]}:"
                            f"{round(float(sc[2] or 0), 4)}"}
 
     def overview(self, org_id):
@@ -3292,6 +3292,116 @@ class Database:
                              "roles": member_roles.get(m["user_id"], [])}
                             for m in members]})
         return result
+
+    def platform_overview(self):
+        """Owner-only: every organisation, member and count."""
+        with self.session() as s:
+            org_rows = s.execute(select(orgs)).mappings().all()
+        result = []
+        for org in org_rows:
+            oid = str(org["id"])
+            with self.session(oid) as s:
+                members = s.execute(select(identities).where(
+                    identities.c.org_id == oid)).mappings().all()
+                mroles = {}
+                for mr in s.execute(select(user_roles).where(
+                        user_roles.c.org_id == oid)).mappings().all():
+                    mroles.setdefault(mr["user_id"], []).append(mr["role"])
+                customers = s.execute(
+                    select(feature_events.c.entity_id).where(
+                        feature_events.c.org_id == oid,
+                        ~feature_events.c.feature.like("\\_\\_%"))
+                    .distinct()).scalars().all()
+            result.append({
+                "org_id": oid, "name": org.get("name", ""),
+                "plan": org.get("plan", ""), "status": org.get("status", ""),
+                "created_at": str(org.get("created_at", "")),
+                "customers": len(customers),
+                "members": [{"email": m["email"],
+                             "roles": mroles.get(m["user_id"], [])}
+                            for m in members]})
+        return {"organisations": result,
+                "total_organisations": len(result),
+                "total_members": sum(len(o["members"]) for o in result),
+                "total_customers": sum(o["customers"] for o in result)}
+
+    def owner_dashboard(self):
+        """Founder view: logins, activity, growth, security, AI use."""
+        import datetime as _dt
+        now = time.time()
+        overview = self.platform_overview()
+        logins, security, signups = [], [], []
+        ai_use, last_active, uploads = {}, {}, {}
+        for org in overview["organisations"]:
+            oid = org["org_id"]
+            entries = self.audit_entries(oid, limit=500)
+            for e in entries:
+                ts = e.get("ts") or 0
+                if ts > last_active.get(oid, 0):
+                    last_active[oid] = ts
+                row = {"org": org["name"], "org_id": oid,
+                       "email": e.get("email", ""), "user": e.get("user", ""),
+                       "action": e.get("action", ""), "ts": ts,
+                       "when": _dt.datetime.fromtimestamp(ts).strftime(
+                           "%d %b %Y, %I:%M %p") if ts else ""}
+                if e.get("action") == "login":
+                    logins.append(row)
+                if e.get("action") in ("signup_org", "team_invite",
+                                       "password_changed",
+                                       "forgot_password"):
+                    security.append(row)
+                if e.get("action") == "signup_org":
+                    signups.append(row)
+                if e.get("action") in ("ingest", "upload", "train"):
+                    uploads[oid] = uploads.get(oid, 0) + 1
+            try:
+                with self.session(oid) as s:
+                    rows = s.execute(select(feature_events.c.value).where(
+                        feature_events.c.org_id == oid,
+                        feature_events.c.feature == "__ask_history__")
+                    ).scalars().all()
+                ai_use[oid] = sum(len(r or []) for r in rows)
+            except Exception:
+                ai_use[oid] = 0
+            org["last_active"] = (
+                _dt.datetime.fromtimestamp(last_active[oid]).strftime(
+                    "%d %b %Y, %I:%M %p") if last_active.get(oid) else "Never")
+            org["active_7d"] = bool(last_active.get(oid, 0) > now - 7 * 86400)
+            org["uploads"] = uploads.get(oid, 0)
+            org["ask_messages"] = ai_use[oid]
+            try:
+                org["gmail_connected"] = bool(self.gmail_config(oid))
+            except Exception:
+                org["gmail_connected"] = False
+        logins.sort(key=lambda r: -r["ts"])
+        security.sort(key=lambda r: -r["ts"])
+        plans = {}
+        for o in overview["organisations"]:
+            plans[o.get("plan") or "pilot"] = \
+                plans.get(o.get("plan") or "pilot", 0) + 1
+        return {**overview, "recent_logins": logins[:50],
+                "security_events": security[:50],
+                "signups": signups[:20], "plans": plans,
+                "logins_24h": sum(1 for r in logins if r["ts"] > now - 86400),
+                "logins_7d": sum(1 for r in logins if r["ts"] > now - 7 * 86400),
+                "active_orgs_7d": sum(
+                    1 for o in overview["organisations"] if o["active_7d"]),
+                "generated_at": _dt.datetime.now().strftime(
+                    "%d %b %Y, %I:%M %p")}
+
+    def owner_set_org(self, org_id, status=None, plan=None):
+        values = {}
+        if status in ("active", "suspended"):
+            values["status"] = status
+        if plan:
+            values["plan"] = str(plan)[:40]
+        if not values:
+            return {"updated": False}
+        with self.session(org_id) as s:
+            s.execute(orgs.update().where(
+                orgs.c.id == str(org_id)).values(**values))
+            s.commit()
+        return {"updated": True, **values}
 
     def org_info(self, org_id):
         with self.session(org_id) as s:

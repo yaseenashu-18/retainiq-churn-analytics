@@ -13,6 +13,7 @@ from jwt import PyJWKClient
 
 
 class Role(str, Enum):
+    OWNER = "owner"
     ADMIN = "admin"
     ANALYST = "analyst"
     VIEWER = "viewer"
@@ -20,6 +21,8 @@ class Role(str, Enum):
 
 
 ROLE_PERMISSIONS = {
+    Role.OWNER: {"read", "score", "train", "promote", "webhook",
+                 "audit", "manage_org", "platform_owner"},
     Role.ADMIN: {"read", "score", "train", "promote", "webhook",
                  "audit", "manage_org"},
     Role.ANALYST: {"read", "score", "train", "webhook"},
@@ -57,7 +60,10 @@ class AuthContext:
     def require(self, action):
         allowed = set()
         for role in self.roles:
-            allowed |= ROLE_PERMISSIONS.get(Role(role), set())
+            try:
+                allowed |= ROLE_PERMISSIONS.get(Role(role), set())
+            except ValueError:
+                pass
         if action not in allowed:
             raise PermissionError(
                 f"roles {self.roles} cannot perform '{action}'")

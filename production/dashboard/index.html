@@ -798,6 +798,86 @@ document.addEventListener('click',function(e){if(document.body.classList.contain
 document.querySelectorAll('.nav-item').forEach(function(n){n.addEventListener('click',function(){document.body.classList.remove('drawer-open');});});}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();setTimeout(init,800);})();
 </script>
+<script>(function(){
+function roleLabel(r){return r==="owner"?"Founder · Owner":r==="admin"?"Admin":r==="analyst"?"Analyst":r==="viewer"?"Viewer":r;}
+function apply(){
+  var ur=document.getElementById("userRole");
+  if(ur&&ur.textContent&&["owner","admin","analyst","viewer"].indexOf(ur.textContent.trim())>-1)
+    ur.textContent=roleLabel(ur.textContent.trim());
+  var role=(window.state&&state.user&&state.user.role)||"";
+  if(!role)return;
+  var canManage=(role==="owner"||role==="admin");
+  document.querySelectorAll('[data-page="users-roles"],[data-page="settings"],[data-page="integrations"]').forEach(function(n){
+    n.style.display=canManage?"":"none";});
+  if(role==="owner"&&!document.getElementById("ownerConsoleBtn")){
+    var nav=document.querySelector(".sidebar");
+    if(nav){var b=document.createElement("button");b.id="ownerConsoleBtn";b.className="nav-item";
+      b.innerHTML="Owner Console";
+      b.onclick=function(){showOwner();};
+      nav.appendChild(b);}
+  }
+}
+setInterval(apply,1200);setTimeout(apply,600);
+})();
+</script>
+<script>
+async function showOwner(){
+  var main=document.querySelector("main");if(!main)return;
+  main.innerHTML='<div class="card"><h3>Owner Console</h3><p style="color:var(--muted)">Loading platform…</p></div>';
+  try{
+    var r=await RetainAILive.get("/owner/dashboard");
+    var h=r.health||{};
+    function stat(label,val){return '<div class="card" style="flex:1;min-width:140px"><div style="font-size:12px;color:var(--muted)">'+label+'</div><div style="font-size:24px;font-weight:800">'+val+'</div></div>';}
+    var html='<h2 style="margin:0 0 4px">Owner Console — RetainAI Platform</h2><p style="color:var(--muted);font-size:13px;margin:0 0 16px">Founder view · '+esc(r.generated_at||"")+'</p>';
+    html+='<div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px">'+
+      stat("Organisations",r.total_organisations)+stat("Members",r.total_members)+
+      stat("Customers analysed",Number(r.total_customers).toLocaleString("en-IN"))+
+      stat("Logins 24h",r.logins_24h)+stat("Logins 7 days",r.logins_7d)+
+      stat("Active orgs 7d",r.active_orgs_7d)+'</div>';
+    html+='<div class="card" style="margin-bottom:16px"><h3>Platform health</h3><p style="font-size:14px">API: <b style="color:#15803D">'+esc(h.api||"")+'</b> · Database: <b style="color:#15803D">'+esc(h.database||"")+'</b> · Disk free: <b>'+h.disk_free_gb+' GB</b> ('+h.disk_used_pct+'% used)</p>'+
+      '<p style="font-size:13px;color:var(--muted)">Plans: '+Object.keys(r.plans||{}).map(function(k){return esc(k)+": "+r.plans[k];}).join(" · ")+'</p></div>';
+    html+='<div class="card" style="margin-bottom:16px"><h3>Recent logins — contact them</h3>'+
+      ((r.recent_logins||[]).length?(r.recent_logins||[]).map(function(l){
+        return '<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:8px 0;border-top:1px solid var(--border);font-size:13.5px"><span><b>'+esc(l.user||l.email)+'</b> · '+esc(l.org)+'<br><span style="color:var(--muted)">'+esc(l.email)+'</span></span><span style="text-align:right">'+esc(l.when)+'<br><a href="mailto:'+esc(l.email)+'">Contact</a></span></div>';
+      }).join(""):'<p style="color:var(--muted)">No logins recorded yet.</p>')+'</div>';
+    html+='<h3 style="margin:0 0 12px">Organisations</h3>'+(r.organisations||[]).map(function(o){
+      return '<div class="card" style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px"><b style="font-size:15px">'+esc(o.name||"Organisation")+'</b><span class="chip">'+esc(o.plan||"")+' · '+esc(o.status||"")+(o.active_7d?' · Active':' · Inactive 7d')+'</span></div>'+
+      '<p style="font-size:13px;color:var(--muted)">'+Number(o.customers||0).toLocaleString("en-IN")+' customers · '+o.uploads+' uploads · '+o.ask_messages+' Ask messages · Gmail '+(o.gmail_connected?'connected':'not connected')+' · Last active '+esc(o.last_active||"Never")+'</p>'+
+      (o.members||[]).map(function(m){return '<div style="display:flex;justify-content:space-between;padding:7px 0;border-top:1px solid var(--border);font-size:13.5px"><span>'+esc(m.email)+' <a href="mailto:'+esc(m.email)+'">Contact</a></span><span class="chip">'+esc((m.roles||[]).join(", ").toUpperCase())+'</span></div>';}).join("")+
+      '<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" onclick="ownerOrg(\''+o.org_id+'\',\''+(o.status==="suspended"?"active":"suspended")+'\')">'+(o.status==="suspended"?"Activate":"Suspend")+'</button>'+
+      '<button class="btn" onclick="ownerPlan(\''+o.org_id+'\')">Change plan</button></div></div>';
+    }).join("");
+    html+='<div class="card" style="margin-bottom:16px"><h3>Security events</h3>'+
+      ((r.security_events||[]).length?(r.security_events||[]).slice(0,20).map(function(e){
+        return '<div style="display:flex;justify-content:space-between;padding:7px 0;border-top:1px solid var(--border);font-size:13.5px"><span>'+esc(e.action)+' · '+esc(e.org)+' · '+esc(e.email)+'</span><span>'+esc(e.when)+'</span></div>';
+      }).join(""):'<p style="color:var(--muted)">No security events yet.</p>')+'</div>';
+    html+='<div class="card"><h3>Announcement to all organisation admins</h3>'+
+      '<input id="annSubject" placeholder="Subject" style="width:100%;margin:8px 0;padding:10px;border:1px solid var(--border);border-radius:8px">'+
+      '<textarea id="annMessage" placeholder="Message" rows="4" style="width:100%;padding:10px;border:1px solid var(--border);border-radius:8px"></textarea>'+
+      '<button class="btn-primary" style="margin-top:10px" onclick="ownerAnnounce()">Send announcement</button></div>';
+    main.innerHTML=html;
+  }catch(e){main.innerHTML='<div class="card"><h3>Owner Console</h3><p>Owner access only.</p></div>';}
+}
+async function ownerOrg(id,status){
+  if(!confirm((status==="suspended"?"Suspend":"Activate")+" this organisation?"))return;
+  await RetainAILive.post("/owner/org",{org_id:id,status:status});
+  showOwner();
+}
+async function ownerPlan(id){
+  var plan=prompt("Plan name (pilot / starter / growth / enterprise):");
+  if(!plan)return;
+  await RetainAILive.post("/owner/org",{org_id:id,plan:plan});
+  showOwner();
+}
+async function ownerAnnounce(){
+  var subject=document.getElementById("annSubject").value.trim();
+  var message=document.getElementById("annMessage").value.trim();
+  if(!subject||!message){alert("Write subject and message first.");return;}
+  if(!confirm("Send to all organisation admins?"))return;
+  var r=await RetainAILive.post("/owner/announce",{subject:subject,message:message});
+  alert("Announcement sent to "+(r.sent||0)+" admin(s).");
+}
+</script>
 </head><body>
 <div id="bootSplash" style="position:fixed;inset:0;background:var(--bg,#F8FAFC);z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px">
 <div style="font-size:30px;font-weight:800;color:#0F172A">Retain<span style="color:#EA580C">AI</span></div>
@@ -3173,7 +3253,7 @@ setInterval(async()=>{
  const _f=document.getElementById('csvFile');if(!RetainAILive.token||document.hidden||state.loading||_wsBusy||(_f&&_f.files&&_f.files.length))return;
  try{
   const v=await RetainAILive.get("/workspace/version");
-  if(v.build&&v.build!=="20270101-0208"&&
+  if(v.build&&v.build!=="20270101-2328"&&
      sessionStorage.getItem("ra-build")!==v.build){
    sessionStorage.setItem("ra-build",v.build);
    location.reload();return;}
