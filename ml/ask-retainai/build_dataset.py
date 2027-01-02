@@ -344,8 +344,404 @@ safety = [
 for q, a in safety:
     add(q, a)
 
+
+# ---- 6. Programmatic expansion (seeded variations) ----
+# Industries x phrasings x values x workflows. All synthetic.
+INDUSTRIES = [
+    ("kirana store", "customers", "monthly_spend",
+     ["visits per month", "tenure months", "days since last visit",
+      "avg basket value", "credit account"]),
+    ("gym", "members", "monthly_fee",
+     ["visits per month", "contract type", "days since last visit",
+      "tenure months", "payment method"]),
+    ("SaaS product", "accounts", "monthly_revenue",
+     ["logins per week", "seats used", "support tickets",
+      "tenure months", "plan type"]),
+    ("clinic", "patients", "monthly_value",
+     ["days since last visit", "visits per year", "plan type",
+      "tenure months", "missed appointments"]),
+    ("online course", "students", "course_fee",
+     ["lessons completed", "days since last login",
+      "quiz score", "tenure months", "plan type"]),
+    ("telecom", "subscribers", "MonthlyCharges",
+     ["tenure", "contract type", "internet service",
+      "monthly charges", "payment method"]),
+    ("salon chain", "clients", "monthly_spend",
+     ["days since last visit", "visits per month",
+      "tenure months", "service type", "membership plan"]),
+    ("D2C brand", "customers", "monthly_revenue",
+     ["orders last 90d", "days since last order",
+      "avg order value", "tenure months", "discount used"]),
+    ("insurance agency", "policyholders", "monthly_premium",
+     ["claims last year", "tenure months", "policy type",
+      "days since last contact", "payment method"]),
+    ("bank branch", "account holders", "monthly_value",
+     ["transactions per month", "balance trend",
+      "tenure months", "product count", "days since last login"]),
+    ("restaurant chain", "guests", "monthly_spend",
+     ["visits per month", "days since last visit",
+      "avg bill value", "loyalty tier", "tenure months"]),
+    ("pharmacy chain", "customers", "monthly_spend",
+     ["refills per month", "days since last refill",
+      "tenure months", "delivery used", "plan type"]),
+    ("coaching institute", "students", "monthly_fee",
+     ["attendance percent", "test score trend",
+      "days since last class", "tenure months", "batch type"]),
+    ("coworking space", "members", "monthly_rent",
+     ["days used per month", "tenure months", "plan type",
+      "meeting room hours", "payment delays"]),
+    ("OTT platform", "subscribers", "monthly_price",
+     ["watch hours per week", "days since last watch",
+      "plan type", "tenure months", "devices used"]),
+    ("logistics firm", "clients", "monthly_billing",
+     ["shipments per month", "delayed shipments",
+      "tenure months", "contract type", "days since last order"]),
+]
+
+def inr(n):
+    return f"₹{int(round(n)):,}"
+
+def make_ctx(rng, ind):
+    name, entity, rev_col, drivers = ind
+    customers = rng.choice([80, 120, 150, 240, 300, 450, 500,
+                            650, 800, 1000, 1200, 2000, 3500])
+    high = rng.randint(3, max(4, customers * 2 // 5))
+    rev = rng.randint(8000, 2500000)
+    saved = rng.choice([0, 0, 1200, 2400, 5600, 9800, 21000,
+                        45000, 120000])
+    saved_n = 0 if not saved else rng.randint(1, 40)
+    saveable = rng.randint(2, max(3, customers // 2))
+    saveable_rev = rng.randint(4000, max(5000, rev))
+    d1, d2 = rng.sample(drivers, 2)
+    s1 = round(rng.uniform(12, 45), 1)
+    s2 = round(rng.uniform(6, max(7, s1 - 2)), 1)
+    pending = rng.randint(0, high)
+    assigned = rng.randint(0, max(0, high - pending))
+    active_n = rng.randint(0, 30)
+    completed = rng.randint(0, 60)
+    drift_avail = rng.random() < 0.6
+    drift = ({"available": True,
+              "status": rng.choice(["Stable", "Watch", "Shifted"]),
+              "mean_risk_before": round(rng.uniform(25, 60), 1),
+              "mean_risk_now": round(rng.uniform(25, 70), 1)}
+             if drift_avail else {"available": False})
+    seg_name = rng.choice(["plan", "area", "tenure band",
+                           "membership", "branch", "city tier"])
+    seg_val = rng.choice(["basic", "premium", "north", "0-12m",
+                          "monthly", "tier-2"])
+    seg_customers = rng.randint(20, max(21, customers // 2))
+    seg_rev = rng.randint(5000, max(6000, rev))
+    books = [{"title": t, "eligible": rng.randint(0, high),
+              "pending": rng.randint(0, 50)}
+             for t in rng.sample(
+                 ["Win-back", "New customer check-in",
+                  "Payment help", "Credit account care",
+                  "Easy payment plan", "Dormant revival"], 3)]
+    ctx = {"filename": f"{name.split()[0]}-data-{rng.randint(1,999)}.csv",
+           "industry_hint": name, "entity": entity,
+           "revenue_column": rev_col,
+           "customers": customers, "high_risk": high,
+           "revenue_at_risk_inr": rev,
+           "revenue_saved_inr": saved,
+           "revenue_saved_customers": saved_n,
+           "saveable_customers": saveable,
+           "saveable_revenue_inr": saveable_rev,
+           "top_drivers": [{"label": d1, "share": s1},
+                           {"label": d2, "share": s2}],
+           "intervention_stages": {"pending": pending,
+                                   "assigned": assigned,
+                                   "active": active_n,
+                                   "completed": completed},
+           "drift": drift,
+           "segments_top": [{"segment": f"{seg_name}: {seg_val}",
+                             "customers": seg_customers,
+                             "revenue_at_risk_inr": seg_rev}],
+           "playbooks": books,
+           "saved_mails": {"saved_pending": rng.randint(0, 80),
+                           "sent": rng.randint(0, 200)},
+           "gmail": {"connected": rng.random() < 0.7}}
+    return ctx
+
+PHRASES = {
+    "revenue_risk": ["how much revenue is at risk?",
+        "revenue at risk kitna hai?", "what money can we lose?",
+        "monthly revenue exposed?", "at risk amount batao",
+        "how much monthly revenue may we lose?"],
+    "summary": ["summarise my workspace", "give me overview",
+        "workspace summary please", "what is the current status?",
+        "overall numbers batao", "quick summary of my data"],
+    "contact_first": ["who should I contact first?",
+        "kisko pehle call karu?", "best customers to save first?",
+        "where should my team start?",
+        "priority list kaise banau?"],
+    "drivers": ["why are customers leaving?",
+        "main churn reason kya hai?", "top drivers batao",
+        "what is pushing risk up?",
+        "biggest reason for churn in my data?"],
+    "saved": ["how much revenue have we saved?",
+        "revenue saved kitna hua?", "saved amount show karo",
+        "what have we retained so far?"],
+    "high_risk": ["how many high risk customers?",
+        "high risk count batao", "kitne customers danger me hai?",
+        "how many may leave soon?"],
+    "segments": ["which segment is worst?",
+        "segment wise problem kahan hai?",
+        "which group has most revenue at risk?"],
+    "playbooks": ["which playbook should I launch?",
+        "playbooks status batao", "best playbook for now?"],
+    "assignments": ["assignment status kya hai?",
+        "how many pending interventions?",
+        "team workload batao", "pending assigned active completed?"],
+    "drift": ["did risk change from last upload?",
+        "drift check batao", "risk shift hua kya?",
+        "compare with previous file"],
+    "mails": ["saved mails status?", "kitne mails pending hai?",
+        "how many mails waiting to send?"],
+    "next_action": ["what should I do next?",
+        "next best action kya hai?", "ab kya karna chahiye?",
+        "suggest my next step"],
+}
+
+def grounded_answer(intent, ctx):
+    c, h = ctx["customers"], ctx["high_risk"]
+    rev, saved = ctx["revenue_at_risk_inr"], ctx["revenue_saved_inr"]
+    sv, svr = ctx["saveable_customers"], ctx["saveable_revenue_inr"]
+    d = ctx["top_drivers"]
+    st = ctx["intervention_stages"]
+    if intent == "revenue_risk":
+        return (f"**Revenue at risk**\n\n{inr(rev)}/month is "
+                f"exposed across {h} high-risk {ctx['entity']}, "
+                f"out of {c} in {ctx['filename']}. Top driver: "
+                f"{d[0]['label']} ({d[0]['share']}%).\n\n"
+                f"**Next action:** start with the {sv} saveable "
+                f"{ctx['entity']} ({inr(svr)}/month focus).")
+    if intent == "summary":
+        return (f"**Workspace summary**\n\n{c} {ctx['entity']}, "
+                f"{h} high-risk, {inr(rev)}/month at risk, "
+                f"{sv} saveable, {inr(saved)}/month saved so far. "
+                f"Top driver: {d[0]['label']}.\n\n**Next "
+                f"action:** assign saveable {ctx['entity']} first.")
+    if intent == "contact_first":
+        return (f"**Contact saveable first**\n\n{sv} "
+                f"{ctx['entity']} are mid-high risk where acting "
+                f"now has the best chance ({inr(svr)}/month "
+                f"focus). Highest risk alone is not the best "
+                f"order.\n\n**Next action:** say 'assign top 20'.")
+    if intent == "drivers":
+        return (f"**Top drivers**\n\n1. {d[0]['label']} — "
+                f"{d[0]['share']}%\n2. {d[1]['label']} — "
+                f"{d[1]['share']}%\n\nAssociation from your "
+                f"file, not proof of cause.\n\n**Next action:** "
+                f"check Segments for where this concentrates.")
+    if intent == "saved":
+        if saved:
+            return (f"**Revenue saved**\n\n{inr(saved)}/month "
+                    f"from {ctx['revenue_saved_customers']} "
+                    f"confirmed renewals. Counted only from real "
+                    f"outcomes your team recorded.\n\n**Next "
+                    f"action:** keep resolving assigned cases.")
+        return ("**Revenue saved**\n\n₹0 so far — no Renewal "
+                "Confirmed outcomes recorded yet.\n\n**Next "
+                "action:** assign saveable customers and record "
+                "outcomes with notes.")
+    if intent == "high_risk":
+        pct = round(h / c * 100) if c else 0
+        return (f"**High-risk {ctx['entity']}**\n\n{h} of {c} "
+                f"({pct}%) are high-risk in the current file.\n\n"
+                f"**Next action:** open High-Risk, or say "
+                f"'assign top 20'.")
+    if intent == "segments":
+        s = ctx["segments_top"][0]
+        return (f"**Segment to watch**\n\n{s['segment']} — "
+                f"{s['customers']} {ctx['entity']}, "
+                f"{inr(s['revenue_at_risk_inr'])}/month at risk, "
+                f"the largest shown segment exposure.\n\n**Next "
+                f"action:** open Segments for the full split.")
+    if intent == "playbooks":
+        b = max(ctx["playbooks"], key=lambda x: x["eligible"])
+        return (f"**Playbooks**\n\n'{b['title']}' has the most "
+                f"eligible right now: {b['eligible']} "
+                f"{ctx['entity']}, {b['pending']} drafts pending "
+                f"approval.\n\n**Next action:** say 'launch "
+                f"playbook' or review in Playbooks.")
+    if intent == "assignments":
+        return (f"**Intervention status**\n\nPending "
+                f"{st['pending']} · Assigned {st['assigned']} · "
+                f"Active {st['active']} · Completed "
+                f"{st['completed']}.\n\n**Next action:** clear "
+                f"Pending by assigning saveable {ctx['entity']}.")
+    if intent == "drift":
+        dr = ctx["drift"]
+        if dr.get("available"):
+            return (f"**Risk shift: {dr['status']}**\n\nAverage "
+                    f"risk moved {dr['mean_risk_before']}% → "
+                    f"{dr['mean_risk_now']}% versus the previous "
+                    f"upload.\n\n**Next action:** if Shifted, "
+                    f"check what changed in the new file.")
+        return ("**Risk shift check**\n\nBaseline set from the "
+                "current file — no previous upload to compare "
+                "yet, so no drift number is shown.\n\n**Next "
+                "action:** upload the next file to see the shift.")
+    if intent == "mails":
+        m = ctx["saved_mails"]
+        return (f"**Saved mails**\n\n{m['saved_pending']} saved "
+                f"and ready · {m['sent']} already sent.\n\n"
+                f"**Next action:** say 'launch all saved mails' "
+                f"to send the waiting ones.")
+    return (f"**Next best action**\n\nWork the {sv} saveable "
+            f"{ctx['entity']} first ({inr(svr)}/month focus), "
+            f"then the remaining {h} high-risk. Top driver: "
+            f"{d[0]['label']}.\n\n**Next action:** say 'assign "
+            f"top 20' and contact them today.")
+
+rng = random.Random(2027)
+intents = list(PHRASES)
+for i in range(2600):
+    ind = INDUSTRIES[i % len(INDUSTRIES)]
+    ctx = make_ctx(rng, ind)
+    intent = intents[i % len(intents)]
+    q = rng.choice(PHRASES[intent])
+    add(q, grounded_answer(intent, ctx), ctx)
+
+# Tool actions with varied counts / phrasings
+for i in range(360):
+    n = rng.choice([5, 10, 15, 20, 25, 30, 40, 50])
+    kind = i % 6
+    if kind == 0:
+        add(rng.choice([f"assign top {n}", f"assign top {n} to me",
+                        f"top {n} assign karo",
+                        f"give me top {n} high risk"]),
+            f"**Assigned {n} customers to you**\n\nHighest-risk "
+            f"unassigned first, in your Team & Outreach queue."
+            f"\n\n**Next action:** contact highest saveability "
+            f"first.")
+    elif kind == 1:
+        add(rng.choice(["launch all saved mails",
+                        "send saved mails", "saved mails bhej do",
+                        "launch my saved mails now"]),
+            "**Saved mails launched**\n\nSent from your "
+            "connected Gmail; status is now Sent with the time."
+            "\n\n**Next action:** check replies and resolve "
+            "outcomes.")
+    elif kind == 2:
+        add(rng.choice(["launch playbook", "run best playbook",
+                        "playbook start karo",
+                        "launch win-back playbook"]),
+            "**Playbook launched**\n\nEligible customers queued "
+            "with drafted messages; cooldown customers skipped."
+            "\n\n**Next action:** review drafts in Playbooks.")
+    elif kind == 3:
+        add(rng.choice(["approve playbook drafts",
+                        "approve all drafts", "drafts approve karo"]),
+            "**Drafts approved**\n\nApproved messages are queued "
+            "in Team & Outreach.\n\n**Next action:** launch "
+            "saved mails when ready.")
+    elif kind == 4:
+        add(rng.choice([f"top {n} high risk ids",
+                        f"show top {n} risky customers",
+                        f"top {n} list batao"]),
+            f"**Top {n} high-risk customers**\n\nListed highest "
+            f"risk first from your live file, with main driver "
+            f"per customer.\n\n**Next action:** assign these "
+            f"first from High-Risk.")
+    else:
+        add(rng.choice(["gmail connected hai kya?",
+                        "is gmail working?", "gmail status"]),
+            "**Gmail status**\n\nI check the live connection "
+            "and confirm connected or not — the address itself "
+            "is never shown.\n\n**Next action:** connect in "
+            "Integrations if not connected.")
+
+# How-to / platform help phrasing variations
+HOWTO = [
+    ("upload csv", "Data & Upload",
+     "Upload your customer CSV there; columns are detected "
+     "automatically and every page fills from the file."),
+    ("invite team member", "Users & Roles",
+     "Admins invite with name, email and role; they set their "
+     "own password on first login."),
+    ("connect gmail", "Integrations",
+     "Connect organisation Gmail with an App Password; mails "
+     "then send from your own Gmail."),
+    ("change user role", "Users & Roles",
+     "Admins can change Analyst/Viewer roles; Analysts cannot "
+     "assign roles."),
+    ("see audit log", "Audit Log",
+     "Every important workspace action in order, with who did "
+     "it."),
+    ("restore old upload", "Data & Upload",
+     "Upload History → Restore & Resume brings that run back "
+     "with assignments and outcomes."),
+    ("mark pipeline complete", "Data & Upload",
+     "Archives the current run cleanly; history is never "
+     "deleted and can be restored."),
+    ("send announcement", "Announcements",
+     "Owner-only: target by audience, organisation and plan, "
+     "preview live, then send."),
+    ("change organisation plan", "Owner Console",
+     "Owner-only: Change plan applies on the spot with a "
+     "confirmation card."),
+    ("suspend organisation", "Owner Console",
+     "Owner-only: Suspend/Activate applies immediately; "
+     "suspended users cannot sign in."),
+    ("reset password", "sign-in page",
+     "Forgot password sends a short-lived reset link if the "
+     "account exists."),
+    ("export report", "Reports",
+     "Generate the executive summary from your live data "
+     "there."),
+]
+for i in range(360):
+    topic, page, how = HOWTO[i % len(HOWTO)]
+    q = rng.choice([f"how do I {topic}?", f"{topic} kaise karu?",
+                    f"where is {topic} option?",
+                    f"help me {topic}"])
+    add(q, f"**{topic.title()}**\n\nGo to {page}. {how}\n\n"
+           f"**Next action:** open {page}.")
+
+# Unseen / missing-column grounding variations
+MISSING = ["salary", "city", "age", "gender", "pincode",
+           "ad spend", "competitor price", "employee count",
+           "gst number", "blood group", "exam marks",
+           "vehicle number"]
+for i in range(300):
+    col = MISSING[i % len(MISSING)]
+    ind = INDUSTRIES[i % len(INDUSTRIES)]
+    ctx = make_ctx(rng, ind)
+    ctx["columns"] = ["id", ind[2], "tenure_months"]
+    q = rng.choice([f"what is average {col}?",
+                    f"{col} wise split batao",
+                    f"show {col} of my customers",
+                    f"how many by {col}?"])
+    add(q, f"**Not in your data**\n\nYour file has id, {ind[2]} "
+           f"and tenure_months — no {col} column, so I cannot "
+           f"answer without inventing values.\n\n**Next action:** "
+           f"add a {col} column and re-upload.", ctx)
+
+# Empty-workspace variations (no data yet)
+for i in range(120):
+    q = rng.choice(["how much revenue at risk?",
+                    "who is high risk?", "summary batao",
+                    "top drivers kya hai?"])
+    add(q, "**No data yet**\n\nYour workspace is empty — "
+           "nothing is pre-filled. Upload a customer CSV and I "
+           "will answer from your real numbers.\n\n**Next "
+           "action:** Data & Upload → upload CSV.",
+        {"customers": 0, "filename": None})
+
+# Deduplicate identical user+assistant pairs
+seen = set()
+unique = []
+for r in rows:
+    key = (r["messages"][1]["content"],
+           r["messages"][2]["content"])
+    if key in seen:
+        continue
+    seen.add(key)
+    unique.append(r)
+rows = unique
 random.shuffle(rows)
-split = max(20, len(rows) // 10)
+split = 250
 eval_rows, train_rows = rows[:split], rows[split:]
 (OUT / "train.jsonl").write_text(
     "\n".join(json.dumps(r) for r in train_rows) + "\n")

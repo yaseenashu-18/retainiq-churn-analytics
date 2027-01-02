@@ -15,6 +15,7 @@ from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.responses import JSONResponse, RedirectResponse
 from pydantic import BaseModel
 
+from .ask_fallback import grounded_answer
 from .auth import AuthContext, JWTValidator, authenticate
 from .db import Database
 from .model_service import ModelService
@@ -1304,10 +1305,14 @@ def create_app(database_url=None, validator=None, webhook_secret=None, redis_cli
                               "Outreach and contact them."}
         key = db.gemini_key(ctx.org_id)
         if not key:
-            return {"connected": False,
-                    "answer": "Gemini is not connected yet. "
-                              "Admin: open Settings, paste your "
-                              "Gemini API key, then ask again."}
+            # Gemini off/removed: Ask RetainAI agent takes over
+            # with deterministic grounded answers from live data.
+            ans = grounded_answer(question, context0)
+            db.audit(ctx.org_id, ctx.user_id, "ask_retainai",
+                     {"reason": "Asked (fallback): "
+                                + question[:100]})
+            return {"connected": True, "source": "retainai",
+                    "answer": ans}
         import json as _json
         import urllib.request
         import urllib.error
@@ -1357,6 +1362,14 @@ def create_app(database_url=None, validator=None, webhook_secret=None, redis_cli
             except Exception as e:
                 last_error = str(e)
         if not answer:
+            ans = grounded_answer(question, context)
+            if ans:
+                db.audit(ctx.org_id, ctx.user_id,
+                         "ask_retainai",
+                         {"reason": "Asked (fallback): "
+                                    + question[:100]})
+                return {"connected": True,
+                        "source": "retainai", "answer": ans}
             top = context.get("top_high_risk") or []
             if top:
                 lines = ["**Answer from your live data**", "",

@@ -733,7 +733,7 @@ class Database:
                 func.count(), func.max(scores.c.scored_at),
                 func.sum(scores.c.probability))
                 .where(scores.c.org_id == str(org_id))).one()
-        return {"build": "20270102-1930", "version": f"{ev[0]}:{ev[1]}:{sc[0]}:{sc[1]}:"
+        return {"build": "20270102-1945", "version": f"{ev[0]}:{ev[1]}:{sc[0]}:{sc[1]}:"
                            f"{round(float(sc[2] or 0), 4)}"}
 
     def overview(self, org_id):
@@ -2674,6 +2674,7 @@ class Database:
             books = self.playbooks(org_id)
             book_rows = [{"title": b.get("title"),
                           "audience": b.get("audience"),
+                          "eligible": b.get("eligible"),
                           "pending": b.get("pending_approval")}
                          for b in (books.get("playbooks") or [])] \
                 if isinstance(books, dict) else []
@@ -2689,6 +2690,8 @@ class Database:
                 "saveable_customers": ov.get("saveable_customers"),
                 "saveable_revenue_inr": ov.get("saveable_revenue"),
                 "drift": ov.get("drift"),
+                "intervention_stages":
+                    ov.get("intervention_stages"),
                 "currency": "INR (₹)",
                 "top_drivers": ov.get("top_drivers"),
                 "top_high_risk": top,

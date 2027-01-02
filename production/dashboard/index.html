@@ -3923,7 +3923,7 @@ setInterval(async()=>{
  const _f=document.getElementById('csvFile');if(!RetainAILive.token||document.hidden||state.loading||_wsBusy||window.ownerPageActive||(_f&&_f.files&&_f.files.length))return;
  try{
   const v=await RetainAILive.get("/workspace/version");
-  if(v.build&&v.build!=="20270102-1930"&&
+  if(v.build&&v.build!=="20270102-1945"&&
      sessionStorage.getItem("ra-build")!==v.build){
    sessionStorage.setItem("ra-build",v.build);
    location.reload();return;}
