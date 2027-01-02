@@ -345,6 +345,28 @@ def try_local_model(question, ctx, timeout=20):
             data = json.loads(r.read())
         text = (data["choices"][0]["message"]["content"]
                 or "").strip()
-        return text or None
+        if not text:
+            return None
+        # Grounding guard: v1 can invent ₹ amounts when data
+        # is missing. Reject any answer whose ₹ amounts do
+        # not appear in live context; caller then uses the
+        # deterministic grounded fallback.
+        import re
+        ctx_nums = set()
+        def _collect(v):
+            if isinstance(v, (int, float)):
+                ctx_nums.add(round(float(v)))
+            elif isinstance(v, dict):
+                for x in v.values():
+                    _collect(x)
+            elif isinstance(v, (list, tuple)):
+                for x in v:
+                    _collect(x)
+        _collect(ctx or {})
+        for amt in re.findall(r"₹\s*([\d,]+(?:\.\d+)?)", text):
+            val = round(float(amt.replace(",", "")))
+            if val and val not in ctx_nums:
+                return None
+        return text
     except Exception:
         return None
