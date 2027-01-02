@@ -218,7 +218,8 @@ class Database:
                     ["__segment_snapshot__", "__segment_rules__",
                      "__playbook_modes__", "__uploads__",
                      "__upload_rows__", "__gemini_key__", "__gmail_smtp__", "__saved_mails__",
-                      "__ask_history__", "__ai_schema__"])))
+                      "__ask_history__", "__ai_schema__",
+                      "__drift_history__"])))
             s.execute(feature_events.insert(), rows)
             s.commit()
         return {"entities": len(records), "feature_events": len(rows)}
@@ -732,7 +733,7 @@ class Database:
                 func.count(), func.max(scores.c.scored_at),
                 func.sum(scores.c.probability))
                 .where(scores.c.org_id == str(org_id))).one()
-        return {"build": "20270101-2328", "version": f"{ev[0]}:{ev[1]}:{sc[0]}:{sc[1]}:"
+        return {"build": "20270102-1930", "version": f"{ev[0]}:{ev[1]}:{sc[0]}:{sc[1]}:"
                            f"{round(float(sc[2] or 0), 4)}"}
 
     def overview(self, org_id):
@@ -778,10 +779,12 @@ class Database:
                 for eid, row in latest.items()), 2)
         # 5-band distribution + top drivers from stored reasons
         band5 = [0, 0, 0, 0, 0]
+        band10 = [0]*10
         driver_counts = {}
         for row in latest.values():
             idx = min(4, int(row["probability"] * 5))
             band5[idx] += 1
+            band10[min(9, int(row["probability"] * 10))] += 1
             for reason in (row["reasons"] or [])[:1]:
                 driver_counts[reason] = driver_counts.get(reason, 0) + 1
         total_drivers = sum(driver_counts.values()) or 1
@@ -878,8 +881,10 @@ class Database:
             at_risk_ids = [eid for eid, row in latest.items()
                            if pm(row["probability"]) >= 0.6]
             p_band5 = [0, 0, 0, 0, 0]
+            p_band10 = [0]*10
             for row in latest.values():
                 p_band5[min(4, int(pm(row["probability"]) * 5))] += 1
+                p_band10[min(9, int(pm(row["probability"]) * 10))] += 1
             p_revenue = round(sum(
                 charge_map.get(eid, 0) * pm(row["probability"])
                 for eid, row in latest.items()), 2) if charge_map else None
@@ -917,6 +922,7 @@ class Database:
                 "high_risk": len(at_risk_ids),
                 "revenue_at_risk": p_revenue,
                 "risk_band_5": [{"customers": n} for n in p_band5],
+                "risk_band_10": [{"customers": n} for n in p_band10],
                 "trend": [{"label": cohort_defs[idx][2],
                            "customers": p_cohorts[idx][0],
                            "churn_rate": round(
@@ -935,12 +941,107 @@ class Database:
             }
         last_scored = max((r["scored_at"] for r in latest.values()
                            if r.get("scored_at")), default=None)
+        # Revenue saved: real Renewal Confirmed outcomes only,
+        # valued at each customer's own monthly charge.
+        saved_ids = [eid for eid, a in owners.items()
+                     if a.get("outcome") == "Renewal Confirmed"
+                     and a.get("status") == "Completed"]
+        revenue_saved = round(sum(charge_map.get(eid, 0)
+                                  for eid in saved_ids), 2) \
+            if charge_map else None
+        # Saveability (next-best-action focus): mid-high risk where
+        # acting can still change the outcome. Honest heuristic
+        # score 4p(1-p), not a causal claim.
+        persuadable = [r for r in latest.values()
+                       if 0.3 <= r["probability"] <= 0.8]
+        saveable_revenue = round(sum(
+            charge_map.get(r["entity_id"], 0) * r["probability"]
+            * (4 * r["probability"] * (1 - r["probability"]))
+            for r in persuadable), 2) if charge_map else None
+        # Drift: latest scoring batch vs previous batch (PSI over
+        # 10 risk bands + mean-risk shift). One batch = no drift yet.
+        drift = {"available": False}
+        try:
+            import json as _json
+            with self.session(org_id) as s:
+                _row = s.execute(
+                    select(feature_events.c.value).where(
+                        feature_events.c.org_id == str(org_id),
+                        feature_events.c.entity_id
+                        == "__workspace__",
+                        feature_events.c.feature
+                        == "__drift_history__")).first()
+            _hist = _json.loads(_row[0]) if _row else []
+            _full = [h for h in _hist
+                     if h.get("n", 0) >= max(10, len(latest) * 0.5)]
+            if len(_full) >= 2:
+                import math as _math
+                _cur, _prev = _full[-1], _full[-2]
+                def _p(d):
+                    n = sum(d) or 1
+                    return [max(x / n, 0.0001) for x in d]
+                _dc, _dp = _p(_cur["dist"]), _p(_prev["dist"])
+                _psi = round(sum((a - b) * _math.log(a / b)
+                                 for a, b in zip(_dc, _dp)), 3)
+                drift = {
+                    "available": True, "psi": _psi,
+                    "level": ("Stable" if _psi < 0.1 else
+                              "Watch" if _psi < 0.25 else "Shifted"),
+                    "mean_risk_now": round(_cur["mean"] * 100, 1),
+                    "mean_risk_before": round(
+                        _prev["mean"] * 100, 1),
+                    "mean_risk_change": round(
+                        (_cur["mean"] - _prev["mean"]) * 100, 1),
+                    "customers_now": _cur["n"],
+                    "customers_before": _prev["n"]}
+        except Exception:
+            pass
+        batches = {}
+        for r in score_rows:
+            if r.get("scored_at"):
+                batches.setdefault(round(float(r["scored_at"])),
+                                   []).append(r)
+        keys = sorted(batches)
+        # only compare batches covering most customers (full uploads)
+        full = [k for k in keys
+                if len(batches[k]) >= max(10, len(latest) * 0.5)]
+        if not drift.get("available") and len(full) >= 2:
+            import math as _math
+            cur, prev = batches[full[-1]], batches[full[-2]]
+            def _dist(rows):
+                d = [0.0] * 10
+                for r in rows:
+                    d[min(9, int(r["probability"] * 10))] += 1
+                n = sum(d) or 1
+                return [max(x / n, 0.0001) for x in d]
+            dc, dp = _dist(cur), _dist(prev)
+            psi = round(sum((a - b) * _math.log(a / b)
+                            for a, b in zip(dc, dp)), 3)
+            mean_cur = sum(r["probability"] for r in cur) / len(cur)
+            mean_prev = (sum(r["probability"] for r in prev)
+                         / len(prev))
+            drift = {
+                "available": True, "psi": psi,
+                "level": ("Stable" if psi < 0.1 else
+                          "Watch" if psi < 0.25 else "Shifted"),
+                "mean_risk_now": round(mean_cur * 100, 1),
+                "mean_risk_before": round(mean_prev * 100, 1),
+                "mean_risk_change": round(
+                    (mean_cur - mean_prev) * 100, 1),
+                "customers_now": len(cur),
+                "customers_before": len(prev)}
         return {"org_id": str(org_id), "customers": len(entities),
+                "revenue_saved": revenue_saved,
+                "revenue_saved_customers": len(saved_ids),
+                "saveable_customers": len(persuadable),
+                "saveable_revenue": saveable_revenue,
+                "drift": drift,
                 "updated_at": last_scored,
                 "trend": trend,
                 "active_customers": len(entities),
                 "scores": len(latest), "risk_bands": bands,
                 "risk_band_5": [{"customers": n} for n in band5],
+                "risk_band_10": [{"customers": n} for n in band10],
                 "top_drivers": top_drivers,
                 "intervention_stages": self._intervention_stages(
                     org_id, latest, high),
@@ -1883,6 +1984,44 @@ class Database:
         except Exception:
             pass
         now = time.time()
+        # Drift history: keep distribution of every scoring run so
+        # Overview can compare latest upload vs previous upload.
+        try:
+            import json as _json
+            probs = [float(i["probability"]) for i in scored]
+            dist = [0] * 10
+            for p in probs:
+                dist[min(9, int(p * 10))] += 1
+            entry = {"ts": now, "n": len(probs),
+                     "mean": round(sum(probs) / len(probs), 4)
+                     if probs else 0, "dist": dist}
+            with self.session(org_id) as s:
+                row = s.execute(select(feature_events.c.value).where(
+                    feature_events.c.org_id == str(org_id),
+                    feature_events.c.entity_id == "__workspace__",
+                    feature_events.c.feature
+                    == "__drift_history__")).first()
+                hist = []
+                if row:
+                    try:
+                        hist = _json.loads(row[0]) or []
+                    except (TypeError, ValueError):
+                        hist = []
+                hist = (hist + [entry])[-20:]
+                s.execute(feature_events.delete().where(
+                    feature_events.c.org_id == str(org_id),
+                    feature_events.c.entity_id == "__workspace__",
+                    feature_events.c.feature
+                    == "__drift_history__"))
+                s.execute(feature_events.insert(), {
+                    "org_id": str(org_id),
+                    "entity_id": "__workspace__",
+                    "feature": "__drift_history__",
+                    "value": _json.dumps(hist),
+                    "event_time": now, "source": "drift"})
+                s.commit()
+        except Exception:
+            pass  # monitoring is best-effort, scoring must not fail
         rows = [{"id": uuid.uuid4().hex, "org_id": str(org_id),
                  "entity_id": str(item["entity_id"]),
                  "model_version": item.get("model_version", 1),
@@ -2544,6 +2683,12 @@ class Database:
                 "customers": ov.get("customers"),
                 "high_risk": ov.get("high_risk"),
                 "revenue_at_risk_inr": ov.get("revenue_at_risk"),
+                "revenue_saved_inr": ov.get("revenue_saved"),
+                "revenue_saved_customers":
+                    ov.get("revenue_saved_customers"),
+                "saveable_customers": ov.get("saveable_customers"),
+                "saveable_revenue_inr": ov.get("saveable_revenue"),
+                "drift": ov.get("drift"),
                 "currency": "INR (₹)",
                 "top_drivers": ov.get("top_drivers"),
                 "top_high_risk": top,
@@ -2746,6 +2891,24 @@ class Database:
             d["uplift_segment"] = (
                 "Persuadable" if 0.3 <= prob <= 0.8 else
                 "Sure thing" if prob < 0.3 else "Lost cause")
+            d["saveability_score"] = d["uplift_score"]
+            _driver = str((d.get("reasons") or [""])[0] or "")
+            _driver = _driver.replace("_", " ").strip()
+            if d["uplift_segment"] == "Persuadable":
+                d["next_best_action"] = (
+                    "Act now — personal outreach"
+                    + (f" about {_driver}" if _driver else "")
+                    + "; best chance to save")
+            elif d["uplift_segment"] == "Sure thing":
+                d["next_best_action"] = (
+                    "Light touch — likely to stay, "
+                    "keep them happy")
+            else:
+                d["next_best_action"] = (
+                    "Low save chance — one strong offer, "
+                    "then focus effort elsewhere")
+            d["why"] = [str(r).replace("_", " ")
+                        for r in (d.get("reasons") or [])[:3] if r]
             # Fetch contact details from whatever the CSV calls
             # them: any email-like column / phone-like column, or
             # a value that itself looks like an email / mobile.
@@ -3402,6 +3565,38 @@ class Database:
                 orgs.c.id == str(org_id)).values(**values))
             s.commit()
         return {"updated": True, **values}
+
+    def owner_posts(self, org_id):
+        with self.session(org_id) as s:
+            row = s.execute(select(feature_events.c.value).where(
+                feature_events.c.org_id == str(org_id),
+                feature_events.c.entity_id == "__owner_posts__",
+                feature_events.c.feature == "__owner_posts__")).first()
+        return (row[0] or []) if row else []
+
+    def owner_save_post(self, org_id, post):
+        posts = self.owner_posts(org_id)
+        if post.get("delete_id"):
+            posts = [x for x in posts if x.get("id") != post["delete_id"]]
+        else:
+            import uuid as _uuid
+            posts = [{"id": _uuid.uuid4().hex[:12],
+                      "title": str(post.get("title", ""))[:160],
+                      "body": str(post.get("body", ""))[:2000],
+                      "kind": str(post.get("kind", "post"))[:20],
+                      "status": str(post.get("status", "draft"))[:20]}] + posts
+        posts = posts[:100]
+        with self.session(org_id) as s:
+            s.execute(feature_events.delete().where(
+                feature_events.c.org_id == str(org_id),
+                feature_events.c.entity_id == "__owner_posts__",
+                feature_events.c.feature == "__owner_posts__"))
+            s.execute(feature_events.insert().values(
+                org_id=str(org_id), entity_id="__owner_posts__",
+                feature="__owner_posts__", value=posts,
+                event_time=time.time(), source="owner"))
+            s.commit()
+        return {"posts": posts}
 
     def org_info(self, org_id):
         with self.session(org_id) as s:

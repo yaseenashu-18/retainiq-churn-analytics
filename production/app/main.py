@@ -702,16 +702,149 @@ def create_app(database_url=None, validator=None, webhook_secret=None, redis_cli
         if not subject or not message:
             raise HTTPException(status_code=422,
                                 detail="subject and message required")
+        audience = str(body.get("audience", "admins"))
+        org_filter = str(body.get("org_id", ""))
+        plan_filter = str(body.get("plan", ""))
         sent = 0
+        seen = set()
         for org in db.platform_overview()["organisations"]:
+            if org_filter and str(org.get("org_id")) != org_filter:
+                continue
+            if plan_filter and org.get("plan") != plan_filter:
+                continue
             for m in org["members"]:
-                if "admin" in (m.get("roles") or []):
-                    r = db.system_send_email(
-                        m["email"], subject, message,
-                        headline=subject, company_name=org["name"])
-                    if r and r.get("sent"):
-                        sent += 1
+                roles = m.get("roles") or []
+                if audience == "admins" and "admin" not in roles:
+                    continue
+                if audience == "analysts" and "analyst" not in roles:
+                    continue
+                if m["email"] in seen:
+                    continue
+                seen.add(m["email"])
+                r = db.system_send_email(
+                    m["email"], subject, message,
+                    headline=subject, company_name=org["name"])
+                if r and r.get("sent"):
+                    sent += 1
+        db.owner_save_post(ctx.org_id, {
+            "title": subject, "body": message,
+            "kind": "announcement", "status": f"sent:{sent}"})
+        db.audit(ctx.org_id, ctx.user_id, "owner_announcement",
+                 {"reason": f"Announcement sent to {sent} recipients"})
         return {"sent": sent}
+
+    @app.post("/owner/announce/generate")
+    def owner_announce_generate(body: dict,
+                                ctx: AuthContext = Depends(auth)):
+        require(ctx, "platform_owner")
+        topic = str(body.get("topic", "")).strip()[:500]
+        kind = str(body.get("type", "Product update"))[:60]
+        prompt = (
+            "Rephrase this RetainAI platform announcement in a friendly, "
+            "professional tone. Keep the same information, facts, dates "
+            "and meaning exactly; do not add new claims. Make the subject "
+            "clear and the message warm, polished and easy to read. "
+            f"Type: {kind}. Original: {topic or 'general update'}. "
+            "Reply exactly as: SUBJECT: <subject>\nMESSAGE: <message>. "
+            "No markdown.")
+        text = ""
+        try:
+            import json as _json
+            import urllib.request
+            key = db.gemini_key(ctx.org_id)
+            for model in ("gemini-3.5-flash-lite", "gemini-flash-latest"):
+                req = urllib.request.Request(
+                    "https://generativelanguage.googleapis.com/v1beta/"
+                    f"models/{model}:generateContent",
+                    data=_json.dumps({"contents": [{"parts": [
+                        {"text": prompt}]}]}).encode(),
+                    headers={"Content-Type": "application/json",
+                             "x-goog-api-key": key})
+                try:
+                    with urllib.request.urlopen(req, timeout=30) as r:
+                        data = _json.loads(r.read())
+                    text = data["candidates"][0]["content"][
+                        "parts"][0]["text"]
+                    break
+                except Exception:
+                    continue
+        except Exception:
+            text = ""
+        subject, message = "", ""
+        if "SUBJECT:" in text and "MESSAGE:" in text:
+            subject = text.split("SUBJECT:")[1].split("MESSAGE:")[0].strip()
+            message = text.split("MESSAGE:")[1].strip()
+        if not subject:
+            subject = f"RetainAI {kind.lower()} announcement"
+            message = (topic or "We have an update for your RetainAI "
+                       "workspace. Sign in to see what is new.")
+        return {"subject": subject[:160], "message": message[:4000]}
+
+    @app.get("/owner/posts")
+    def owner_posts(ctx: AuthContext = Depends(auth)):
+        require(ctx, "platform_owner")
+        return {"posts": db.owner_posts(ctx.org_id)}
+
+    @app.post("/owner/posts")
+    def owner_save_post(body: dict, ctx: AuthContext = Depends(auth)):
+        require(ctx, "platform_owner")
+        return db.owner_save_post(ctx.org_id, body or {})
+
+    @app.get("/owner/integrations")
+    def owner_integrations(ctx: AuthContext = Depends(auth)):
+        require(ctx, "platform_owner")
+        import os as _os
+        return {"integrations": [
+            {"name": "Gemini AI (Ask RetainAI)",
+             "status": "Connected" if _os.environ.get("GEMINI_API_KEY")
+             else "Not connected",
+             "detail": "One platform key for all organisations",
+             "account": _os.environ.get("PLATFORM_OWNER_EMAIL",
+                                         "yaseenashu18@gmail.com"),
+             "key_masked": ("••••••••••••"
+                            + _os.environ["GEMINI_API_KEY"][-4:])
+             if _os.environ.get("GEMINI_API_KEY") else ""},
+            {"name": "System email",
+             "status": "Connected" if _os.environ.get("SYSTEM_SMTP_EMAIL")
+             else "Not connected",
+             "detail": "Forgot password, invites, announcements",
+             "account": _os.environ.get("SYSTEM_SMTP_EMAIL", ""),
+             "key_masked": "••••••••••••••••"
+             if _os.environ.get("SYSTEM_SMTP_APP_PASSWORD") else ""},
+            {"name": "Client Gmail outreach",
+             "status": "Per organisation",
+             "detail": "Each client connects their own Gmail"},
+            {"name": "WhatsApp / SMS",
+             "status": "Not connected",
+             "detail": "Provider connection pending"},
+            {"name": "API",
+             "status": "Healthy",
+             "detail": "https://retainai.duckdns.org/health"},
+        ]}
+
+    @app.post("/owner/api-keys")
+    def owner_api_keys(body: dict, ctx: AuthContext = Depends(auth)):
+        require(ctx, "platform_owner")
+        name = str(body.get("name", "")).strip()[:80]
+        key = str(body.get("key", "")).strip()
+        if not name or len(key) < 8:
+            raise HTTPException(status_code=422,
+                                detail="name and valid key required")
+        db.owner_save_post(ctx.org_id, {
+            "title": f"API key: {name}", "body": "connected",
+            "kind": "api_key", "status": "connected"})
+        db.audit(ctx.org_id, ctx.user_id, "owner_api_key",
+                 {"reason": f"Owner connected API key for {name}"})
+        return {"connected": True, "name": name}
+
+    @app.post("/owner/api-keys/remove")
+    def owner_api_key_remove(body: dict,
+                             ctx: AuthContext = Depends(auth)):
+        require(ctx, "platform_owner")
+        name = str(body.get("name", "")).strip()[:80]
+        db.audit(ctx.org_id, ctx.user_id, "owner_api_key_removed",
+                 {"reason": f"Owner removed API connection {name}"})
+        return {"removed": True, "name": name}
 
     @app.get("/customers/priority")
     def priority(limit: int = 5000, ctx: AuthContext = Depends(auth)):
@@ -1094,6 +1227,61 @@ def create_app(database_url=None, validator=None, webhook_secret=None, redis_cli
                    "& test.")
             return {"connected": True, "source": "retainai",
                     "answer": ans}
+        if "playbook" in q and any(
+                w in q for w in ("launch", "approve", "run",
+                                 "start")):
+            books = (db.playbooks(ctx.org_id) or {}).get(
+                "playbooks") or []
+            if not books:
+                return {"connected": True, "source": "retainai",
+                        "answer": "**No playbooks yet**\n\n"
+                        "Upload customer data first — playbooks "
+                        "are built from your file automatically."}
+            # match a named playbook, else the one with most
+            # eligible customers / pending approvals
+            named = next((b for b in books
+                          if b.get("title", "").lower() in q), None)
+            if "approve" in q:
+                target = named or max(
+                    books, key=lambda b: b.get(
+                        "pending_approval") or 0)
+                if not target.get("pending_approval"):
+                    ans = ("**Nothing waiting for approval**\n\n"
+                           "No drafted playbook messages are "
+                           "pending right now.")
+                else:
+                    res = db.approve_playbook(
+                        ctx.org_id, target["title"], ctx.user_id)
+                    ans = (f"**Approved '{target['title']}'**\n\n"
+                           f"{res.get('approved', 0)} drafted "
+                           "message(s) approved and queued in "
+                           "Team & Outreach.")
+            else:
+                target = named or max(
+                    books, key=lambda b: b.get("eligible") or 0)
+                if not target.get("eligible"):
+                    ans = (f"**'{target['title']}' has no "
+                           "eligible customers right now**\n\n"
+                           "Everyone in its audience is in "
+                           "cooldown or already contacted.")
+                else:
+                    res = db.launch_playbook(
+                        ctx.org_id, target["title"],
+                        ctx.name or ctx.email or "Ask RetainAI")
+                    ans = (f"**Launched '{target['title']}'**\n\n"
+                           f"{res.get('launched', 0)} customer(s) "
+                           "queued"
+                           + (f", {res.get('skipped_cooldown', 0)} "
+                              "skipped (cooldown)."
+                              if res.get("skipped_cooldown")
+                              else ".")
+                           + "\n\n**Next action:** review drafts "
+                             "in Playbooks / Team & Outreach.")
+            db.audit(ctx.org_id, ctx.user_id, "ask_action",
+                     {"reason": "Ask playbook action: "
+                                + question[:100]})
+            return {"connected": True, "source": "retainai",
+                    "answer": ans}
         if "assign" in q and "top" in q:
             n_match = _re.search(r"top\s*(\d+)", q)
             n = min(int(n_match.group(1)) if n_match else 20, 50)
@@ -1277,7 +1465,7 @@ def create_app(database_url=None, validator=None, webhook_secret=None, redis_cli
 
     @app.get("/audit")
     def audit(ctx: AuthContext = Depends(auth)):
-        require(ctx, "audit")
+        require(ctx, "read")
         return {"entries": db.audit_entries(ctx.org_id)}
 
 
@@ -1713,7 +1901,7 @@ def create_app(database_url=None, validator=None, webhook_secret=None, redis_cli
 
     @app.post("/uploads/complete")
     def complete_upload(ctx: AuthContext = Depends(auth)):
-        require(ctx, "train")
+        require(ctx, "read")
         try:
             done = db.complete_upload(ctx.org_id,
                                       ctx.name or ctx.email)
@@ -1767,7 +1955,7 @@ def create_app(database_url=None, validator=None, webhook_secret=None, redis_cli
         workspace. The immutable archive copy is not modified.
         Strictly tenant-scoped: another organisation's upload id
         is simply not found."""
-        require(ctx, "train")
+        require(ctx, "read")
         try:
             entry, rows = db.rollback_upload(ctx.org_id, upload_id)
         except ValueError as exc:

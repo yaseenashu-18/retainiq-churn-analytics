@@ -1,4 +1,8 @@
 FROM caddy:2.11-alpine
+# BEGIN TEMP: JAN_2027_SNOW
+COPY SeasonalSnowJan2027.js /usr/share/caddy/
+# END TEMP: JAN_2027_SNOW
+COPY theme-toggle.js /usr/share/caddy/
 COPY index.html landing.html contact.html pricing.html /usr/share/caddy/
 COPY solutions/ /usr/share/caddy/solutions/
 COPY error.html error-403.html error-404.html error-500.html /usr/share/caddy/
