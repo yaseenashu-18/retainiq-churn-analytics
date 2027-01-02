@@ -733,7 +733,7 @@ class Database:
                 func.count(), func.max(scores.c.scored_at),
                 func.sum(scores.c.probability))
                 .where(scores.c.org_id == str(org_id))).one()
-        return {"build": "20270102-1945", "version": f"{ev[0]}:{ev[1]}:{sc[0]}:{sc[1]}:"
+        return {"build": "20270102-2100", "version": f"{ev[0]}:{ev[1]}:{sc[0]}:{sc[1]}:"
                            f"{round(float(sc[2] or 0), 4)}"}
 
     def overview(self, org_id):

@@ -836,7 +836,10 @@ def create_app(database_url=None, validator=None, webhook_secret=None, redis_cli
             "kind": "api_key", "status": "connected"})
         db.audit(ctx.org_id, ctx.user_id, "owner_api_key",
                  {"reason": f"Owner connected API key for {name}"})
-        return {"connected": True, "name": name}
+        return {"connected": False, "recorded": True, "name": name,
+                "detail": "Recorded only: key value was not stored "
+                          "or wired to a provider. Configure "
+                          "provider keys in server environment."}
 
     @app.post("/owner/api-keys/remove")
     def owner_api_key_remove(body: dict,
@@ -845,7 +848,9 @@ def create_app(database_url=None, validator=None, webhook_secret=None, redis_cli
         name = str(body.get("name", "")).strip()[:80]
         db.audit(ctx.org_id, ctx.user_id, "owner_api_key_removed",
                  {"reason": f"Owner removed API connection {name}"})
-        return {"removed": True, "name": name}
+        return {"removed": False, "recorded": True, "name": name,
+                "detail": "Recorded only: server environment "
+                          "credentials are unchanged."}
 
     @app.get("/customers/priority")
     def priority(limit: int = 5000, ctx: AuthContext = Depends(auth)):
@@ -1480,7 +1485,7 @@ def create_app(database_url=None, validator=None, webhook_secret=None, redis_cli
 
     @app.get("/audit")
     def audit(ctx: AuthContext = Depends(auth)):
-        require(ctx, "read")
+        require(ctx, "audit")
         return {"entries": db.audit_entries(ctx.org_id)}
 
 
@@ -1916,7 +1921,7 @@ def create_app(database_url=None, validator=None, webhook_secret=None, redis_cli
 
     @app.post("/uploads/complete")
     def complete_upload(ctx: AuthContext = Depends(auth)):
-        require(ctx, "read")
+        require(ctx, "train")
         try:
             done = db.complete_upload(ctx.org_id,
                                       ctx.name or ctx.email)
@@ -1970,7 +1975,7 @@ def create_app(database_url=None, validator=None, webhook_secret=None, redis_cli
         workspace. The immutable archive copy is not modified.
         Strictly tenant-scoped: another organisation's upload id
         is simply not found."""
-        require(ctx, "read")
+        require(ctx, "train")
         try:
             entry, rows = db.rollback_upload(ctx.org_id, upload_id)
         except ValueError as exc:

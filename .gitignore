@@ -9,3 +9,9 @@ backend/*.db
 backend/*.jsonl
 production/artifacts/
 *.ubj
+.env.*
+!.env.example
+*.pem
+*.key
+*.gguf
+ml/**/ask-retainai-0.5b/

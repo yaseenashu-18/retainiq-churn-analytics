@@ -25,7 +25,7 @@ ROLE_PERMISSIONS = {
                  "audit", "manage_org", "platform_owner"},
     Role.ADMIN: {"read", "score", "train", "promote", "webhook",
                  "audit", "manage_org"},
-    Role.ANALYST: {"read", "score", "train", "webhook"},
+    Role.ANALYST: {"read", "score", "train", "webhook", "audit"},
     Role.VIEWER: {"read"},
     Role.CRM_SYSTEM: {"webhook"},
 }
@@ -66,7 +66,8 @@ class AuthContext:
                 pass
         if action not in allowed:
             raise PermissionError(
-                f"roles {self.roles} cannot perform '{action}'")
+                "Your role does not allow this action. "
+                "Ask an organisation admin or analyst.")
         return True
 
 
