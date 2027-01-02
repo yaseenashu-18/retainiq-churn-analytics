@@ -15,7 +15,7 @@ from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.responses import JSONResponse, RedirectResponse
 from pydantic import BaseModel
 
-from .ask_fallback import grounded_answer
+from .ask_fallback import grounded_answer, try_local_model
 from .auth import AuthContext, JWTValidator, authenticate
 from .db import Database
 from .model_service import ModelService
@@ -1307,7 +1307,8 @@ def create_app(database_url=None, validator=None, webhook_secret=None, redis_cli
         if not key:
             # Gemini off/removed: Ask RetainAI agent takes over
             # with deterministic grounded answers from live data.
-            ans = grounded_answer(question, context0)
+            ans = (try_local_model(question, context0)
+                   or grounded_answer(question, context0))
             db.audit(ctx.org_id, ctx.user_id, "ask_retainai",
                      {"reason": "Asked (fallback): "
                                 + question[:100]})
@@ -1362,7 +1363,8 @@ def create_app(database_url=None, validator=None, webhook_secret=None, redis_cli
             except Exception as e:
                 last_error = str(e)
         if not answer:
-            ans = grounded_answer(question, context)
+            ans = (try_local_model(question, context)
+                   or grounded_answer(question, context))
             if ans:
                 db.audit(ctx.org_id, ctx.user_id,
                          "ask_retainai",

@@ -23,8 +23,11 @@ fallback instead of erroring.
   SFT. Note honestly: this is thousands of synthetic
   variations, not "huge" real data — quality comes from
   grounding at answer time, not dataset size alone.
-- `colab_lora_finetune.ipynb` — QLoRA (4-bit) fine-tune of
-  Qwen2.5-3B-Instruct on Colab T4, with eval prompts.
+- `colab_lora_finetune.ipynb` — LoRA fine-tune of
+  **Qwen2.5-0.5B-Instruct** (primary target, chosen so the
+  trained model can actually run on the t3.small) on Colab,
+  merge + GGUF Q4 export plan, eval prompts. Optional
+  Qwen2.5-1.5B only if measured host memory allows.
 - `production/app/ask_fallback.py` — deterministic grounded
   fallback (live in production).
 
@@ -35,9 +38,14 @@ fallback instead of erroring.
    exact counts, audited. No LLM involved.
 2. **Gemini primary** — one platform key, live workspace
    context (`ask_context`) in the prompt.
-3. **Fine-tuned Qwen LoRA** — only when Colab training is done
-   AND the adapter is hosted somewhere reachable. Not live
-   today; do not claim otherwise.
+3. **Local fine-tuned Qwen2.5-0.5B** — code path live,
+   default OFF. `try_local_model()` in `ask_fallback.py` runs
+   only when `ASK_LOCAL_MODEL_URL` is set (llama.cpp/Ollama
+   OpenAI-compatible endpoint, model name env
+   `ASK_LOCAL_MODEL_NAME`, default `ask-retainai-0.5b`).
+   Turn it on only after Colab training produces weights AND
+   host memory is measured. Not live today; do not claim
+   otherwise. Any local-model failure falls through to step 4.
 4. **Deterministic grounded fallback** (`ask_fallback.py`) —
    live now. Triggers when the Gemini key is missing/removed
    or every Gemini model call fails. Answers from live
@@ -49,23 +57,40 @@ fallback instead of erroring.
    (Gemini-off path tested in unit tests only; the live key
    was not touched).
 
-## Hosting honesty
-The production EC2 is a **t3.small** (2 vCPU, 2 GiB RAM). It
-cannot serve a 3B model usefully — even 4-bit weights plus KV
-cache would swap/thrash alongside Postgres, Keycloak and the
-API, with multi-second-to-minute token latency. Options when
-the adapter exists:
-- **GPU host** (e.g. a small GPU instance or serverless GPU
-  endpoint) running vLLM/llama.cpp behind the same `/ask`
-  contract — real cost, only worth it if Gemini cost/limits
-  bite or a client demands self-hosting.
-- **CPU quantised (GGUF Q4) on a bigger instance** — possible
-  for low traffic, still slow; benchmark before promising.
-- **Offline/demo only** — adapter as interview proof of the
-  full SFT→QLoRA→eval lifecycle.
-Until one of these is actually running, step 3 is skipped and
-the chain is Gemini → deterministic fallback, which is clean
-and honest today.
+## Hosting on the t3.small (memory budget, honest)
+Production EC2 is a **t3.small**: 2 vCPU, 2 GiB RAM, already
+running Postgres, Keycloak, API, 2 workers, Caddy/dashboard,
+Valkey and Garage, with 2GB swap. A 3B model does not fit
+usefully there. The 0.5B target is sized for it:
+
+- Qwen2.5-0.5B Q4_K_M GGUF weights: ~400MB on disk/RAM.
+- KV cache at 2048 context: roughly 100-200MB.
+- llama.cpp server overhead: tens of MB.
+- Total local-model footprint: roughly **0.5-0.7GB** — must be
+  verified against measured free RAM (`free -m`,
+  `docker stats`) before enabling; the existing stack has
+  ballooned before (API ~1GB incident), so headroom is not
+  guaranteed at all times. Cap context at 2048 and run one
+  slot; Ask traffic is low and Gemini remains primary.
+- Qwen2.5-1.5B Q4 (~1GB weights + KV) only if measurements
+  show sustained headroom; otherwise skip it.
+
+CPU latency expectations (2 vCPU, honest): 0.5B Q4 on CPU is
+roughly 8-20 tokens/sec in llama.cpp-class serving, so a
+~150-word answer takes roughly **10-30 seconds** including
+prompt processing of the workspace context. That is usable as
+a fallback when Gemini is off, not as the primary path —
+which is exactly its place in the chain. Measure on the host
+before quoting numbers to clients.
+
+Measured snapshot 2 Jan 2027 evening: 1,905MB total,
+1,036MB used, 868MB available. A 0.5-0.7GB model footprint
+fits only tightly alongside the stack — re-measure under load
+and consider trimming worker memory before enabling.
+
+Deployment rule: no model container is deployed to EC2 until
+weights exist and memory is measured. Code/config flag only
+for now (`ASK_LOCAL_MODEL_URL`, default unset = off).
 
 ## Grounding contract (unseen data)
 Every answer path receives the same live context: customers,

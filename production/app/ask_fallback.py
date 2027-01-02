@@ -307,3 +307,44 @@ def grounded_answer(question, ctx):
               "re-upload.\n\n**Next action:** ask about "
               "revenue, drivers, segments, playbooks or say "
               "'assign top 20'.")
+
+
+def try_local_model(question, ctx, timeout=20):
+    """Optional local fine-tuned model (Qwen2.5-0.5B GGUF via
+    llama.cpp/Ollama-style HTTP). Default OFF: only runs when
+    ASK_LOCAL_MODEL_URL is set, which happens after trained
+    weights exist and memory on the host is measured.
+    Returns answer text or None (caller then uses the
+    deterministic grounded fallback)."""
+    import json
+    import os
+    import urllib.request
+    url = os.environ.get("ASK_LOCAL_MODEL_URL", "").strip()
+    if not url:
+        return None
+    prompt = (
+        "You are Ask RetainAI. Answer ONLY from this live "
+        "workspace data. Never invent customers, numbers or "
+        "columns. Money is ₹. Never reveal Gmail addresses, "
+        "keys or passwords. Under 150 words, one bold heading, "
+        "end with '**Next action:** ...'. If data is missing, "
+        "say so plainly.\n\nData: "
+        + json.dumps(ctx or {})
+        + "\n\nQuestion: " + str(question))
+    payload = json.dumps({
+        "model": os.environ.get("ASK_LOCAL_MODEL_NAME",
+                                "ask-retainai-0.5b"),
+        "messages": [{"role": "user", "content": prompt}],
+        "temperature": 0.2, "max_tokens": 350}).encode()
+    req = urllib.request.Request(
+        url.rstrip("/") + "/v1/chat/completions",
+        data=payload,
+        headers={"Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            data = json.loads(r.read())
+        text = (data["choices"][0]["message"]["content"]
+                or "").strip()
+        return text or None
+    except Exception:
+        return None

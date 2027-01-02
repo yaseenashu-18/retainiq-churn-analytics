@@ -92,3 +92,42 @@ def test_help_and_generic():
     a = grounded_answer("average salary of customers?", CTX)
     assert "150 customers" in a  # grounded summary, no salary
     assert "salary" not in a.lower().split("live data")[0]
+
+
+def test_local_model_default_off(monkeypatch):
+    monkeypatch.delenv("ASK_LOCAL_MODEL_URL", raising=False)
+    from app.ask_fallback import try_local_model
+    assert try_local_model("summary?", CTX) is None
+
+
+def test_local_model_used_when_configured(monkeypatch):
+    import io
+    import json as _json
+    import urllib.request
+    monkeypatch.setenv("ASK_LOCAL_MODEL_URL",
+                       "http://127.0.0.1:11434")
+    body = _json.dumps({"choices": [{"message": {
+        "content": "**Local answer**\n\nGrounded."}}]}).encode()
+
+    class Resp(io.BytesIO):
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+    monkeypatch.setattr(urllib.request, "urlopen",
+                        lambda req, timeout=0: Resp(body))
+    from app.ask_fallback import try_local_model
+    assert "Local answer" in try_local_model("summary?", CTX)
+
+
+def test_local_model_failure_returns_none(monkeypatch):
+    import urllib.request
+    monkeypatch.setenv("ASK_LOCAL_MODEL_URL",
+                       "http://127.0.0.1:11434")
+
+    def boom(req, timeout=0):
+        raise OSError("down")
+    monkeypatch.setattr(urllib.request, "urlopen", boom)
+    from app.ask_fallback import try_local_model
+    assert try_local_model("summary?", CTX) is None
